@@ -6,157 +6,14 @@
     <title>Whats New | Vero Flashback</title>
     <link rel="stylesheet" href="./page.css" />
     <style>
-      .new-arrivals-hero {
-        grid-template-columns: 1fr;
-      }
-
-      .auction-section {
-        margin-top: 28px;
-      }
-
-      .auction-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px;
-      }
-
-      .auction-card {
-        overflow: hidden;
-        display: grid;
-        grid-template-rows: auto 1fr;
-        border: 2px solid rgba(32, 32, 32, 0.16);
-        border-radius: 8px;
-        background: #fffdf5;
-        box-shadow: 0 14px 28px rgba(61, 60, 55, 0.12);
-        color: inherit;
-        text-decoration: none;
-        transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
-      }
-
-      .auction-card:hover,
-      .auction-card:focus-visible {
-        border-color: rgba(20, 82, 140, 0.42);
-        outline: none;
-        transform: translateY(-3px);
-        box-shadow: 0 18px 34px rgba(61, 60, 55, 0.16);
-      }
-
-      .auction-card.featured {
-        grid-column: span 2;
-        grid-template-columns: minmax(220px, 0.9fr) minmax(0, 1.1fr);
-        grid-template-rows: 1fr;
-      }
-
-      .auction-art {
-        display: grid;
-        place-items: center;
-        min-height: 190px;
-        padding: 18px;
-        background: #f1eadc;
-      }
-
-      .auction-art img {
-        width: 100%;
-        max-width: 320px;
-        aspect-ratio: 1.45;
-        object-fit: contain;
-        border: 2px solid rgba(32, 32, 32, 0.12);
-        background: #ffffff;
-      }
-
-      .auction-card-body {
-        display: grid;
-        align-content: center;
-        gap: 10px;
-        padding: 22px;
-      }
-
-      .auction-card-body strong {
-        color: #2a8f8a;
-        font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
-        font-size: clamp(24px, 3vw, 38px);
-        line-height: 1.08;
-      }
-
-      .auction-card:not(.featured) .auction-card-body strong {
-        font-size: clamp(24px, 2.5vw, 32px);
-      }
-
-      .auction-card-body p,
-      .auction-card-body small {
-        margin: 0;
-        color: #263238;
-        font-weight: 700;
-        line-height: 1.5;
-      }
-
-      .auction-card-body small {
-        color: #8d2f24;
-      }
-
-      .auction-badge {
-        width: fit-content;
-        padding: 5px 9px;
-        border-radius: 999px;
-        background: #cf2b21;
-        color: #ffffff;
-        font-size: 13px;
-        font-weight: 900;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-      }
-
-      .auction-note {
-        margin: 18px 0 0;
-        color: #5a5a5a;
-        font-size: 14px;
-        font-weight: 700;
-      }
-
-      .auction-photo-strip {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 14px;
-        margin-top: 18px;
-      }
-
-      .auction-photo-strip figure {
-        overflow: hidden;
-        margin: 0;
-        border: 2px solid rgba(32, 32, 32, 0.12);
-        border-radius: 8px;
-        background: #fffdf5;
-      }
-
-      .auction-photo-strip img {
-        display: block;
-        width: 100%;
-        aspect-ratio: 4 / 3;
-        object-fit: cover;
-      }
-
-      .auction-photo-strip figcaption {
-        padding: 9px 11px;
-        color: #5a5a5a;
-        font-size: 13px;
-        font-weight: 800;
-      }
-
-      @media (max-width: 700px) {
-        .auction-grid {
-          grid-template-columns: 1fr;
-        }
-
-        .auction-photo-strip {
-          grid-template-columns: 1fr;
-        }
-
-        .auction-card.featured {
-          grid-column: auto;
-          grid-template-columns: 1fr;
-          grid-template-rows: auto 1fr;
-        }
-      }
+      .new-arrivals-hero { grid-template-columns: 1fr; }
+      .games-section { margin-top: 28px; }
+      .games-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+      .games-gallery a { display: block; overflow: hidden; border: 2px solid rgba(32, 32, 32, .16); border-radius: 8px; background: #fffdf5; box-shadow: 0 14px 28px rgba(61, 60, 55, .12); }
+      .games-gallery a:focus-visible { outline: 3px solid #2a8f8a; outline-offset: 3px; }
+      .games-gallery .overview { grid-column: 1 / -1; width: 100%; max-width: 760px; justify-self: center; }
+      .games-gallery img { display: block; width: 100%; height: auto; }
+      @media (max-width: 700px) { .games-gallery { grid-template-columns: 1fr; gap: 14px; } }
     </style>
   </head>
   <body>
@@ -168,92 +25,25 @@
         <nav class="site-nav" aria-label="Primary navigation">
           <a class="nav-link" href="./index.html">Home</a>
           <a class="nav-link" href="./items.html">The Shop</a>
-          <a class="nav-link" href="./new-arrivals.html">Whats New</a>
+          <a class="nav-link" href="./new-arrivals.html" aria-current="page">Whats New</a>
           <a class="nav-link" href="./flashback-labs.html">Flashback Labs</a>
           <a class="nav-link" href="./contact.html">Contact</a>
         </nav>
       </header>
-
       <section class="hero-page new-arrivals-hero">
-        <div>
-          <h1>Whats New</h1>
-          <p>New Items and Events Coming Soon.</p>
-        </div>
+        <div><h1>Whats New</h1></div>
       </section>
-
-      <section class="content-section auction-section" aria-labelledby="ebay-auctions-title">
+      <section class="content-section games-section" aria-labelledby="games-title">
         <div class="section-heading">
-          <span class="kicker">Vero Flashback eBay</span>
-          <h2 id="ebay-auctions-title">Live Auctions</h2>
-          <p>Fresh listings from the eBay shop, with the rare Balenciaga bag leading the drop. Open each card for the live gallery, price, and availability.</p>
+          <span class="kicker">New arrivals</span>
+          <h2 id="games-title">300+ Video Games — Tested &amp; Working</h2>
         </div>
-
-        <div class="auction-grid">
-          <a class="auction-card featured" href="https://www.ebay.com/usr/veroflashback" target="_blank" rel="noopener noreferrer" aria-label="Open the featured Balenciaga auction on eBay">
-            <div class="auction-art">
-              <img src="https://i.ebayimg.com/images/g/fPsAAOSwP-JkC3TC/s-l1200.jpg" alt="Balenciaga black City bag preview" referrerpolicy="no-referrer" />
-            </div>
-            <div class="auction-card-body">
-              <span class="auction-badge">Featured auction</span>
-              <strong>Balenciaga Black Lambskin Giant Gold Hardware Large City Bag Rare</strong>
-              <p>Current bid shown on eBay: €136.03 · 17 bids</p>
-              <small>Balenciaga City bag preview · open the seller page for the live listing gallery.</small>
-            </div>
-          </a>
-
-          <a class="auction-card" href="https://www.ebay.com/itm/158000324919" target="_blank" rel="noopener noreferrer" aria-label="Open the Cisco Kid cap gun eBay listing">
-            <div class="auction-art">
-              <img src="https://i.ebayimg.com/thumbs/images/g/mCYAAeSw10tqLxuK/s-l500.jpg" alt="New Lone Star Cisco Kid repeater cap gun with box" referrerpolicy="no-referrer" />
-            </div>
-            <div class="auction-card-body">
-              <span class="auction-badge">Collector item</span>
-              <strong>New Lone Star Cisco Kid 100 Shot Repeater Cap Gun</strong>
-              <p>US $500.00 or Best Offer · Item #158000324919</p>
-              <small>Open the live eBay gallery</small>
-            </div>
-          </a>
-
-          <a class="auction-card" href="https://www.ebay.com/itm/157848343072" target="_blank" rel="noopener noreferrer" aria-label="Open the consecutive dollar bills eBay listing">
-            <div class="auction-art">
-              <img src="https://i.ebayimg.com/thumbs/images/g/2-0AAeSwK8Np5og8/s-l500.jpg" alt="Pack of 100 consecutive 1963 one dollar bills" referrerpolicy="no-referrer" />
-            </div>
-            <div class="auction-card-body">
-              <span class="auction-badge">Currency collectible</span>
-              <strong>100 Consecutive 1963 One Dollar Bills</strong>
-              <p>US $700.00 · Buy It Now · Item #157848343072</p>
-              <small>Open the live eBay gallery</small>
-            </div>
-          </a>
-
-          <a class="auction-card" href="https://www.ebay.com/itm/960039030442" target="_blank" rel="noopener noreferrer" aria-label="Open the supplied eBay auction listing">
-            <div class="auction-art">
-              <img src="./Pictures/Crown Jewel Item.jpeg" alt="Vero Flashback collectible item preview" />
-            </div>
-            <div class="auction-card-body">
-              <span class="auction-badge">New listing</span>
-              <strong>Fresh eBay auction</strong>
-              <p>Item #960039030442 · Open the live listing for its current bid and photos.</p>
-              <small>View listing on eBay</small>
-            </div>
-          </a>
+        <div class="games-gallery" aria-label="New video game inventory photos">
+          <a class="overview" href="./Pictures/new-arrivals/video-games-overview.jpeg" target="_blank" rel="noopener"><img src="./Pictures/new-arrivals/video-games-overview.jpeg" alt="Overview of the new video game collection" width="1536" height="1536" /></a>
+          <a href="./Pictures/new-arrivals/video-games-left.jpeg" target="_blank" rel="noopener"><img src="./Pictures/new-arrivals/video-games-left.jpeg" alt="Close-up of GameCube, PlayStation 4, PlayStation 3 and original Xbox games" width="1152" height="1536" loading="lazy" /></a>
+          <a href="./Pictures/new-arrivals/video-games-center.jpeg" target="_blank" rel="noopener"><img src="./Pictures/new-arrivals/video-games-center.jpeg" alt="Close-up of PlayStation 2 and Xbox 360 games" width="1152" height="1536" loading="lazy" /></a>
+          <a href="./Pictures/new-arrivals/video-games-right.jpeg" target="_blank" rel="noopener"><img src="./Pictures/new-arrivals/video-games-right.jpeg" alt="Close-up of Wii, Nintendo cartridges, PlayStation, Sega Genesis and Xbox One games" width="1152" height="1536" loading="lazy" /></a>
         </div>
-
-        <div class="auction-photo-strip" aria-label="Vero Flashback item photo previews">
-          <figure>
-            <img src="https://i.ebayimg.com/images/g/fPsAAOSwP-JkC3TC/s-l1200.jpg" alt="Balenciaga black City bag preview" referrerpolicy="no-referrer" />
-            <figcaption>Balenciaga City bag preview · live gallery on eBay</figcaption>
-          </figure>
-          <figure>
-            <img src="https://i.ebayimg.com/thumbs/images/g/mCYAAeSw10tqLxuK/s-l500.jpg" alt="New Lone Star Cisco Kid repeater cap gun with box" referrerpolicy="no-referrer" />
-            <figcaption>Cisco Kid cap gun · item #158000324919</figcaption>
-          </figure>
-          <figure>
-            <img src="https://i.ebayimg.com/thumbs/images/g/2-0AAeSwK8Np5og8/s-l500.jpg" alt="Pack of 100 consecutive 1963 one dollar bills" referrerpolicy="no-referrer" />
-            <figcaption>Sequential dollar bills · item #157848343072</figcaption>
-          </figure>
-        </div>
-
-        <p class="auction-note">Prices, bids, and remaining time can change live on eBay. Listing photos open on eBay so shoppers always see the current gallery.</p>
       </section>
     </main>
     <script src="./page-background.js"></script>
