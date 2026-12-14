@@ -9,14 +9,14 @@
     <style>
       :root {
         color-scheme: dark;
-        --ink: #130e28;
-        --panel: #201946;
-        --panel-soft: #2a2154;
+        --ink: #101e1a;
+        --panel: #183129;
+        --panel-soft: #244539;
         --line: rgba(255, 255, 255, 0.11);
-        --muted: #aaa3cc;
+        --muted: #aac2b6;
         --ivory: #f2ebdc;
         --brass: #c9a45d;
-        --teal: #b48bea;
+        --teal: #99d9ba;
         --danger: #df665b;
       }
 
@@ -30,7 +30,7 @@
         min-width: 320px;
         min-height: 100%;
         margin: 0;
-        background: #171132;
+        background: #142923;
         color: var(--ivory);
         font-family: Inter, Arial, Helvetica, sans-serif;
       }
@@ -62,7 +62,7 @@
         gap: 18px;
         padding: 0 18px 0 20px;
         border-bottom: 1px solid var(--line);
-        background: rgba(26, 19, 52, 0.96);
+        background: rgba(12, 32, 26, 0.96);
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
       }
 
@@ -81,7 +81,7 @@
         place-items: center;
         border: 1px solid rgba(201, 164, 93, 0.48);
         border-radius: 6px;
-        background: #241c4a;
+        background: #1b392e;
         color: var(--brass);
         font-family: Georgia, "Times New Roman", serif;
         font-size: 27px;
@@ -132,7 +132,7 @@
         padding: 0;
         border: 1px solid var(--line);
         border-radius: 6px;
-        background: #221b46;
+        background: #193329;
         color: #e5e8e5;
         cursor: pointer;
         transition: border-color 150ms ease, color 150ms ease, transform 150ms ease;
@@ -166,7 +166,7 @@
         padding: 6px 8px;
         border: 1px solid var(--line);
         border-radius: 4px;
-        background: #100b22;
+        background: #0b1715;
         color: #edf0ec;
         font-size: 11px;
         font-weight: 700;
@@ -196,7 +196,7 @@
         min-width: 0;
         min-height: 0;
         overflow: hidden;
-        background: #1b1438;
+        background: #162b25;
       }
 
       #sceneMount,
@@ -246,7 +246,7 @@
         max-width: min(340px, calc(100% - 36px));
         padding: 10px 13px 11px;
         border-left: 3px solid var(--brass);
-        background: rgba(20, 14, 40, 0.76);
+        background: rgba(12, 32, 26, 0.76);
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
         backdrop-filter: blur(10px);
         pointer-events: none;
@@ -277,7 +277,7 @@
         padding: 4px 8px;
         border: 1px solid rgba(255, 255, 255, 0.1);
         border-radius: 4px;
-        background: rgba(16, 11, 34, 0.62);
+        background: rgba(12, 32, 26, 0.62);
         color: rgba(242, 235, 220, 0.7);
         font-size: 9px;
         font-weight: 900;
@@ -303,10 +303,10 @@
         display: grid;
         place-items: center;
         padding: 24px;
-        background: #1b1438;
+        background: #162b25;
         color: #f6f1e7;
         text-align: center;
-        transition: opacity 240ms ease, visibility 240ms ease;
+        transition: none;
       }
 
       .scene-loading.hidden {
@@ -321,7 +321,7 @@
         display: grid;
         place-items: center;
         padding: 20px;
-        background: rgba(12, 8, 28, 0.72);
+        background: rgba(12, 32, 26, 0.72);
         backdrop-filter: blur(4px);
       }
       .game-report[hidden] { display: none; }
@@ -332,7 +332,7 @@
         padding: 22px 22px 20px;
         border-radius: 16px;
         border: 1px solid rgba(201, 164, 93, 0.5);
-        background: linear-gradient(165deg, #241a48, #150f30);
+        background: linear-gradient(165deg, #234438, #10221d);
         box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
         color: #f6f1e7;
         text-align: center;
@@ -355,11 +355,11 @@
         color: #f4b1a9;
       }
       .report-taunt[hidden] { display: none; }
-      .report-eyebrow { margin: 6px 0 2px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.16em; color: #b9a9d9; }
+      .report-eyebrow { margin: 6px 0 2px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.16em; color: #b7cfc2; }
       .report-rating { display: grid; gap: 2px; margin-bottom: 6px; }
       .report-rating-num { font-size: 3rem; font-weight: 900; line-height: 1; color: #f0d493; }
       .report-title { font-size: 0.98rem; font-weight: 700; color: #e9dfc6; }
-      .report-note { margin: 10px 2px 14px; font-size: 0.82rem; line-height: 1.4; color: #cfc6e6; }
+      .report-note { margin: 10px 2px 14px; font-size: 0.82rem; line-height: 1.4; color: #d5e6dc; }
       .report-stats { display: grid; gap: 5px; margin-bottom: 18px; text-align: left; }
       .report-stats .stat-row {
         display: flex; justify-content: space-between; padding: 6px 12px;
@@ -453,7 +453,7 @@
         padding: 4px;
         border: 1px solid var(--line);
         border-radius: 6px;
-        background: #150f2e;
+        background: #12241f;
       }
 
       .level-button {
@@ -477,7 +477,7 @@
       }
 
       .level-button.active {
-        background: #33285a;
+        background: #305346;
         color: #ffffff;
         box-shadow: inset 0 0 0 1px rgba(201, 164, 93, 0.28);
       }
@@ -518,7 +518,7 @@
         place-items: center;
         padding: 0;
         border-color: var(--line);
-        background: #352b5e;
+        background: #365c4c;
         color: #e5e8e5;
       }
 
@@ -707,6 +707,36 @@
           transition-duration: 0.01ms !important;
         }
       }
+    
+      .app-shell {grid-template-columns:minmax(0,1fr)}
+      .game-layout,.control-rail,.rail-section {min-width:0}
+      @media(max-width:560px) {
+        .topbar {gap:6px;padding:0 8px}
+        .brand-copy h1 {font-size:clamp(12px,3.65vw,18px)}
+        .top-actions {gap:4px}
+        .icon-button {width:34px;height:36px}
+      }
+      @media(max-width:355px) {.brand-mark {display:none}}
+      #railToggle {
+        position:absolute; top:48%; right:0; z-index:12; width:36px; height:54px;
+        display:grid; place-items:center; padding:0; cursor:pointer;
+        background:var(--panel); color:#eccb87; border:1px solid var(--brass);
+        border-right:none; border-radius:14px 0 0 14px; box-shadow:0 3px 12px #0004;
+      }
+      #railToggle:hover {background:var(--panel-soft)}
+      #railToggle:focus-visible {outline:3px solid white; outline-offset:-5px}
+      #railToggle svg {transition:transform .23s}
+      .rail-hidden #railToggle svg {transform:rotate(180deg)}
+      .rail-hidden .control-rail {display:none}
+      @media(min-width:821px) {
+        .rail-hidden .game-layout {grid-template-columns:minmax(0,1fr) 0}
+      }
+      @media(max-width:820px) {
+        #railToggle {top:auto;bottom:8px;width:44px;height:42px}
+        #railToggle svg {transform:rotate(90deg)}
+        .rail-hidden #railToggle svg {transform:rotate(-90deg)}
+        .rail-hidden .game-layout {grid-template-rows:calc(100dvh - 68px) 0}
+      }
     </style>
   </head>
   <body>
@@ -763,6 +793,9 @@
           <span class="side-marker black-side" id="farSideLabel">Bekah</span>
           <span class="side-marker white-side" id="nearSideLabel">You</span>
 
+          <button id="railToggle" type="button" aria-controls="settingsRail" aria-expanded="true" aria-label="Hide settings" title="Hide settings">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
           <div class="scene-loading" id="loadingOverlay">
             <div class="loading-copy">
               <span class="loading-piece" aria-hidden="true">&#9812;</span>
@@ -790,7 +823,7 @@
           </div>
         </section>
 
-        <aside class="control-rail" aria-label="Game controls and match details">
+        <aside id="settingsRail" class="control-rail" aria-label="Game controls and match details">
           <section class="rail-section">
             <p class="eyebrow">Match</p>
             <h2 class="match-title">You vs Bekah</h2>
@@ -878,6 +911,22 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
         var sceneMount = document.getElementById("sceneMount");
         var boardStage = document.getElementById("boardStage");
         var shellEl = document.getElementById("gameShell");
+        const railToggle = document.getElementById("railToggle");
+        function showRail(open) {
+          shellEl.classList.toggle("rail-hidden", !open);
+          railToggle.setAttribute("aria-expanded", String(open));
+          railToggle.title = open ? "Hide settings" : "Show settings";
+          railToggle.setAttribute("aria-label", railToggle.title);
+          if (sceneReady) resizeScene(true);
+        }
+        railToggle.onclick = () => {
+          const open = shellEl.classList.contains("rail-hidden");
+          if (document.startViewTransition && !reducedMotion) {
+            document.startViewTransition(() => showRail(open));
+          } else showRail(open);
+          try { localStorage.setItem("knightfall.rail", open ? "open" : "closed"); } catch {}
+        };
+        try { showRail(localStorage.getItem("knightfall.rail") !== "closed"); } catch {}
         var statusEl = document.getElementById("status");
         var turnLabelEl = document.getElementById("turnLabel");
         var matchSubtitleEl = document.getElementById("matchSubtitle");
@@ -942,13 +991,13 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
         var viewSide = "white";
         var hitButtons = [];
         var lastHitPos = null;
-        var lastFrameTime = 0;
+        var lastFrameTime = 0, dirty = true;
         var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         var pieceMaterials = {
           white: new THREE.MeshStandardMaterial({
             color: 0xf6efe0,
-            roughness: 0.52,
+            roughness: 0.33,
             metalness: 0.0,
             emissive: 0x2b2418,
             emissiveIntensity: 0.32,
@@ -957,10 +1006,10 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
             side: THREE.DoubleSide
           }),
           black: new THREE.MeshStandardMaterial({
-            color: 0x3a4551,
-            roughness: 0.46,
-            metalness: 0.16,
-            emissive: 0x0d141c,
+            color: 0x302822,
+            roughness: 0.28,
+            metalness: 0.02,
+            emissive: 0x170e09,
             emissiveIntensity: 0.55,
             side: THREE.DoubleSide
           })
@@ -1038,8 +1087,8 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
         }
 
         function addLathe(group, material, profile, segments, capTop) {
-          var points = smoothProfile(profile, 4);
-          var seg = 44;
+          var points = smoothProfile(profile, 3);
+          var seg = 36;
           var mesh = finishMesh(new THREE.Mesh(new THREE.LatheGeometry(points, seg), material));
           group.add(mesh);
           // A lathe is an open surface of revolution, so its top is a bare ring —
@@ -1058,7 +1107,9 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
 
         function addBase(group, material) {
           addLathe(group, material, [
-            [0.30, 0], [0.40, 0.02], [0.44, 0.08], [0.435, 0.14], [0.40, 0.20], [0.355, 0.26], [0.325, 0.32], [0.31, 0.38]
+            [0.36,0], [0.43,.015], [.45,.058], [.44,.094], [.406,.107],
+            [.405,.132], [.44,.15], [.438,.18], [.4,.225], [.33,.268],
+            [.318,.291], [.343,.312], [.342,.337], [.31,.36], [.30,.39]
           ], 30);
         }
 
@@ -1090,8 +1141,9 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
             rookCrown.position.y = 1.37;
             group.add(rookCrown);
             for (var rookStep = 0; rookStep < 5; rookStep++) {
-              var battlement = finishMesh(new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.2, 24), material));
+              var battlement = finishMesh(new THREE.Mesh(new THREE.BoxGeometry(.195,.19,.16), material));
               var rookAngle = rookStep * Math.PI * 2 / 5;
+              battlement.rotation.y = rookAngle;
               battlement.position.set(Math.sin(rookAngle) * 0.25, 1.54, Math.cos(rookAngle) * 0.25);
               group.add(battlement);
             }
@@ -1101,17 +1153,12 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
             addLathe(group, material, [
               [0.31, 0.35], [0.27, 0.5], [0.21, 0.66], [0.17, 0.84], [0.16, 1.02], [0.2, 1.14], [0.25, 1.2], [0.28, 1.28]
             ], 48, true);
-            var bishopHead = finishMesh(new THREE.Mesh(new THREE.SphereGeometry(0.25, 40, 30), material));
-            bishopHead.scale.set(0.84, 1.28, 0.84);
-            bishopHead.position.y = 1.49;
-            group.add(bishopHead);
-            var bishopTip = finishMesh(new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.25, 32), material));
-            bishopTip.position.y = 1.81;
-            group.add(bishopTip);
-            var bishopBand = finishMesh(new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 12, 40), detailMaterial));
-            bishopBand.rotation.x = Math.PI / 2;
-            bishopBand.position.set(0, 1.52, -0.05);
-            group.add(bishopBand);
+            addLathe(group, material, [[.13,1.26],[.185,1.34],[.222,1.48],
+              [.203,1.59],[.14,1.7],[.045,1.81],[.061,1.856],[0,1.918]],36);
+            const slash = new THREE.Mesh(new THREE.BoxGeometry(.033,.21,.028),detailMaterial);
+            slash.rotation.z = -.61;
+            slash.position.set(.074,1.63,.143);
+            group.add(slash);
           }
 
           if (type === "q") {
@@ -1122,6 +1169,7 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
             queenCollar.rotation.x = Math.PI / 2;
             queenCollar.position.y = 1.47;
             group.add(queenCollar);
+            addLathe(group, material, [[.23,1.46],[.208,1.54],[.25,1.63],[.128,1.66],[0,1.71]],36);
             for (var queenStep = 0; queenStep < 7; queenStep++) {
               var jewel = finishMesh(new THREE.Mesh(new THREE.SphereGeometry(0.075, 22, 16), material));
               var queenAngle = queenStep / 7 * Math.PI * 2;
@@ -1193,12 +1241,20 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
               group.add(ear);
             });
 
+            for(const side of [-1,1]) {
+              const eye = new THREE.Mesh(new THREE.SphereGeometry(.041,12,8), detailMaterial);
+              eye.position.set(side*.207,1.412,-.389);
+              group.add(eye);
+              const nostril = new THREE.Mesh(new THREE.SphereGeometry(.032,12,8),detailMaterial);
+              nostril.position.set(side*.11,1.19,-.746);
+              group.add(nostril);
+            }
             var mane = finishMesh(new THREE.Mesh(new THREE.SphereGeometry(0.3, 32, 22), material));
             mane.scale.set(0.34, 1.05, 0.52);
             mane.position.set(0, 1.18, 0.05);
             mane.rotation.x = -0.32;
             group.add(mane);
-            if (color === "b") group.rotation.y = Math.PI;
+            group.rotation.y = (color === "b" ? Math.PI : 0) + .46;
           }
 
           group.scale.setScalar(0.79);
@@ -1262,41 +1318,41 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
         // Procedural wood grain painted to a canvas (keeps the file self-contained).
         // Concentric, slightly wavy tree rings plus fine grain and speckle — mapped
         // onto the round tabletop so it reads as a real cut-wood surface.
+        // Long fibres follow the same undulating cut within each walnut stave.
         function makeWoodTexture() {
-          var s = 1024;
-          var canvas = document.createElement("canvas");
-          canvas.width = canvas.height = s;
-          var ctx = canvas.getContext("2d");
-          var img = ctx.createImageData(s, s);
-          var data = img.data;
-          var cx = s / 2, cy = s / 2;
-          for (var y = 0; y < s; y++) {
-            for (var x = 0; x < s; x++) {
-              var dx = x - cx, dy = y - cy;
-              var r = Math.sqrt(dx * dx + dy * dy);
-              var ang = Math.atan2(dy, dx);
-              // Wobble the ring radius so rings aren't perfect circles.
-              var wob = Math.sin(ang * 5) * 12 + Math.sin(ang * 11 + r * 0.025) * 8;
-              var ring = Math.sin((r + wob) * 0.085);
-              // Sharpen the rings: real growth rings are narrow dark bands
-              // between wide light ones, not an even sine wave.
-              ring = Math.sign(ring) * Math.pow(Math.abs(ring), 0.6);
-              var streak = Math.sin(ang * 240) * 0.028;         // fine radial grain
-              // Broad light/dark figure so the top isn't uniformly ringed.
-              var mottle = Math.sin(x * 0.009 + Math.sin(y * 0.006) * 2.2) * 0.055;
-              var shade = 0.55 + ring * 0.16 + streak + mottle + (Math.random() - 0.5) * 0.04;
-              shade = Math.max(0.24, Math.min(1, shade));
-              var idx = (y * s + x) * 4;
-              data[idx] = Math.round(163 * shade + 52);
-              data[idx + 1] = Math.round(101 * shade + 27);
-              data[idx + 2] = Math.round(52 * shade + 12);
-              data[idx + 3] = 255;
+          const canvas = document.createElement("canvas");
+          canvas.width = canvas.height = 1024;
+          const ctx = canvas.getContext("2d");
+          let seed = 1729;
+          const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+          for (let y = 0; y < 1024; y += 128) {
+            ctx.save();
+            ctx.beginPath(); ctx.rect(0,y,1024,128); ctx.clip();
+            const tone = ctx.createLinearGradient(0,y,0,y+128);
+            tone.addColorStop(0,"#593420");
+            tone.addColorStop(.22+random()*.55,random()<.5 ? "#93603b" : "#815032");
+            tone.addColorStop(1,"#673d26");
+            ctx.fillStyle = tone; ctx.fillRect(0,y,1024,128);
+            const bend = random()*100-50, heart = 180+random()*650;
+            for (let i=0;i<680;i++) {
+              const h = random()*190-32, wave = bend*Math.sin(h*.021);
+              const start = i<160 ? 0 : random()*1200-200;
+              const end = i<160 ? 1024 : start+random()*340;
+              ctx.beginPath();
+              for(let x=start;x<=end+16;x+=16) {
+                const d=(x-heart)/140;
+                ctx.lineTo(x,y+h+wave/(1+d*d)+4*Math.sin(x*.012+h*.028)+random()*.6);
+              }
+              ctx.strokeStyle = random()<.56 ? "rgba(39,14,4,.19)" : "rgba(255,198,122,.14)";
+              ctx.lineWidth = i<25 ? 2+random()*5 : .25+random()*.85;
+              ctx.stroke();
             }
+            ctx.fillStyle="#29150877"; ctx.fillRect(0,y,1024,1);
+            ctx.restore();
           }
-          ctx.putImageData(img, 0, 0);
-          var tex = new THREE.CanvasTexture(canvas);
+          const tex = new THREE.CanvasTexture(canvas);
           tex.colorSpace = THREE.SRGBColorSpace;
-          tex.anisotropy = 8;
+          tex.anisotropy = 4;
           return tex;
         }
 
@@ -1328,7 +1384,9 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
           var keyLight = new THREE.DirectionalLight(0xffe5be, 3.3);
           keyLight.position.set(-6, 11, 7);
           keyLight.castShadow = true;
-          keyLight.shadow.mapSize.set(2048, 2048);
+          const shadowSize = window.innerWidth <= 820 ? 1024 : 2048;
+          keyLight.shadow.mapSize.set(shadowSize, shadowSize);
+          renderer.shadowMap.autoUpdate = false;
           keyLight.shadow.camera.left = -8;
           keyLight.shadow.camera.right = 8;
           keyLight.shadow.camera.top = 8;
@@ -1338,7 +1396,7 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
           keyLight.shadow.bias = -0.00035;
           scene.add(keyLight);
 
-          var fillLight = new THREE.SpotLight(0xc9a0ff, 18, 26, Math.PI / 5, 0.65, 1.5);
+          var fillLight = new THREE.SpotLight(0xffdfb2, 18, 26, Math.PI / 5, 0.65, 1.5);
           fillLight.position.set(8, 8, -7);
           fillLight.target.position.set(0, 0, 0);
           scene.add(fillLight);
@@ -1357,7 +1415,7 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
           // as real cut wood. The board sits on it.
           var woodTex = makeWoodTexture();
           var tableWood = new THREE.MeshPhysicalMaterial({
-            color: 0x77522e, roughness: 0.45, metalness: 0.0, clearcoat: 0.55, clearcoatRoughness: 0.4
+            color: 0x59311f, roughness: 0.45, metalness: 0.0, clearcoat: 0.55, clearcoatRoughness: 0.4
           });
           var tableProfile = smoothProfile([
             [0, 0], [8.0, 0], [8.7, 0], [9.0, -0.05], [9.12, -0.2],
@@ -1370,7 +1428,7 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
 
           var tableTopFace = new THREE.Mesh(
             new THREE.CircleGeometry(8.7, 96),
-            new THREE.MeshPhysicalMaterial({ map: woodTex, roughness: 0.38, metalness: 0.0, clearcoat: 0.6, clearcoatRoughness: 0.35 })
+            new THREE.MeshPhysicalMaterial({ map: woodTex, bumpMap: woodTex, bumpScale: .012, roughness: 0.39, metalness: 0.0, clearcoat: 0.23, clearcoatRoughness: 0.54 })
           );
           tableTopFace.rotation.x = -Math.PI / 2;
           tableTopFace.position.y = -0.497;
@@ -1382,7 +1440,7 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
           scene.add(boardGroup);
 
           var walnut = new THREE.MeshPhysicalMaterial({
-            color: 0x503324,
+            map: woodTex, color: 0xc3a68a,
             roughness: 0.34,
             metalness: 0.03,
             clearcoat: 0.42,
@@ -1448,9 +1506,8 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
           setupHitLayer();
           resizeScene(true);
           sceneReady = true;
-          renderSceneState(false);
-          animate(0);
-          renderer.render(scene, camera);
+          if (!loadGame()) resetGame();
+          animate(performance.now());
           sceneMount.dataset.renderReady = "true";
           loadingOverlay.classList.add("hidden");
         }
@@ -1470,6 +1527,7 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
 
         function renderSceneState(animateMove) {
           if (!sceneReady) return;
+          renderer.shadowMap.needsUpdate = true;
           clearGroup(pieceGroup);
           clearGroup(markerGroup);
           moveAnimation = null;
@@ -1482,8 +1540,8 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
           renderGraveyard(capturingColor);
 
           var lastMaterial = new THREE.MeshBasicMaterial({ color: 0xc9a45d, transparent: true, opacity: 0.24, depthWrite: false });
-          var moveMaterial = new THREE.MeshStandardMaterial({ color: 0xb48be8, emissive: 0x3a2a5e, roughness: 0.34, metalness: 0.08 });
-          var captureMaterial = new THREE.MeshBasicMaterial({ color: 0xd9a0ff, transparent: true, opacity: 0.88, depthWrite: false });
+          var moveMaterial = new THREE.MeshStandardMaterial({ color: 0x66c9a0, emissive: 0x133c2b, roughness: 0.34, metalness: 0.08 });
+          var captureMaterial = new THREE.MeshBasicMaterial({ color: 0xff926b, transparent: true, opacity: 0.88, depthWrite: false });
           var selectedMaterial = new THREE.MeshBasicMaterial({ color: 0xe6bd6d, transparent: true, opacity: 0.92, depthWrite: false });
           var checkMaterial = new THREE.MeshBasicMaterial({ color: 0xdf665b, transparent: true, opacity: 0.95, depthWrite: false });
 
@@ -1662,11 +1720,13 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
           if (!sceneReady) return;
           var index = Number(event.currentTarget.dataset.index);
           var point = squarePosition(index);
+          dirty = true;
           hoverMarker.position.set(point.x, 0.132, point.z);
           hoverMarker.visible = !gameOver && turn === "w";
         }
 
         function clearHover() {
+          dirty = true;
           if (hoverMarker) hoverMarker.visible = false;
         }
 
@@ -1674,15 +1734,18 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
           if (!renderer || !camera) return;
           var width = Math.max(1, sceneMount.clientWidth);
           var height = Math.max(1, sceneMount.clientHeight);
+          dirty = true;
           renderer.setSize(width, height, false);
           camera.aspect = width / height;
           camera.updateProjectionMatrix();
 
-          var narrowScale = Math.max(1, 1.03 / camera.aspect);
+          var narrowScale = Math.max(1.065, .315 + .98 / camera.aspect);
           var direction = viewSide === "white" ? 1 : -1;
           cameraGoal.set(0, 8.7 * narrowScale, 10.8 * narrowScale * direction);
           if (immediate) camera.position.copy(cameraGoal);
+          if (camera.position.distanceToSquared(cameraGoal) < 1e-9) camera.position.copy(cameraGoal);
           camera.lookAt(0, 0.3, 0);
+          camera.updateMatrixWorld();
           updateHitGeometry();
         }
 
@@ -1699,18 +1762,28 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
           var delta = Math.min(40, time - lastFrameTime || 16);
           lastFrameTime = time;
 
+          if (!dirty && !renderer.shadowMap.needsUpdate && !moveAnimation && !captureAnimation &&
+              !legalTargets.length && camera.position.distanceToSquared(cameraGoal) < 1e-9) return;
+          dirty = false;
+          if (moveAnimation || captureAnimation) renderer.shadowMap.needsUpdate = true;
           var cameraEase = reducedMotion ? 1 : 1 - Math.pow(0.001, delta / 1000);
-          camera.position.lerp(cameraGoal, cameraEase);
+          // Orbit at constant radius so a flip never dives through the board.
+          const pos = camera.position;
+          const angle = Math.atan2(pos.x,pos.z);
+          const target = cameraGoal.z < 0 ? Math.PI : 0;
+          const diff = Math.atan2(Math.sin(target-angle),Math.cos(target-angle));
+          const next = Math.abs(diff)<.0005 ? target : angle + diff*cameraEase;
+          const radius = THREE.MathUtils.lerp(Math.hypot(pos.x,pos.z),Math.abs(cameraGoal.z),cameraEase);
+          pos.set(Math.sin(next)*radius,THREE.MathUtils.lerp(pos.y,cameraGoal.y,cameraEase),Math.cos(next)*radius);
+          if (camera.position.distanceToSquared(cameraGoal) < 1e-9) camera.position.copy(cameraGoal);
           camera.lookAt(0, 0.3, 0);
+          camera.updateMatrixWorld();
 
           if (moveAnimation) {
             var progress = Math.min(1, (nowMs() - moveAnimation.started) / moveAnimation.duration);
-            // easeInOutCubic: gentle acceleration and a soft landing.
-            var eased = progress < 0.5
-              ? 4 * progress * progress * progress
-              : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+            const eased = progress * progress * (3 - 2 * progress);
             moveAnimation.object.position.lerpVectors(moveAnimation.from, moveAnimation.to, eased);
-            moveAnimation.object.position.y = 0.105 + Math.sin(Math.PI * progress) * moveAnimation.arc;
+            moveAnimation.object.position.y = 0.105 + Math.sin(Math.PI * eased) * moveAnimation.arc;
             if (progress >= 1) {
               moveAnimation.object.position.y = 0.105;
               moveAnimation = null;
@@ -1719,12 +1792,10 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
 
           if (captureAnimation) {
             var cProgress = Math.min(1, (nowMs() - captureAnimation.started) / captureAnimation.duration);
-            var cEased = cProgress < 0.5
-              ? 4 * cProgress * cProgress * cProgress
-              : 1 - Math.pow(-2 * cProgress + 2, 3) / 2;
+            const cEased = cProgress * cProgress * (3 - 2 * cProgress);
             captureAnimation.object.position.lerpVectors(captureAnimation.from, captureAnimation.to, cEased);
             // A lift over the board edge, settling onto the table.
-            captureAnimation.object.position.y += Math.sin(Math.PI * cProgress) * 1.1;
+            captureAnimation.object.position.y += Math.sin(Math.PI * cEased) * 1.1;
             if (cProgress >= 1) {
               captureAnimation.object.position.copy(captureAnimation.to);
               captureAnimation = null;
@@ -2770,7 +2841,6 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
 
         try {
           setupScene();
-          if (!loadGame()) resetGame();
         } catch (error) {
           loadingOverlay.classList.add("hidden");
           sceneError.hidden = false;
