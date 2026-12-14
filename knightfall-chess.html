@@ -830,6 +830,36 @@
       [data-outcome=win] .report-newgame{background:linear-gradient(#ffeb96,#ffb838);color:#32210b;border-radius:16px;box-shadow:0 4px #955014}
       @keyframes prizeIn{from{opacity:0;transform:scale(.72) rotate(-4deg)}to{opacity:1;transform:none}}
       @media(prefers-reduced-motion:reduce){.game-report .report-card{animation:none!important}}
+      body.card-mode :is(#sceneMount,.side-marker,.stage-hud,.captures,#flipViewButton,#flipViewTop,#saveGameTop){display:none!important}
+      body.card-mode .control-rail{grid-template-rows:auto auto minmax(100px,1fr)}
+      body.card-mode .online .control-rail{grid-template-rows:auto minmax(100px,1fr)}
+      body.card-mode .command-row{display:block}
+      body.card-mode .new-game-button{width:100%}
+      body[data-mode="21"] .difficulty :is(.eyebrow,.segmented){display:none}
+      body.card-mode #moveList{display:block;font-size:13px;line-height:1.9}
+      body:not(.card-mode) #felt{display:none}
+      #felt{position:absolute;inset:0;container-type:size;display:grid;place-items:center;color:#fff7de;background:radial-gradient(ellipse at center,#268065,#084335 78%,#02221d);isolation:isolate}
+      #felt:before{content:"";position:absolute;inset:0;opacity:.2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='156' height='156'%3E%3Cfilter id='f'%3E%3CfeTurbulence baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23f)' d='M0 0h156v156H0z'/%3E%3C/svg%3E");pointer-events:none}
+      #felt:after{content:"";position:absolute;inset:1.5%;border:1px solid #edcb7955;border-radius:9cqh;box-shadow:inset 0 0 0 4px #052d2555,0 0 22px #0005;pointer-events:none}
+      .feltLayout{--cw:min(14cqh,15.6cqw,145px);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;width:100%;height:94cqh;text-align:center}
+      .cardsRow{display:flex;justify-content:center;align-items:center;min-height:calc(var(--cw)*1.4);width:100%;gap:min(1.3cqw,13px)}
+      .playing{flex:none;width:var(--cw);aspect-ratio:5/7;display:block;border-radius:7%;background:linear-gradient(125deg,#fff 20%,#fffdf5 60%,#e6e1d8);box-shadow:0 1px 0 #d0c9ac,0 2px 1px #93856e,0 5px 9px #00181288,inset 0 0 0 1px #ffffffc4}
+      .back{background:repeating-linear-gradient(45deg,#ead2a870 0 1px,transparent 1px 6px),repeating-linear-gradient(-45deg,#ead2a870 0 1px,#173459 1px 6px);border:calc(var(--cw)*.05) solid ivory;box-shadow:0 4px 8px #00181299,inset 0 0 0 2px #102642,inset 0 0 0 3px #ebc680;display:grid;place-items:center}
+      .back:before{content:"♠";display:grid;place-items:center;width:55%;aspect-ratio:1;border-radius:50%;font:calc(var(--cw)*.37) Georgia;color:#ffda91;background:#122e50;box-shadow:0 0 0 1px #f7cf84,0 0 0 4px #11253a,0 0 0 5px #edcf8e}
+      #feltTitle{font:bold clamp(16px,3.5cqh,36px) Georgia;letter-spacing:.03em;color:#ffdf98;text-shadow:0 2px 4px #001b19}
+      #feltInfo,.seatLabel{font:700 clamp(10px,1.8cqh,16px) Arial;letter-spacing:.09em;text-transform:uppercase}
+      #feltInfo{margin-top:.65cqh;color:#f1dfb6}
+      #feltStatus{font:600 clamp(12px,2.2cqh,18px) Arial}
+      #cardActions{display:flex;justify-content:center;gap:1.6cqw;min-height:clamp(36px,6.7cqh,54px)}
+      #cardActions button{background:#102e28;color:#fff5db;border:1px solid #edcc87;border-radius:11px;font:bold clamp(13px,2.2cqh,18px) Arial;padding:0 clamp(10px,3cqw,35px);cursor:pointer;box-shadow:0 3px 5px #001f1c77}
+      #cardActions button:first-child{background:linear-gradient(#ffe4a0,#eeb354);color:#352106}
+      #cardActions button:hover{filter:brightness(1.14)}
+      #sharedCards:empty{width:calc(5.34 * var(--cw));border:1px dashed #f6d39557;border-radius:12px;color:#f4d79399}
+      #sharedCards:empty:after{content:"♠    ♥    ♦    ♣";font:calc(var(--cw)*.45) Georgia;white-space:pre}
+      body[data-mode="21"] #sharedCards{display:none}
+      body[data-mode="21"] .feltLayout{--cw:min(19cqh,20cqw,170px)}
+      body[data-mode="21"] .playing+.playing{margin-left:min(0px,calc((89cqw - var(--cw)) / max(1,var(--count) - 1) - var(--cw) - 1.3cqw))}
+      @container (max-height:490px){.feltLayout{--cw:min(12.8cqh,15cqw);height:96cqh}#cardActions{min-height:33px}#feltInfo{margin:0}}
     </style>
   </head>
   <body>
@@ -878,6 +908,13 @@
         <section class="board-stage" id="boardStage" aria-label="3D chess board">
           <div id="sceneMount" data-testid="chess-scene"></div>
 
+          <div id="felt"><div class="feltLayout">
+            <div class="seatLabel" id="theirLabel"></div><div class="cardsRow" id="theirCards"></div>
+            <div><div id="feltTitle"></div><div id="feltInfo"></div></div>
+            <div id="sharedCards" class="cardsRow"></div>
+            <div class="cardsRow" id="yourCards"></div><div class="seatLabel" id="yourLabel"></div>
+            <div id="feltStatus" aria-live="polite"></div><div id="cardActions"></div>
+          </div></div>
           <div id="reserve"><span id="coralLeft"></span><span id="goldLeft"></span></div>
           <div class="stage-hud" aria-live="polite">
             <strong id="turnLabel">White to move</strong>
@@ -926,6 +963,8 @@
               <button type="button" data-game="checkers"><svg viewBox="0 0 32 32"><ellipse cx="16" cy="10" rx="12" ry="5"/><ellipse cx="16" cy="10" rx="7" ry="2.4"/><path d="M4 10v6a12 5 0 0 0 24 0v-6M4 16v6a12 5 0 0 0 24 0v-6"/></svg>Checkers</button>
               <button type="button" data-game="four"><svg viewBox="0 0 32 32"><rect x="3" y="4" width="26" height="21" rx="3"/><path d="M6 25v3m20-3v3"/><g fill="currentColor" stroke="none"><circle cx="7" cy="9" r="2"/><circle cx="7" cy="15" r="2"/><circle cx="7" cy="21" r="2"/><circle cx="13" cy="9" r="2"/><circle cx="13" cy="15" r="2"/><circle cx="13" cy="21" r="2"/><circle cx="19" cy="9" r="2"/><circle cx="19" cy="15" r="2"/><circle cx="19" cy="21" r="2"/><circle cx="25" cy="9" r="2"/><circle cx="25" cy="15" r="2"/><circle cx="25" cy="21" r="2"/></g></svg>Four in a Row</button>
               <button type="button" data-game="mancala"><svg viewBox="0 0 32 32"><rect x="1" y="6" width="30" height="20" rx="6"/><path d="M5 12v8M27 12v8"/><g fill="currentColor" stroke="none"><circle cx="10" cy="12" r="1.8"/><circle cx="16" cy="12" r="1.8"/><circle cx="22" cy="12" r="1.8"/><circle cx="10" cy="20" r="1.8"/><circle cx="16" cy="20" r="1.8"/><circle cx="22" cy="20" r="1.8"/></g></svg>Mancala</button>
+              <button type="button" data-game="21"><svg viewBox="0 0 32 32"><rect x="8" y="4" width="17" height="24" rx="3"/><path d="M12 20l4-10 4 10m-6-4h5"/></svg>21</button>
+              <button type="button" data-game="poker"><svg viewBox="0 0 32 32"><path d="M16 4Q-6 22 10 23L16 19L22 23Q38 22 16 4ZM16 19V28M11 28H21"/></svg>Poker</button>
             </div>
             <p class="eyebrow">Match</p>
             <h2 class="match-title">You vs Bekah</h2>
@@ -5144,19 +5183,24 @@ void main() {
 
         const modeSelect = document.getElementById("gameMode");
         const requestedMode = new URLSearchParams(location.search).get("game");
-        let mode = ["checkers","four","mancala"].includes(requestedMode) ? requestedMode : "chess";
-        let mancala, four, draughts, variant, gameName;
+        let mode = ["checkers","four","mancala","21","poker"].includes(requestedMode) ? requestedMode : "chess";
+        let cardMode, mancala, four, draughts, variant, gameName;
         let forced = null, quiet = 0, positions = [], winning = [], drop = null;
-        const sideName = side => mancala ? (side==="w"?"First":"Second") : four ? (side==="w"?"Coral":"Gold") : (side==="w"?"White":"Black");
+        const sideName = side => cardMode?(side==="w"?"First":"Second"):mancala ? (side==="w"?"First":"Second") : four ? (side==="w"?"Coral":"Gold") : (side==="w"?"White":"Black");
         const boards=new Map();
         let tableGrain, inputEvents;
         function syncMode(){
+          cardMode=mode==="poker"||mode==="21";
+          document.body.classList.toggle("card-mode",cardMode);
+          document.querySelector(".moves-section .eyebrow").textContent=cardMode?"Hand history":"Moves";
+          document.getElementById("dismissResult").textContent=cardMode?"View hand":"View board";
+          document.querySelector(".match-title").textContent=cardMode&&mode==="21"?"You vs Dealer":"You vs Bekah";
           four=mode==="four"; draughts=mode==="checkers"; mancala=mode==="mancala"; variant=four||draughts||mancala;
-          gameName=mancala?"Mancala":four?"Four in a Row":draughts?"Checkers":"Chess";
+          gameName=cardMode?(mode==="21"?"21":"Poker"):mancala?"Mancala":four?"Four in a Row":draughts?"Checkers":"Chess";
           document.body.dataset.mode=mode;
           document.title="Knightfall "+gameName+" | Vero Flashback";
           document.querySelector("h1").textContent="Knightfall "+gameName;
-          document.getElementById("boardStage").setAttribute("aria-label","3D "+gameName+" board");
+          document.getElementById("boardStage").setAttribute("aria-label",cardMode?gameName+" table":"3D "+gameName+" board");
           document.getElementById("lobbyTitle").textContent=gameName+" with a friend";
           document.getElementById("createRoom").textContent="Create room · "+sideName("w");
           document.getElementById("joinRoom").textContent="Join · "+sideName("b");
@@ -5175,7 +5219,7 @@ void main() {
           else saveGame();
           switchBoard(next);
         };
-        const validGame=next=>["chess","four","checkers","mancala"].includes(next);
+        const validGame=next=>["chess","four","checkers","mancala","poker","21"].includes(next);
         // The host sequences switches so simultaneous requests cannot split the room.
         function changeRoomGame(r,next){
           if(!validGame(next)||next===mode)return;
@@ -5187,8 +5231,9 @@ void main() {
           activeGame++;
           shellEl.classList.remove("thinking");
           sceneReady=false;
-          inputEvents.abort();
-          sceneMount.querySelector(".board-hit-layer").remove();
+          clearTimeout(cardTimer);tableState=null;delete felt.dataset.hand;
+          inputEvents?.abort();
+          sceneMount.querySelector(".board-hit-layer")?.remove();
           hitButtons=[];lastHitPos=null;sceneMount.style.cursor="";
           clearGroup(pieceGroup);clearGroup(markerGroup);clearGroup(graveGroup);
           scene.remove(boardGroup);
@@ -6323,6 +6368,9 @@ void main() {
             surface.map=cache.get(key);
             surface.shininess=8/(rough*rough);surface.specular.setScalar(rough>.8?.002:.026);
             edge.color.setHex(color);select.value=key;dirty=true;
+            const shades={"Honey oak":"#77411f","Ebony":"#24282c","Midnight felt":"#142d4f","Carrara marble":"#47636a"};
+            const field=document.getElementById("felt");
+            field.style.background=shades[key]?"radial-gradient(ellipse at center,"+shades[key]+",#071e20)":"";
           }
           let saved;
           try{saved=localStorage.getItem("knightfall.table");}catch{}
@@ -6522,7 +6570,7 @@ void main() {
           if(!boardGroup){
             boardGroup=new THREE.Group();
             boards.set(mode,boardGroup);
-          if(mancala)buildMancala();else if(four)buildRack();else {
+          if(mancala)buildMancala();else if(four)buildRack();else if(!cardMode){
           var walnut = polished({
             map: woodTex, color: 0xc3a68a,
             roughness: 0.34,
@@ -6586,6 +6634,7 @@ void main() {
           scene.background.setHex(background);
           scene.fog.color.setHex(background);
 
+          if(cardMode){sceneReady=true;resetGame();return;}
           setupHitLayer();
           resizeScene(true);
           fittedWidth = sceneMount.clientWidth;
@@ -6874,7 +6923,7 @@ void main() {
         }
 
         function resizeScene(immediate) {
-          if (!renderer || !camera) return;
+          if (cardMode || !renderer || !camera) return;
           var width = Math.max(1, sceneMount.clientWidth);
           var height = Math.max(1, sceneMount.clientHeight);
           dirty = true;
@@ -6908,7 +6957,7 @@ void main() {
 
         function animate(time) {
           requestAnimationFrame(animate);
-          if (!renderer || !scene || !camera) return;
+          if (cardMode || !renderer || !scene || !camera) return;
           var delta = Math.min(40, time - lastFrameTime || 16);
           lastFrameTime = time;
 
@@ -7031,6 +7080,10 @@ void main() {
               updateStatus(message);
               matchSubtitleEl.textContent="Connection lost";
             }
+            if(cardMode){
+              document.getElementById("feltStatus").textContent="Disconnected · Leave game to return";
+              document.getElementById("cardActions").replaceChildren();return;
+            }
             clearHover();
             updateHitButtons();
             return;
@@ -7103,8 +7156,8 @@ void main() {
           resetGame();
           resizeScene(true);
           playerLabels();
-          if(variant)return hint();
-          updateStatus(myTurn()?"You play White. Make the first move.":"You play Black. Waiting for White.");
+          if(variant)hint();
+          else if(!cardMode)updateStatus(myTurn()?"You play White. Make the first move.":"You play Black. Waiting for White.");
           r.lastSeen=Date.now();
           r.pulse=setInterval(()=>{
             if (Date.now()-r.lastSeen>60000) return failed(r,"Opponent disconnected.");
@@ -7161,6 +7214,7 @@ void main() {
             if(msg.round!==r.round)return;
             if(msg.kind==="requestGame" && r.side==="w")return changeRoomGame(r,msg.next);
             if(msg.kind==="endJump" && !myTurn() && msg.ply===moveLog.length)return endJump(false);
+            if(cardMode)return handleCardPacket(r,msg);
             if (msg.kind!=="move" || gameOver || myTurn() || msg.ply!==moveLog.length) return;
             const legal=(variant?optionsFor(board,turn,forced):allLegalMoves(board,turn)).find(m=>m.from===msg.from && m.to===msg.to);
             if (legal) variant?variantMove(legal,false):onlineMove(legal,false);
@@ -7213,6 +7267,7 @@ void main() {
         let initiative = .5;
         function resetGame() {
           activeGame++;
+          if(cardMode){dealCards();return;}
           initiative = Math.random();
           forced=null;quiet=0;positions=[];winning=[];drop=pouring=null;
           board = variant?startVariant():START.split("").map(function (character) { return character === "." ? "" : character; });
@@ -7818,6 +7873,7 @@ void main() {
         var SAVE_KEY = "knightsfall-"+mode+"-save-v1";
 
         function saveGame() {
+          if(cardMode)return false;
           if (room?.playing) return false;
           try {
             window.localStorage.setItem(SAVE_KEY, JSON.stringify({
@@ -7834,6 +7890,7 @@ void main() {
         }
 
         function loadGame() {
+          if(cardMode)return false;
           pouring=null;
           var raw;
           try { raw = window.localStorage.getItem(SAVE_KEY); } catch (e) { return false; }
@@ -8256,6 +8313,224 @@ void main() {
           return attacks;
         }
 
+        const felt=document.getElementById("felt"), suits=["♠","♥","♦","♣"], ranks="23456789TJQKA";
+        const handNames=["High card","One pair","Two pair","Three of a kind","Straight","Flush","Full house","Four of a kind","Straight flush"];
+        const seat=()=>room?.playing&&room.side==="b"?1:0;
+        let tableState,handSerial=0,cardTimer,dealButton=0;
+        const bustScore=h=>{
+          let total=0,aces=0;
+          for(const n of h){const r=n%13;total+=r===12?11:Math.min(10,r+2);if(r===12)aces++;}
+          while(total>21&&aces-->0)total-=10;
+          return total;
+        };
+        function five(h){
+          const rs=h.map(c=>c%13+2).sort((a,b)=>b-a);
+          const flush=h.every(c=>Math.floor(c/13)===Math.floor(h[0]/13));
+          const groups=[...new Set(rs)].map(r=>[rs.filter(v=>r===v).length,r]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]);
+          const top=groups.length===5?(rs[0]-rs[4]===4?rs[0]:rs.join()==="14,5,4,3,2"?5:0):0;
+          const [a,b]=groups.map(x=>x[0]);
+          const type=flush&&top?8:a===4?7:a===3&&b===2?6:flush?5:top?4:a===3?3:a===2&&b===2?2:a===2?1:0;
+          const parts=top?[top]:groups.map(x=>x[1]);
+          let score=type;
+          for(let i=0;i<5;i++)score=score*15+(parts[i]||0);
+          return score;
+        }
+        function bestFive(h){
+          let best=-1;
+          for(let mask=31;mask<1<<h.length;mask++){
+            const fiveCards=h.filter((_,i)=>mask>>i&1);
+            if(fiveCards.length===5)best=Math.max(best,five(fiveCards));
+          }
+          return best;
+        }
+        const category=n=>Math.floor(n/759375);
+        const street=s=>["Pre-flop","","","Flop","Turn","River"][s.community.length];
+        function dealCards(next=false){
+          clearTimeout(cardTimer);hideGameReport();gameOver=false;
+          if(room?.playing&&seat()===1){
+            tableState=null;document.getElementById("feltStatus").textContent="Waiting for the deal…";
+            for(const id of ["cardActions","theirCards","yourCards","sharedCards"])document.getElementById(id).replaceChildren();
+            return;
+          }
+          const deck=Array.from({length:52},(_,i)=>i),rng=crypto.getRandomValues(new Uint32Array(52));
+          for(let i=51;i;i--){const j=Math.floor(rng[i]/4294967296*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+          dealButton=next?1-dealButton:0;
+          const button=mode==="poker"||room?.playing?dealButton:0;
+          const stacks=next&&tableState?.stacks?.every(v=>v>=40)?tableState.stacks.slice():[100,100];
+          const s=tableState={stacks,id:++handSerial,seq:0,deck,button,actor:button,hands:[[deck.pop(),deck.pop()],[deck.pop(),deck.pop()]],community:[],paid:[0,0],pot:0,actions:0,raises:0,log:[],done:false,winner:-1,note:""};
+          if(mode==="poker"){
+            s.paid[button]=1;s.paid[1-button]=2;s.pot=3;s.stacks[button]--;s.stacks[1-button]-=2;
+            s.log.push("Blinds · 1 / 2");
+          }else{
+            const [a,b]=s.hands.map(bustScore);
+            if(a===21||b===21)endCards(s,a===b?-1:a===21?0:1,"Blackjack");
+          }
+          publishCards();
+        }
+        function endCards(s,winner,note){
+          s.winner=winner;s.note=note;s.done=true;
+          if(mode==="poker"){
+            if(winner<0){s.stacks[0]+=s.pot/2;s.stacks[1]+=s.pot/2;}
+            else s.stacks[winner]+=s.pot;
+            if(s.stacks.some(n=>n<40))s.note+=" · Stacks reset next hand";
+          }
+        }
+        function choices(s){
+          if(!s||s.done)return [];
+          if(mode==="21")return ["Hit","Stand"];
+          const diff=s.paid[1-s.actor]-s.paid[s.actor];
+          const unit=s.community.length>=4?4:2;
+          return [diff?"Call "+diff:"Check",...(s.raises<3?[(s.paid.some(Boolean)?"Raise +":"Bet ")+unit]:[]),...(diff?["Fold"]:[])];
+        }
+        function cardAction(who,act){
+          const s=tableState;
+          if(!cardMode||!s||s.actor!==who||!choices(s).includes(act))return;
+          s.seq++;s.log.push((who?"Second":"First")+" · "+act);
+          const other=1-who;
+          if(mode==="21"){
+            if(act==="Hit")s.hands[who].push(s.deck.pop());
+            const n=bustScore(s.hands[who]),opp=bustScore(s.hands[other]);
+            if(n>21)endCards(s,other,"Bust · "+n);
+            else if(act==="Stand"||n===21){
+              if(who===s.button)s.actor=other;
+              else endCards(s,n===opp?-1:n>opp?who:other,Math.max(n,opp)+" vs "+Math.min(n,opp));
+            }
+          }else if(act==="Fold"){
+            s.fold=true;endCards(s,other,"Fold");
+          }else{
+            const bet=act.startsWith("Raise")||act.startsWith("Bet");
+            const amount=s.paid[other]-s.paid[who]+(bet?(s.community.length>=4?4:2):0);
+            s.pot+=amount;s.stacks[who]-=amount;s.paid[who]+=amount;s.actions++;s.actor=other;
+            if(bet)s.raises++;
+            if(s.actions>=2&&s.paid[0]===s.paid[1]){
+              if(s.community.length===5){
+                const [a,b]=s.hands.map(h=>bestFive(h.concat(s.community)));
+                const win=Math.max(a,b);
+                endCards(s,a===b?-1:a>b?0:1,win===8*759375+14*50625?"Royal flush":handNames[category(win)]);
+              }else{
+                s.deck.pop();
+                s.community.push(...s.deck.splice(s.community.length?-1:-3));
+                s.paid=[0,0];s.actions=s.raises=0;s.actor=1-s.button;s.log.push(street(s));
+              }
+            }
+          }
+          publishCards();
+        }
+        function visibleCards(s,viewer){
+          const {deck,...v}=s;
+          v.hands=s.hands.map((h,i)=>h.map((c,j)=>i===viewer||(s.done&&!s.fold)||(mode==="21"&&(j!==1||(!room?.playing&&s.actor===1)))?c:-1));
+          return v;
+        }
+        function publishCards(){
+          const s=tableState;
+          if(room?.playing)send(room,{kind:"deal",state:visibleCards(s,1)});
+          drawCards(visibleCards(s,0));
+          if(!room?.playing&&!s.done&&s.actor===1){
+            cardTimer=setTimeout(()=>{
+              if(s!==tableState||!cardMode||room?.playing)return;
+              if(mode==="21")return cardAction(1,bustScore(s.hands[1])<17?"Hit":"Stand");
+              const options=choices(s),h=s.hands[1],pair=h[0]%13===h[1]%13;
+              const power=s.community.length?category(bestFive(h.concat(s.community))):pair?2:Math.min(...h.map(c=>c%13))>=8?1:0;
+              const raise=options.find(v=>/^(Bet|Raise)/.test(v));
+              const risk={easy:.08,mid:.19,pro:.29}[level]||.1;
+              const decision=raise&&Math.random()<risk*(power?2:.42)?raise:!power&&options.includes("Fold")&&Math.random()<risk*1.5?"Fold":options[0];
+              cardAction(1,decision);
+            },760);
+          }
+        }
+        function handleCardPacket(r,msg){
+          if(r.side==="b"&&msg.kind==="deal"){
+            const v=msg.state;
+            if(!v||!Array.isArray(v.stacks)||!Array.isArray(v.paid)||!Array.isArray(v.hands)||v.hands.length!==2||!Array.isArray(v.community)||!Array.isArray(v.log)||
+              !v.hands.every(Array.isArray)||![...v.hands.flat(),...v.community].every(c=>Number.isInteger(c)&&c>=-1&&c<52))return;
+            if(tableState?.id!==v.id)hideGameReport();tableState=v;drawCards(v);
+          }else if(r.side==="w"&&msg.kind==="cardAction"&&tableState&&msg.id===tableState.id&&msg.seq===tableState.seq){
+            if(msg.action==="Next hand"&&tableState.done)dealCards(true);
+            else cardAction(1,msg.action);
+          }
+        }
+        felt.onclick=e=>{
+          const btn=e.target.closest("[data-act]"),s=tableState;
+          if(!btn||!s)return;
+          const action=btn.dataset.act;
+          if(room?.playing&&!room.live)return;
+          if(seat())send(room,{kind:"cardAction",action,id:s.id,seq:s.seq});
+          else if(action==="Next hand"&&s.done)dealCards(true);
+          else cardAction(0,action);
+        };
+        function cardArt(n){
+          if(n<0)return '<div class="playing back" aria-label="Face down" role="img"></div>';
+          const suit=suits[Math.floor(n/13)],rank=n%13+2,label=rank===10?"10":ranks[rank-2];
+          const corner='<text x="11" y="20" font-size="20" font-weight="bold">'+label+'</text><text x="11" y="37" font-size="19">'+suit+'</text>';
+          let body="";
+          if(rank>=11&&rank<=13){
+            const hat=rank===11?'M32 32Q35 9 60 20L72 32Z':rank===12?'M32 31L34 16L44 24L50 12L56 24L66 16L68 31Z':'M31 32L27 12L40 22L49 9L59 22L72 12L68 32Z';
+            const court='<path fill="#183654" d="M24 70V53L44 42H61L76 54V70Z"/><path fill="#d3a247" d="M24 54L50 70H38L24 62ZM76 54L50 70H62L76 62Z"/><path fill="#e0ad58" d="M33 28Q22 51 38 54L60 48L66 27Z"/><path fill="#ffe2b7" stroke="#3e261b" stroke-width="1.4" d="M42 29V46L54 55L61 49V44L66 42L60 29Z"/><path fill="#bd2536" stroke="#93671f" stroke-width="2" d="'+hat+'"/><path stroke="#172436" stroke-width="2" d="M52 36h5M55 47h6M36 31h29"/><circle cx="49" cy="25" r="3.4" fill="#ffe08b"/><text x="32" y="48" font-size="16">'+suit+'</text>';
+            body='<rect x="23" y="7" width="54" height="126" fill="#f7e8c9" stroke="#aa853e"/>'+court+'<g transform="rotate(180 50 70)">'+court+'</g>';
+          }else{
+            const pip=(x,y,size=26)=>'<text transform="translate('+x+' '+y+') rotate('+(y>70?180:0)+')" y="'+size*.33+'" font-size="'+size+'">'+suit+'</text>';
+            if(rank===14)body=pip(50,70,62);
+            else if(rank<4)body=pip(50,25)+pip(50,115)+(rank===3?pip(50,70):"");
+            else{
+              const rows=rank<6?[25,115]:rank<9?[25,70,115]:[22,54,86,118];
+              for(const y of rows)body+=pip(33,y,24)+pip(67,y,24);
+              if(rank===5||rank===9)body+=pip(50,70);
+              if([7,8,10].includes(rank))body+=pip(50,rank===10?38:47,22);
+              if(rank===8||rank===10)body+=pip(50,rank===10?102:93,22);
+            }
+          }
+          return '<svg class="playing" viewBox="0 0 100 140" role="img" aria-label="'+label+' '+suit+'" fill="'+(n>=13&&n<39?'#b5132d':'#141d2b')+'" text-anchor="middle" font-family="Georgia,serif">'+corner+'<g transform="rotate(180 50 70)">'+corner+'</g>'+body+'</svg>';
+        }
+        function drawCards(s){
+          const me=seat(),opp=1-me,poker=mode==="poker",online=room?.playing;
+          gameOver=s.done;
+          const rival=online?"Opponent":poker?"Bekah":"Dealer";
+          const result=s.winner===-1?(poker?"Split pot":"Push"):s.winner===me?"You win!":rival+" wins";
+          const text=(id,value)=>felt.querySelector("#"+id).textContent=value;
+          const status=s.done?result:s.actor===me?"Your turn":rival+"’s turn";
+          const newDeal=felt.dataset.hand!==String(s.id);
+          felt.dataset.hand=String(s.id);
+          function row(id,cards){
+            const el=felt.querySelector("#"+id);
+            const previous=newDeal?[]:Array.from(el.children,n=>n.dataset.face);
+            el.innerHTML=cards.map(cardArt).join("");
+            el.style.setProperty("--count",cards.length);
+            Array.from(el.children).forEach((node,i)=>{
+              node.dataset.face=cards[i];
+              if(previous[i]!==String(cards[i]))node.animate([{opacity:0,transform:"translate(60%,-35%) rotate(10deg)"},{opacity:1,transform:"none"}],{duration:330,delay:i*65,fill:"backwards",easing:"ease-out"});
+            });
+          }
+          const label=i=>(i===me?"You":rival)+(poker?(s.button===i?"  •  D":"")+"   ·   "+s.stacks[i]+" chips"+(s.done?"":"   ·   "+s.paid[i]+" in"):s.hands[i].includes(-1)?"":"   ·   "+bustScore(s.hands[i]));
+          row("theirCards",s.hands[opp]);row("yourCards",s.hands[me]);row("sharedCards",s.community);
+          text("theirLabel",label(opp));text("yourLabel",label(me));
+          text("feltTitle",poker?"Texas Hold’em":online?"Head-to-head 21":"Blackjack");
+          text("feltInfo",poker?street(s)+"   ·   Pot "+Number(s.pot):online?"Closest to 21 wins":"Dealer stands on 17");
+          text("feltStatus",status+(s.done?" · "+String(s.note):poker&&s.seq?" · "+String(s.log.at(-1)).replace(/^First · |^Second · /,""):""));
+          const actions=felt.querySelector("#cardActions");
+          actions.replaceChildren();
+          for(const action of s.done?["Next hand"]:s.actor===me?choices(s):[]){
+            const b=document.createElement("button");b.type="button";b.dataset.act=action;b.textContent=action;actions.appendChild(b);
+          }
+          matchSubtitleEl.textContent=poker?"Fixed limit · Play chips only":online?"Two players":"Hit or stand";
+          matchTitle.textContent="You vs "+rival;
+          moveListEl.replaceChildren();
+          for(const line of s.log.slice(-24)){
+            const entry=document.createElement("div");entry.textContent=String(line).replace(/^First · /,me?"Opponent · ":"You · ").replace(/^Second · /,me?"You · ":rival+" · ");moveListEl.appendChild(entry);
+          }
+          moveListEl.scrollTop=moveListEl.scrollHeight;
+          if(s.done){
+            const id=s.id,game=activeGame;
+            setTimeout(()=>{
+              if(!cardMode||activeGame!==game||tableState?.id!==id||!tableState.done)return;
+              const outcome=s.winner===-1?"draw":s.winner===me?"win":"loss";
+              reportResultEl.className="report-result "+outcome;reportResultEl.textContent=result;
+              reportNoteEl.textContent=String(s.note)+(poker?" · "+Number(s.pot)+" chips":"");
+              gameReportEl.classList.add("compact-result");reportNewGameBtn.textContent="Next hand";
+              gameReportEl.hidden=false;celebration(outcome);reportNewGameBtn.focus();
+            },1550);
+          }
+        }
+
         levelButtons.forEach(function (button) {
           button.addEventListener("click", function () {
             level = button.dataset.level;
@@ -8264,6 +8539,7 @@ void main() {
               other.classList.toggle("active", active);
               other.setAttribute("aria-pressed", active ? "true" : "false");
             });
+            if(cardMode)return;
             updateStatus(levelLabel() + " level selected.");
             saveGame();
             renderGame(false);
@@ -8274,7 +8550,10 @@ void main() {
         newGameTop.addEventListener("click", resetGame);
         document.body.appendChild(gameReportEl);
         byId("dismissResult").onclick=()=>{document.getElementById("confetti")?.remove();gameReportEl.hidden=true;};
-        reportNewGameBtn.onclick=()=>room?.playing?leaveRoom():resetGame();
+        reportNewGameBtn.onclick=()=>{
+          if(cardMode){hideGameReport();felt.querySelector("[data-act]")?.click();return;}
+          room?.playing?leaveRoom():resetGame();
+        };
         flipViewButton.addEventListener("click", flipView);
         flipViewTop.addEventListener("click", flipView);
         saveGameTop.addEventListener("click", function () {
@@ -8283,6 +8562,7 @@ void main() {
         // Fit the drawing buffer and projection in the same layout pass.
         let fittedWidth = 0, fittedHeight = 0;
         function fitBoard() {
+          if(cardMode)return;
           if (!sceneReady) return;
           const w = sceneMount.clientWidth, h = sceneMount.clientHeight;
           if (!w || !h || (w === fittedWidth && h === fittedHeight)) return;
