@@ -742,9 +742,9 @@
       .brand-mark img {display:block;width:100%;height:100%;border-radius:22%}
       .theme-row {display:flex;align-items:center;gap:10px;margin-top:12px}
       .theme-row .eyebrow {margin:0}
-      #theme,#tableFinish {min-width:0;flex:1;font:600 13px Arial;padding:7px;border-radius:6px;
+      #theme,#tableFinish,#effects {min-width:0;flex:1;font:600 13px Arial;padding:7px;border-radius:6px;
         background:var(--well);border:1px solid var(--line);color:var(--text)}
-      #theme:focus-visible,#tableFinish:focus-visible {outline:2px solid var(--accent)}
+      #effects:focus-visible,#theme:focus-visible,#tableFinish:focus-visible {outline:2px solid var(--accent)}
       .control-rail {overflow-y:auto;color:var(--text)}
       .control-rail .eyebrow,.capture-pieces.cpu,#railToggle {color:var(--accent)}
       .match-title,.move-line,.capture-pieces,.level-button:hover,.level-button:focus-visible {color:var(--text)}
@@ -821,8 +821,7 @@
       @media(max-width:560px){#gameMode button{min-height:38px}.pit::after{padding:2px 4px}}
     
       .theme-row .eyebrow{min-width:48px}
-      #confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
-      #confetti i{position:absolute;top:-22px;height:15px;border-radius:1px}
+      #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
       .report-card{position:relative;z-index:3}
       .pit:enabled::after{background:#11453e;color:#ffde96}
       .pit:enabled:hover{box-shadow:0 0 14px #ffcc65a6}
@@ -937,6 +936,7 @@
             <p class="match-subtitle" id="matchSubtitle">Easy level</p>
             <label class="theme-row"><span class="eyebrow">Theme</span><select id="theme" aria-label="Menu theme"></select></label>
             <label class="theme-row"><span class="eyebrow">Table</span><select id="tableFinish" aria-label="Table finish"></select></label>
+            <label class="theme-row"><span class="eyebrow">Effects</span><select id="effects" aria-label="Game effects"><option value="on">On</option><option value="off">Off</option></select></label>
             <button type="button" id="playOnline">Play online</button>
           </section>
 
@@ -5265,7 +5265,7 @@ void main() {
           if(!r.again)turn=enemy(turn);
           gameOver=r.done;
           renderGame(false);
-          if(!reducedMotion){
+          if(effectsOn()){
             startPour(before,m.from,mover,r);
           }
           if(gameOver){
@@ -5344,7 +5344,7 @@ void main() {
             phases.push({paths,duration,length:duration+interval*(hand.length-1),counts:before.slice(0,14)});
             pits.forEach((row,i)=>before[i]=row.length);
           }
-          phase(r.trail.map(i=>[from,i]),Math.min(178,1480/r.trail.length),465);
+          phase(r.trail.map(i=>[from,i]),Math.min(225,1720/r.trail.length),565);
           if(r.taken){
             const other=12-r.last,home=side==="w"?6:13;
             phase([[r.last,home],...pits[other].map(()=>[other,home])],32,475);
@@ -5767,7 +5767,7 @@ void main() {
               halo=new THREE.Mesh(new THREE.RingGeometry(.423,.463,40),new THREE.MeshBasicMaterial({color:0xfff1b6}));
               halo.position.set(disc.position.x,y,.26);markerGroup.add(halo);
             }
-            if(animate && lastMove?.to===i && !reducedMotion){
+            if(animate && lastMove?.to===i && effectsOn()){
               const top=7.87;
               const fall=Math.sqrt(2*(top-y)/23);
               drop={disc,y,top,fall,halo,elapsed:0};
@@ -5871,6 +5871,12 @@ void main() {
         var hitButtons = [];
         var lastHitPos = null;
         var lastFrameTime = 0, dirty = true;
+        const effectsMenu=document.getElementById("effects");
+        try{if(localStorage.getItem("knightfall.effects")==="off")effectsMenu.value="off";}catch{}
+        const effectsOn=()=>effectsMenu.value==="on";
+        effectsMenu.onchange=()=>{
+          try{localStorage.setItem("knightfall.effects",effectsMenu.value);}catch{}
+        };
         var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         function polished({roughness=.5,metalness=0,...surface}) {
@@ -6282,25 +6288,39 @@ void main() {
         function celebration(result){
           gameReportEl.dataset.outcome=result;
           document.getElementById("confetti")?.remove();
-          if(result!=="win" || reducedMotion)return;
-          const field=document.createElement("div");
+          if(result!=="win" || !effectsOn())return;
+          const field=document.createElement("canvas");
           field.id="confetti";field.setAttribute("aria-hidden","true");
-          const colors=["#ff2449","#ff8a12","#ffe625","#38fa79","#12eaff","#368aff","#a266ff","#ff51c9"];
-          for(let i=0;i<192;i++){
-            const strip=document.createElement("i"),x=Math.random()*100;
-            strip.style.cssText="left:"+x+"%;background:"+colors[i%colors.length]+";width:"+(5+Math.random()*6)+"px";
-            if(i%4===0){strip.style.borderRadius="50%";strip.style.height=strip.style.width;}
-            field.appendChild(strip);
-            const drift=(Math.random()-.5)*26;
-            const frames=Array.from({length:13},(_,j)=>{
-              const t=j/12;
-              return {transform:"translate("+ (drift*t+Math.sin(t*12+i)*4)+"vw,"+(t*112)+"dvh) rotate("+ (i+t*620)+"deg) rotateY("+(t*(720+20*(i%13)))+"deg)"};
-            });
-            strip.animate(frames,{duration:2650+Math.random()*1550,delay:Math.random()*2050-580,easing:"linear",fill:"forwards"});
+          gameReportEl.appendChild(field);
+          const ctx=field.getContext("2d"),colors=["#ff284a","#ff8c00","#ffea00","#21fa65","#08eaff","#368aff","#a866ff","#ff49cd"];
+          const flakes=Array.from({length:190},(_,i)=>({
+            x:Math.random(),y:Math.random()*1.15-.15,speed:.21+Math.random()*.23,
+            angle:Math.random()*6.28,size:6+Math.random()*6,color:colors[i%8]
+          }));
+          let last=performance.now(),elapsed=0;
+          function rain(now){
+            if(!field.isConnected || gameReportEl.hidden || !effectsOn()){field.remove();return;}
+            const dt=Math.min(.06,Math.max(0,now-last)/1000);
+            last=now;elapsed+=dt;
+            const w=field.clientWidth,h=field.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
+            if(field.width!==Math.round(w*dpr)||field.height!==Math.round(h*dpr)){
+              field.width=Math.round(w*dpr);field.height=Math.round(h*dpr);
+            }
+            ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+            for(const f of flakes){
+              f.y+=dt*f.speed;
+              if(f.y>1.05 && elapsed<5){f.y=-.05;f.x=Math.random();}
+              if(f.y>1.05)continue;
+              const x=f.x*w+18*Math.sin(elapsed*3+f.angle),y=f.y*h;
+              ctx.save();ctx.translate(x,y);ctx.rotate(f.angle+elapsed*4);
+              ctx.globalAlpha=Math.abs(y-h*.5)<h*.19 && Math.abs(x-w*.5)<Math.min(220,w*.36)?.36:1;
+              ctx.fillStyle=f.color;
+              ctx.fillRect(-f.size/2,-3,f.size,3+5*Math.abs(Math.cos(elapsed*5+f.angle)));
+              ctx.restore();
+            }
+            if(elapsed<10.5)requestAnimationFrame(rain);else field.remove();
           }
-          document.getElementById("confetti")?.remove();
-          gameReportEl.prepend(field);
-          setTimeout(()=>field.remove(),5800);
+          rain(last);
         }
         function mancalaVeneer(){
           const c=document.createElement("canvas");c.width=1536;c.height=576;
@@ -6855,7 +6875,7 @@ void main() {
           var delta = Math.min(40, time - lastFrameTime || 16);
           lastFrameTime = time;
 
-          const step=Math.max(0,Math.min(time-(animate.previousTime??time),100));
+          const step=Math.max(0,Math.min(time-(animate.previousTime??time),100)) * (drop ? .82 : 1);
           animate.previousTime=time;
           if(pouring)advancePour(step);
           if(drop){
@@ -7966,7 +7986,7 @@ void main() {
             farSideLabel.textContent=nearSideLabel.textContent==="You"?"Opponent":"You";
           }
           renderMoveHistory();
-          renderSceneState(animateMove);
+          renderSceneState(animateMove && effectsOn());
         }
 
         function renderMoveHistory() {
