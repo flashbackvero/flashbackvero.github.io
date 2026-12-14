@@ -806,24 +806,19 @@
       #gameMode svg{width:21px;height:21px}
       body[data-mode=mancala] .side-marker{display:none}
       .pit{position:absolute;transform:translate(-50%,-50%);border:0;padding:0;border-radius:50%;background:transparent;pointer-events:auto;color:transparent;font-size:0}
-      .pit::after{content:attr(data-count);position:absolute;left:50%;bottom:96%;transform:translateX(-50%);background:#201609;box-shadow:0 1px 4px #0007;border-radius:8px;color:#fff3da;padding:2px 6px;font:bold clamp(11px,1.6vw,16px) Arial}
-      .pit.front::after{top:96%;bottom:auto}
-      .pit.store::after{top:160%;background:#eac580;color:#23170a}
+      #endJump{pointer-events:auto;background:#ffd285;color:#192a23;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;font-weight:700;margin:4px}
       .pit:enabled{cursor:pointer}
-      .pit:enabled::after{background:#134037;color:#fff;border:1px solid #ebc270}
       .pit:enabled:hover,.pit:focus-visible{outline:3px solid #ffdf92}
-      .pit.landed::after{box-shadow:0 0 0 2px #ffe1a8}
       .pit:disabled{opacity:1}
       #reserve{position:absolute;z-index:4;bottom:7px;left:50%;transform:translateX(-50%);display:flex;gap:18px;white-space:nowrap;background:#132721ed;color:#fff9ed;font:600 13px Arial;padding:8px 16px;border-radius:18px;pointer-events:none}
       #reserve span:before{content:"";display:inline-block;width:10px;height:10px;background:#ff644a;border-radius:50%;margin-right:6px}
       #reserve span+span:before{background:#ffbf31}
       body:not([data-mode=four]) #reserve{display:none}
-      @media(max-width:560px){#gameMode button{min-height:38px}.pit::after{padding:2px 4px}}
+      @media(max-width:560px){#gameMode button{min-height:38px}}
     
       .theme-row .eyebrow{min-width:48px}
       #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
       .report-card{position:relative;z-index:3}
-      .pit:enabled::after{background:#11453e;color:#ffde96}
       .pit:enabled:hover{box-shadow:0 0 14px #ffcc65a6}
       @media(min-width:821px) and (max-height:850px){.theme-row{margin-top:7px}.rail-section{padding:9px 14px}}
       [data-outcome=win] .report-card{
@@ -886,6 +881,7 @@
           <div id="reserve"><span id="coralLeft"></span><span id="goldLeft"></span></div>
           <div class="stage-hud" aria-live="polite">
             <strong id="turnLabel">White to move</strong>
+            <button id="endJump" type="button" hidden>End turn</button>
             <span id="status">Select a white piece.</span>
           </div>
 
@@ -5170,10 +5166,24 @@ void main() {
         modeSelect.onclick=e=>{
           const next=e.target.closest("button")?.dataset.game;
           if(!next || next===mode || !sceneReady)return;
-          if(room?.playing){
-            if(room.live && !gameOver && !confirm("Switch games? This ends the online match for both players."))return;
-            const old=room;room=null;endLink(old);modeControls(false);
-          }else saveGame();
+          if(room?.playing && room.live){
+            if(room.side==="b")send(room,{kind:"requestGame",next});
+            else changeRoomGame(room,next);
+            return;
+          }
+          if(room?.playing){const old=room;room=null;endLink(old);modeControls(false);}
+          else saveGame();
+          switchBoard(next);
+        };
+        const validGame=next=>["chess","four","checkers","mancala"].includes(next);
+        // The host sequences switches so simultaneous requests cannot split the room.
+        function changeRoomGame(r,next){
+          if(!validGame(next)||next===mode)return;
+          const round=r.round+1;
+          if(!send(r,{kind:"switch",next,round}))return;
+          r.round=round;switchBoard(next);
+        }
+        function switchBoard(next){
           activeGame++;
           shellEl.classList.remove("thinking");
           sceneReady=false;
@@ -5187,6 +5197,7 @@ void main() {
           viewSide="white";
           nearSideLabel.textContent="You";farSideLabel.textContent="Bekah";
           mode=next;syncMode();
+          if(room?.playing)viewSide=four||room.side==="w"?"white":"black";
           SAVE_KEY="knightsfall-"+mode+"-save-v1";
           const url=new URL(location.href);
           if(mode==="chess")url.searchParams.delete("game");else url.searchParams.set("game",mode);
@@ -5236,7 +5247,7 @@ void main() {
           const game=activeGame;
           function check(){
             if(game!==activeGame)return;
-            if(pouring||drop)requestAnimationFrame(check);
+            if(pouring||drop||moveAnimation||captureAnimation)requestAnimationFrame(check);
             else setTimeout(()=>{if(game===activeGame)callback();},delay);
           }
           check();
@@ -5279,7 +5290,6 @@ void main() {
         let pouring=null,seedMesh;
         const pitCenter=i=>i===6?[4.35,0]:i===13?[-4.35,0]:[(i<6?i-2.5:9.5-i)*1.22,i<6?.85:-.85];
         function buildMancala(){
-          const brass=polished({color:0xe8b967,metalness:.45,roughness:.28});
           const well=document.createElement("canvas");well.width=512;well.height=256;
           const wc=well.getContext("2d"),shade=wc.createLinearGradient(0,0,0,256);
           for(const [at,c] of [[0,"#ecae68"],[.08,"#a55a2c"],[.35,"#753718"],[.75,"#4d2213"],[1,"#35170e"]])shade.addColorStop(at,c);
@@ -5296,9 +5306,8 @@ void main() {
           const [faceMap,edgeMap]=mancalaVeneer();
           const wood=polished({map:faceMap,roughness:.32});
           const railWood=polished({map:edgeMap,color:0xd3b79e,roughness:.38});
-          const profile=Array.from({length:15},(_,i)=>new THREE.Vector2(.536*i/14,.026+.32*(i/14)**3));
+          const profile=Array.from({length:15},(_,i)=>new THREE.Vector2(.55*i/14,.026+.32*(i/14)**3));
           const cup=new THREE.LatheGeometry(profile,48);
-          const rim=new THREE.TorusGeometry(.546,.014,12,64);
           const shape=new THREE.Shape();
           shape.moveTo(-4.65,-1.86);shape.lineTo(4.65,-1.86);shape.quadraticCurveTo(5.12,-1.86,5.12,-1.38);
           shape.lineTo(5.12,1.38);shape.quadraticCurveTo(5.12,1.86,4.65,1.86);
@@ -5309,8 +5318,6 @@ void main() {
             const hole=new THREE.Path();hole.absellipse(x,-z,.55,.55*scale,0,2*Math.PI,true);shape.holes.push(hole);
             const bowl=finishMesh(new THREE.Mesh(cup,basin));
             bowl.position.set(x,0,z);bowl.scale.z=scale;boardGroup.add(bowl);
-            const edge=new THREE.Mesh(rim,brass);edge.rotation.x=-Math.PI/2;
-            edge.scale.y=scale;edge.position.set(x,.354,z);boardGroup.add(edge);
           }
           const slab=new THREE.ExtrudeGeometry(shape,{depth:.72,curveSegments:24,bevelSegments:3,bevelThickness:.05,bevelSize:.035});
           const uv=slab.attributes.uv;
@@ -5322,13 +5329,6 @@ void main() {
             }
           }
           const tray=finishMesh(new THREE.Mesh(slab,[wood,railWood]));tray.rotation.x=-Math.PI/2;tray.position.y=-.42;boardGroup.add(tray);
-          const rule=new THREE.Mesh(new THREE.BoxGeometry(7.22,.02,.028),brass);
-          rule.position.y=.354;boardGroup.add(rule);
-          const inset=polished({color:0x15928c,roughness:.26});
-          for(let i=-3;i<=3;i++){
-            const stone=finishMesh(new THREE.Mesh(new THREE.BoxGeometry(.116,.022,.116),inset));
-            stone.rotation.y=Math.PI/4;stone.position.set(i*1.1,.37,0);boardGroup.add(stone);
-          }
           const seedCoat=polished({roughness:.21});
           seedCoat.specular.setScalar(.28);
           // Local coordinates keep the internal glass ribbon attached as each marble rolls.
@@ -5378,7 +5378,7 @@ void main() {
             pits.forEach((row,i)=>row.forEach((key,j)=>{
               paths[key].b=seedPose(i,j,row.length);
             }));
-            phases.push({paths,duration,length:duration+interval*(hand.length-1),counts:before.slice(0,14)});
+            phases.push({paths,duration,length:duration+interval*(hand.length-1)});
             pits.forEach((row,i)=>before[i]=row.length);
           }
           phase(r.trail.map(i=>[from,i]),Math.min(225,1720/r.trail.length),565);
@@ -5390,6 +5390,7 @@ void main() {
             const sweep=pits.flatMap((row,i)=>i%7===6?[]:row.map(()=>[i,i<6?6:13]));
             if(sweep.length)phase(sweep,18,540);
           }
+          for(const btn of hitButtons)btn.disabled=true;
           pouring={phases,elapsed:0};
           advancePour(0);
         }
@@ -5402,37 +5403,42 @@ void main() {
             if(!p.phases.length){pouring=null;showSeeds(board);return;}
             return advancePour(0);
           }
-          const counts=stage.counts.slice();
-          for(const {key,a,b,delay,moving,from,to} of stage.paths){
+
+          for(const {key,a,b,delay,moving} of stage.paths){
             const t=Math.max(0,Math.min(1,(p.elapsed-delay)/stage.duration));
-            const ease=t*t*(3-2*t),arc=moving?4*t*(1-t):0;
+            const ease=t*t*(3-2*t),arc=moving?4*ease*(1-ease):0;
             flyingSeed.position.lerpVectors(a.position,b.position,ease);
             flyingSeed.position.y+=arc*1.05;
             flyingSeed.position.z-=arc*.43;
-            flyingSeed.scale.lerpVectors(a.scale,b.scale,ease).multiplyScalar(1+arc*.42);
+            flyingSeed.scale.copy(a.scale);
             flyingSeed.quaternion.slerpQuaternions(a.quaternion,b.quaternion,ease);
             flyingSeed.updateMatrix();
             seedMesh.setMatrixAt(key,flyingSeed.matrix);
             seedMesh.setColorAt(key,seedTint.copy(a.tint).lerp(b.tint,Math.max(0,5*t-4)));
-            if(moving && t>0)counts[from]--;
-            if(moving && t===1)counts[to]++;
           }
-          counts.forEach((n,i)=>{
-            const btn=hitButtons[i];btn.disabled=true;
-            if(btn.dataset.count!==String(n))btn.dataset.count=n;
-            btn.classList.toggle("landed",stage.paths.some(q=>q.moving && q.to===i && Math.abs(p.elapsed-q.delay-stage.duration)<100));
-          });
           seedMesh.instanceMatrix.needsUpdate=seedMesh.instanceColor.needsUpdate=true;
           dirty=true;
         }
         function seedPose(i,j,count){
           const [x,z]=pitCenter(i),store=i%7===6,pose=new THREE.Group();
           const palette=[0x008f81,0xe28309,0xbf1523,0xf1e2bf,0x084edc,0x7222b9];
-          const size=Math.min(.208,(store?.635:.419)/Math.sqrt(Math.max(1,count)));
-          const a=count<=5 ? j*2*Math.PI/count+i*.72 : j*2.4+i*.5;
-          const r=count===1?0:(.502-size)*(count<=5?1:Math.sqrt(j/(count-1)));
-          pose.position.set(x+r*Math.cos(a),.04+size+.32*(r/.536)**3,z+r*Math.sin(a)*(store?2.55:1));
-          pose.rotation.set(.65*Math.sin(i+j),a,.76*Math.cos(j*2+i));
+          const size=.158;
+          // Fixed-size marbles fill stable slots, then stack in staggered layers.
+          const layer=Math.floor(j/(store?19:7)),slot=j%(store?19:7);
+          let dx,dz;
+          if(store){
+            const row=[3,2,4,1,5,0,6][slot%7];
+            dx=slot<7?0:slot<13?-.29:.29;
+            dz=(slot<7?row-3:(slot-7)%6-2.5)*.332;
+            if(layer%2)dz+=.075;
+          }else{
+            const angle=[0,3,1,4,2,5,6][slot]*Math.PI/3+i*.72+layer*.52;
+            dx=slot===6?0:.333*Math.cos(angle);
+            dz=slot===6?0:.333*Math.sin(angle);
+          }
+          const depth=Math.hypot(dx,dz/(store?2.55:1));
+          pose.position.set(x+dx,.043+size+.46*(depth/.54)**3+layer*.319,z+dz);
+          pose.rotation.set(.65*Math.sin(i+j),i*.72+j*2.4,.76*Math.cos(j*2+i));
           pose.scale.setScalar(size);pose.updateMatrix();
           pose.tint=new THREE.Color(palette[(j+i*5)%6]);
           return pose;
@@ -5504,7 +5510,7 @@ void main() {
               }
             }
           }
-          return takes.length?takes:steps;
+          return takes.concat(steps);
         }
         const columns=[3,2,4,1,5,0,6];
         function drops(b) {
@@ -5586,10 +5592,19 @@ void main() {
         function hint(){
           if(gameOver)return;
           if(!myTurn())return updateStatus(room?.playing?"Waiting for opponent.":"Bekah is thinking.");
-          if(mancala)return updateStatus("Pick a highlighted pit. End in your store to go again.");
+          if(mancala)return updateStatus("Choose a pit on your side. Land in your store to go again.");
           if(four)return updateStatus("Drop a "+sideName(turn).toLowerCase()+" disc.");
-          updateStatus(forced!==null?"Keep jumping with this piece.":jumps(board,turn)[0]?.over!==undefined?
-            "Capture required.":"Move diagonally on dark squares.");
+          updateStatus(forced!==null?"Jump again or end your turn.":"Move diagonally or jump an opposing piece.");
+        }
+        function endJump(local){
+          if(!draughts||gameOver||forced===null||local!==myTurn())return;
+          if(local && room?.playing && !send(room,{kind:"endJump",ply:moveLog.length}))return;
+          forced=selected=null;legalTargets=[];turn=enemy(turn);
+          positions.push(board.map(p=>p||".").join("")+turn);
+          gameOver=!jumps(board,turn).length;
+          renderGame(false);saveGame();
+          if(gameOver)return finishRound(enemy(turn),"No legal moves left");
+          hint();if(turn==="b"&&!room?.playing)variantReply();
         }
         function pickVariant(i){
           const moves=optionsFor(board,turn,forced);
@@ -5611,7 +5626,7 @@ void main() {
           const notation=four?sideName(side)+" "+(m.from+1):squareName(m.from)+(taken?" × ":" – ")+squareName(m.to);
           history.push(notation); moveLog.push(notation);
           lastMove={from:m.from,to:m.to};
-          pendingAnimation={...lastMove,mover:man,captured:taken||null};
+          pendingAnimation={...lastMove,over:m.over,mover:man,captured:taken||null};
           if(forced===null)turn=enemy(turn);
           selected=forced;
           legalTargets=forced===null?[]:jumps(board,turn,forced);
@@ -6374,26 +6389,6 @@ void main() {
           const sides=document.createElement("canvas");
           sides.width=1024;sides.height=128;
           sides.getContext("2d").drawImage(c,0,0,1536,160,0,0,1024,128);
-          for(let i=0;i<14;i++){
-            const [x,z]=pitCenter(i);
-            ctx.save();ctx.translate(768+x*1536/10.4,288+z*576/3.85);ctx.scale(1,i%7===6?2.55:1);
-            const lip=ctx.createRadialGradient(0,0,74,0,0,94);
-            for(const [at,color] of [[0,"#160a06"],[.46,"#361507"],[.6,"#efb474"],[.69,"#5a2a12"],[1,"#7a340000"]])lip.addColorStop(at,color);
-            ctx.fillStyle=lip;ctx.fillRect(-95,-95,190,190);ctx.restore();
-          }
-          const trim=(pad,r,col,w)=>{
-            ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();
-            ctx.roundRect(pad,pad,c.width-2*pad,c.height-2*pad,r);
-            ctx.stroke();
-          };
-          trim(22,51,"#20100d",26);trim(12,60,"#dfb679",4);
-          trim(31,40,"#f0c984",3);trim(36,34,"#a97848",2);
-          for(const y of [22,554]){
-            for(let x=78;x<1470;x+=20){
-              ctx.fillStyle=x%40===38?"#efc181":"#2d9588";
-              ctx.beginPath();ctx.moveTo(x-7,y);ctx.lineTo(x,y-5);ctx.lineTo(x+7,y);ctx.lineTo(x,y+5);ctx.fill();
-            }
-          }
           return [textureFrom(c),textureFrom(sides)];
         }
         function makeWoodTexture() {
@@ -6443,7 +6438,7 @@ void main() {
           cameraGoal = new THREE.Vector3();
 
           renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35, Math.sqrt(1800000/Math.max(1,innerWidth*innerHeight))));
           renderer.shadowMap.enabled = true;
           renderer.shadowMap.type = THREE.PCFShadowMap;
           renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -6462,7 +6457,7 @@ void main() {
           var keyLight = new THREE.DirectionalLight(0xffe5be, 3.3);
           keyLight.position.set(-6, 11, 7);
           keyLight.castShadow = true;
-          const shadowSize = window.innerWidth <= 820 ? 768 : 1536;
+          const shadowSize = window.innerWidth <= 820 ? 640 : 1024;
           keyLight.shadow.mapSize.set(shadowSize, shadowSize);
           renderer.shadowMap.autoUpdate = false;
           keyLight.shadow.camera.left = -8;
@@ -6596,7 +6591,10 @@ void main() {
           fittedWidth = sceneMount.clientWidth;
           fittedHeight = sceneMount.clientHeight;
           sceneReady = true;
-          if (!loadGame()) resetGame();
+          if(room?.playing){
+            resetGame();modeControls(true);playerLabels();
+            if(!variant)updateStatus(myTurn()?"You play White. Make the first move.":"You play Black. Waiting for White.");
+          }else if (!loadGame()) resetGame();
         }
 
         function clearGroup(group) {
@@ -6696,7 +6694,7 @@ void main() {
                 object: object,
                 from: new THREE.Vector3(startPoint.x, 0.105, startPoint.z),
                 to: new THREE.Vector3(destination.x, 0.105, destination.z),
-                started: nowMs(),
+                elapsed: 0,
                 arc: arc,
                 duration: reducedMotion
                   ? Math.max(220, Math.min(340, Math.round(190 + slideDist * 26)))
@@ -6715,7 +6713,7 @@ void main() {
                   object: capObject,
                   from: new THREE.Vector3(departure.x, 0.105, departure.z),
                   to: graveSlot(capColor, capArr.length - 1),
-                  started: nowMs(),
+                  elapsed: 0,
                   duration: reducedMotion ? 360 : 660
                 };
               }
@@ -6914,12 +6912,11 @@ void main() {
           var delta = Math.min(40, time - lastFrameTime || 16);
           lastFrameTime = time;
 
-          const step=Math.max(0,Math.min(time-(animate.previousTime??time),100)) * (drop ? .82 : 1);
-          animate.previousTime=time;
+          const step=Math.max(0,delta);
           if(pouring)advancePour(step);
           if(drop){
             // Gravity accelerates the disc; each successive bounce loses energy.
-            const d=drop, t=(d.elapsed+=step)/1000-.105;
+            const d=drop, t=(d.elapsed+=step*.82)/1000-.105;
             let h=d.top;
             if(t>=0 && t<d.fall)h=d.top-11.5*t*t;
             else if(t>=d.fall){
@@ -6935,7 +6932,7 @@ void main() {
           if (!dirty && !renderer.shadowMap.needsUpdate && !moveAnimation && !captureAnimation &&
               !legalTargets.length && camera.position.distanceToSquared(cameraGoal) < 1e-9) return;
           dirty = false;
-          if (moveAnimation || captureAnimation) renderer.shadowMap.needsUpdate = true;
+          // Refresh the shadow map at the endpoints rather than redrawing it on every glide.
           var cameraEase = reducedMotion ? 1 : 1 - Math.pow(0.001, delta / 1000);
           // Orbit at constant radius so a flip never dives through the board.
           const pos = camera.position;
@@ -6952,25 +6949,25 @@ void main() {
           camera.updateMatrixWorld();
 
           if (moveAnimation) {
-            var progress = Math.min(1, (nowMs() - moveAnimation.started) / moveAnimation.duration);
+            var progress = Math.min(1, (moveAnimation.elapsed+=step) / moveAnimation.duration);
             const eased = progress * progress * (3 - 2 * progress);
             moveAnimation.object.position.lerpVectors(moveAnimation.from, moveAnimation.to, eased);
             moveAnimation.object.position.y = 0.105 + Math.sin(Math.PI * eased) * moveAnimation.arc;
             if (progress >= 1) {
               moveAnimation.object.position.y = 0.105;
-              moveAnimation = null;
+              moveAnimation = null;renderer.shadowMap.needsUpdate=true;dirty=true;
             }
           }
 
           if (captureAnimation) {
-            var cProgress = Math.min(1, (nowMs() - captureAnimation.started) / captureAnimation.duration);
+            var cProgress = Math.min(1, (captureAnimation.elapsed+=step) / captureAnimation.duration);
             const cEased = cProgress * cProgress * (3 - 2 * cProgress);
             captureAnimation.object.position.lerpVectors(captureAnimation.from, captureAnimation.to, cEased);
             // A lift over the board edge, settling onto the table.
             captureAnimation.object.position.y += Math.sin(Math.PI * cEased) * 1.1;
             if (cProgress >= 1) {
               captureAnimation.object.position.copy(captureAnimation.to);
-              captureAnimation = null;
+              captureAnimation = null;renderer.shadowMap.needsUpdate=true;dirty=true;
             }
           }
 
@@ -7096,7 +7093,7 @@ void main() {
           catch {roomInfo.textContent="Select the code and copy it manually.";}
         };
         function begin(r) {
-          r.playing=r.live=true;
+          r.round=0;r.playing=r.live=true;
           clearTimeout(r.timer);
           lobby.close();
           busy(false);
@@ -7116,7 +7113,7 @@ void main() {
         }
         function send(r,data) {
           if (r.link?.open) {
-            try {r.link.send(data);return true;} catch {}
+            try {r.link.send({round:r.round,...data});return true;} catch {}
           }
           failed(r,"Connection lost. Leave the game to start another.");
           return false;
@@ -7135,7 +7132,7 @@ void main() {
         }
         function wire(r,c) {
           const lost=()=>failed(r,r.playing?"Opponent disconnected.":"Could not join. Check the code and try again.");
-          if (room!==r || r.closed || r.link || c.metadata?.version!==1) {
+          if (room!==r || r.closed || r.link || c.metadata?.version!==2) {
             c.on("open",()=>c.close()); return;
           }
           r.link=c;
@@ -7158,6 +7155,12 @@ void main() {
             }
             r.lastSeen=Date.now();
             if (msg.kind==="ping") return void send(r,{kind:"pong"});
+            if(msg.kind==="switch" && r.side==="b" && msg.round===r.round+1 && validGame(msg.next)){
+              r.round=msg.round;switchBoard(msg.next);return;
+            }
+            if(msg.round!==r.round)return;
+            if(msg.kind==="requestGame" && r.side==="w")return changeRoomGame(r,msg.next);
+            if(msg.kind==="endJump" && !myTurn() && msg.ply===moveLog.length)return endJump(false);
             if (msg.kind!=="move" || gameOver || myTurn() || msg.ply!==moveLog.length) return;
             const legal=(variant?optionsFor(board,turn,forced):allLegalMoves(board,turn)).find(m=>m.from===msg.from && m.to===msg.to);
             if (legal) variant?variantMove(legal,false):onlineMove(legal,false);
@@ -7199,7 +7202,7 @@ void main() {
                 byId("inviteCode").textContent=code;
                 byId("invite").hidden=false;
                 roomInfo.textContent="Share this code. Waiting for your friend…";
-              } else wire(r,peer.connect(id,{reliable:true,serialization:"json",metadata:{version:1}}));
+              } else wire(r,peer.connect(id,{reliable:true,serialization:"json",metadata:{version:2}}));
             });
           } catch {failed(r,"Online play unavailable. Check your connection and try again.");}
         }
@@ -7234,7 +7237,11 @@ void main() {
 
         function chooseSquare(index) {
           if (!myTurn()) return;
-          if(four && drop)return;
+          if(moveAnimation||captureAnimation||drop){
+            const ply=moveLog.length;
+            afterLanding(()=>{if(ply===moveLog.length)chooseSquare(index);},0);
+            return;
+          }
           if(variant)return pickVariant(index);
           var piece = board[index];
           var clickedMove = legalTargets.find(function (move) { return move.to === index; });
@@ -7268,11 +7275,11 @@ void main() {
           pendingPlayerAnalysis = null;
           if (checkGameEnd()) {
             // let the final move glide fully in, then grade the game
-            window.setTimeout(function () {
+            afterLanding(function () {
               if (game !== activeGame) return;
               if (pending) analyzePlayerMove(pending.pre, pending.move);
               showGameReport();
-            }, 760);
+            }, 220);
             return;
           }
           updateStatus("Bekah is thinking.");
@@ -7287,13 +7294,12 @@ void main() {
           const forced = moves.length === 1;
           const sharp = moves.filter(m => board[m.to]).length;
           const pause = forced ? 90 : familiar ? 180 : 300 + Math.min(500,sharp*70) + (isInCheck(board,"b") ? 240 : 0);
-          const slide = Math.max(moveAnimation?.duration || 0,captureAnimation?.duration || 0);
-          setTimeout(() => {
+          afterLanding(() => {
             if (game !== activeGame || turn !== "b" || gameOver) return;
             if (pending) analyzePlayerMove(pending.pre,pending.move);
             computerMove(moves);
             shellEl.classList.remove("thinking");
-          }, slide + pause + Math.random()*(familiar || forced ? 210 : 420));
+          }, pause + Math.random()*(familiar || forced ? 210 : 420));
         }
 
         function computerMove(moves) {
@@ -7305,7 +7311,7 @@ void main() {
           renderGame(true);
           if (checkGameEnd()) {
             const game = activeGame;
-            window.setTimeout(() => {if (game === activeGame) showGameReport();},760);
+            afterLanding(() => {if (game === activeGame) showGameReport();},220);
           }
           else updateStatus("Your move.");
         }
@@ -7794,7 +7800,7 @@ void main() {
           } else {
             updateStatus("Stalemate.");
           }
-          renderGame(false);
+          turnLabelEl.textContent="Game over";
           return true;
         }
 
@@ -7999,7 +8005,12 @@ void main() {
           if (gameReportEl) gameReportEl.hidden = true;
         }
 
+        document.getElementById("endJump").onclick=()=>{
+          const ply=moveLog.length;
+          afterLanding(()=>{if(ply===moveLog.length)endJump(true);},0);
+        };
         function renderGame(animateMove) {
+          document.getElementById("endJump").hidden=!(draughts && forced!==null && myTurn());
           turnLabelEl.textContent = gameOver ? "Game over" : (turn === "w" ? "Your move" : "Bekah's move");
           matchSubtitleEl.textContent = levelLabel() + " level"+(four?" · You play Coral":"");
           if (room?.playing) {
