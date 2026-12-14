@@ -1744,6 +1744,8 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
           cameraGoal.set(0, 8.7 * narrowScale, 10.8 * narrowScale * direction);
           if (immediate) camera.position.copy(cameraGoal);
           if (camera.position.distanceToSquared(cameraGoal) < 1e-9) camera.position.copy(cameraGoal);
+          scene.fog.near = camera.position.length() + 5;
+          scene.fog.far = scene.fog.near + 15;
           camera.lookAt(0, 0.3, 0);
           camera.updateMatrixWorld();
           updateHitGeometry();
@@ -1776,6 +1778,8 @@ import{Matrix3 as e,Vector2 as t,Color as n,Vector3 as i,mergeUniforms as r,Cube
           const radius = THREE.MathUtils.lerp(Math.hypot(pos.x,pos.z),Math.abs(cameraGoal.z),cameraEase);
           pos.set(Math.sin(next)*radius,THREE.MathUtils.lerp(pos.y,cameraGoal.y,cameraEase),Math.cos(next)*radius);
           if (camera.position.distanceToSquared(cameraGoal) < 1e-9) camera.position.copy(cameraGoal);
+          scene.fog.near = camera.position.length() + 5;
+          scene.fog.far = scene.fog.near + 15;
           camera.lookAt(0, 0.3, 0);
           camera.updateMatrixWorld();
 
