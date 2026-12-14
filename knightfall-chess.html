@@ -778,8 +778,13 @@
       #gameCode {background:var(--well);border:1px solid var(--line);cursor:text}
       #inviteCode {font-size:23px;user-select:all}
     
-      #gameMode{width:100%;padding:9px 8px;margin-bottom:12px;border:1px solid var(--accent);background:var(--well);color:var(--text);font:bold 15px Arial;border-radius:7px;cursor:pointer}
-      .online #gameMode,body[data-mode=four] :is(.captures,.side-marker,#flipViewButton,#flipViewTop){display:none}
+      #gameMode{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:5px;margin:8px 0 15px}
+      #gameMode button{display:grid;justify-items:center;gap:6px;padding:9px 1px;border:1px solid var(--line);background:var(--well);color:var(--muted);border-radius:9px;font:600 12px Arial;cursor:pointer;transition:border-color .18s}
+      #gameMode svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+      #gameMode button:hover{border-color:var(--accent);color:var(--text)}
+      #gameMode button[aria-pressed=true]{color:var(--accent);background:var(--soft);border-color:var(--accent)}
+      @media(min-width:821px) and (max-height:820px){.rail-section{padding:10px 14px}#gameMode{margin:4px 0 10px}#gameMode button{padding:6px 1px}}
+      body[data-mode=four] :is(.captures,.side-marker,#flipViewButton,#flipViewTop){display:none}
       body[data-mode=four] .command-row{grid-template-columns:1fr}
       body[data-mode=four] .square-hit:hover,body[data-mode=four] .square-hit:focus-visible{background:#ffdf8b22;border-top:4px solid #ffcc67}
       body[data-mode=four] .brand-copy h1{font-size:clamp(12px,2.7vw,22px)}
@@ -884,7 +889,12 @@
 
         <aside id="settingsRail" class="control-rail" aria-label="Game controls and match details">
           <section class="rail-section">
-            <select id="gameMode" aria-label="Game mode"><option value="chess">Chess</option><option value="checkers">Checkers</option><option value="four">Four in a Row</option></select>
+            <p class="eyebrow">Game</p>
+            <div id="gameMode" role="group" aria-label="Game mode">
+              <button type="button" data-game="chess"><svg viewBox="0 0 32 32"><path d="M6 27h20M8 23c1-7 8-6 9-12l-6 4-5-4 8-7 1-2 4 3q7 2 5 18z"/><path d="M15 8h.5"/></svg>Chess</button>
+              <button type="button" data-game="checkers"><svg viewBox="0 0 32 32"><ellipse cx="16" cy="10" rx="12" ry="5"/><ellipse cx="16" cy="10" rx="7" ry="2.4"/><path d="M4 10v6a12 5 0 0 0 24 0v-6M4 16v6a12 5 0 0 0 24 0v-6"/></svg>Checkers</button>
+              <button type="button" data-game="four"><svg viewBox="0 0 32 32"><rect x="3" y="4" width="26" height="21" rx="3"/><path d="M6 25v3m20-3v3"/><g fill="currentColor" stroke="none"><circle cx="7" cy="9" r="2"/><circle cx="7" cy="15" r="2"/><circle cx="7" cy="21" r="2"/><circle cx="13" cy="9" r="2"/><circle cx="13" cy="15" r="2"/><circle cx="13" cy="21" r="2"/><circle cx="19" cy="9" r="2"/><circle cx="19" cy="15" r="2"/><circle cx="19" cy="21" r="2"/><circle cx="25" cy="9" r="2"/><circle cx="25" cy="15" r="2"/><circle cx="25" cy="21" r="2"/></g></svg>Four in a Row</button>
+            </div>
             <p class="eyebrow">Match</p>
             <h2 class="match-title">You vs Bekah</h2>
             <p class="match-subtitle" id="matchSubtitle">Easy level</p>
@@ -5101,27 +5111,54 @@ void main() {
 
         const modeSelect = document.getElementById("gameMode");
         const requestedMode = new URLSearchParams(location.search).get("game");
-        const mode = ["checkers","four"].includes(requestedMode) ? requestedMode : "chess";
-        const four = mode==="four", draughts = mode==="checkers", variant = four || draughts;
-        const gameName = four ? "Four in a Row" : draughts ? "Checkers" : "Chess";
+        let mode = ["checkers","four"].includes(requestedMode) ? requestedMode : "chess";
+        let four, draughts, variant, gameName;
         let forced = null, quiet = 0, positions = [], winning = [], drop = null;
-        modeSelect.value=mode;
-        modeSelect.onchange=()=>{
-          const url=new URL(location.href);
-          if (modeSelect.value==="chess") url.searchParams.delete("game");
-          else url.searchParams.set("game",modeSelect.value);
-          location.assign(url);
-        };
-        document.body.dataset.mode=mode;
-        document.title="Knightfall "+gameName+" | Vero Flashback";
-        document.querySelector("h1").textContent="Knightfall "+gameName;
-        document.getElementById("boardStage").setAttribute("aria-label","3D "+gameName+" board");
-        document.getElementById("lobbyTitle").textContent=gameName+" with a friend";
         const sideName = side => four ? (side==="w"?"Coral":"Gold") : (side==="w"?"White":"Black");
-        if (four) {
-          document.getElementById("createRoom").textContent="Create room · Coral";
-          document.getElementById("joinRoom").textContent="Join · Gold";
+        const boards=new Map();
+        let tableGrain, inputEvents;
+        function syncMode(){
+          four=mode==="four"; draughts=mode==="checkers"; variant=four||draughts;
+          gameName=four?"Four in a Row":draughts?"Checkers":"Chess";
+          document.body.dataset.mode=mode;
+          document.title="Knightfall "+gameName+" | Vero Flashback";
+          document.querySelector("h1").textContent="Knightfall "+gameName;
+          document.getElementById("boardStage").setAttribute("aria-label","3D "+gameName+" board");
+          document.getElementById("lobbyTitle").textContent=gameName+" with a friend";
+          document.getElementById("createRoom").textContent="Create room · "+sideName("w");
+          document.getElementById("joinRoom").textContent="Join · "+sideName("b");
+          for(const btn of modeSelect.children)btn.setAttribute("aria-pressed",String(btn.dataset.game===mode));
         }
+        syncMode();
+        modeSelect.onclick=e=>{
+          const next=e.target.closest("button")?.dataset.game;
+          if(!next || next===mode || !sceneReady)return;
+          if(room?.playing){
+            if(room.live && !gameOver && !confirm("Switch games? This ends the online match for both players."))return;
+            const old=room;room=null;endLink(old);modeControls(false);
+          }else saveGame();
+          activeGame++;
+          shellEl.classList.remove("thinking");
+          sceneReady=false;
+          inputEvents.abort();
+          sceneMount.querySelector(".board-hit-layer").remove();
+          hitButtons=[];lastHitPos=null;sceneMount.style.cursor="";
+          clearGroup(pieceGroup);clearGroup(markerGroup);clearGroup(graveGroup);
+          scene.remove(boardGroup);
+          moveAnimation=captureAnimation=drop=pendingAnimation=null;
+          selected=forced=null;legalTargets=[];winning=[];positions=[];quiet=0;
+          viewSide="white";
+          nearSideLabel.textContent="You";farSideLabel.textContent="Bekah";
+          mode=next;syncMode();
+          SAVE_KEY="knightsfall-"+mode+"-save-v1";
+          const url=new URL(location.href);
+          if(mode==="chess")url.searchParams.delete("game");else url.searchParams.set("game",mode);
+          try{window.history.replaceState(null,"",url);}catch{}
+          mountGame();
+          resizeScene(true);
+          renderer.shadowMap.needsUpdate=true;
+          if(!reducedMotion)sceneMount.animate([{opacity:.6},{opacity:1}],{duration:230});
+        };
         const startVariant=()=>Array.from({length:64},(_,i)=>{
           const y=i>>3;
           return four || !((i+y)%2) ? "" : y<3?"p":y>4?"P":"";
@@ -5276,17 +5313,24 @@ void main() {
         }
         const counters = new Map();
         function counter(p) {
-          if(!counters.has(p)){
+          const key=mode+p;
+          if(!counters.has(key)){
             const g=new THREE.Group(), white=colorOf(p)==="w";
-            const coat=polished({color:four?(white?0xf04331:0xffbd13):(white?0xf8e3be:0x192733),roughness:.32});
+            const coat=polished({color:four?(white?0xf04331:0xffbd13):(white?0xffedc6:0x1e2630),roughness:.32});
             const gold=polished({color:0xd2a14e,metalness:.4});
             const king=p.toLowerCase()==="k";
             for(let n=0;n<(king?2:1);n++){
               const y=.092+n*.18;
-              const body=finishMesh(new THREE.Mesh(new THREE.CylinderGeometry(.408,.408,.16,40),coat));
+              const body=finishMesh(new THREE.Mesh(new THREE.CylinderGeometry(.408,.408,.16,56),coat));
               body.position.y=y;g.add(body);
+              if(!four){
+                const band=new THREE.Mesh(new THREE.CylinderGeometry(.412,.412,.021,56),gold);
+                band.position.y=y;g.add(band);
+                const fillet=new THREE.Mesh(new THREE.TorusGeometry(.329,.009,6,48),gold);
+                fillet.rotation.x=Math.PI/2;fillet.position.y=y+.082;g.add(fillet);
+              }
               for(const radius of [.38,.286]){
-                const rim=finishMesh(new THREE.Mesh(new THREE.TorusGeometry(radius,.024,8,40),king?gold:coat));
+                const rim=finishMesh(new THREE.Mesh(new THREE.TorusGeometry(radius,.024,10,56),king?gold:coat));
                 rim.rotation.x=Math.PI/2;rim.position.y=y+.081;g.add(rim);
               }
             }
@@ -5298,35 +5342,119 @@ void main() {
               badge.rotation.x=-Math.PI/2;badge.position.y=.356;g.add(badge);
             }
             if(four)g.rotation.x=Math.PI/2;
-            counters.set(p,g);
+            counters.set(key,g);
           }
-          return counters.get(p).clone();
+          return counters.get(key).clone();
+        }
+        // A bookmatched veneer for the playing field, with fine grain changing
+        // direction between adjacent tiles and a small bevel on every edge.
+        function checkerField(){
+          const c=document.createElement("canvas");c.width=c.height=1024;
+          const ctx=c.getContext("2d");
+          let seed=24;
+          const random=()=> (seed=seed*16807%2147483647)/2147483647;
+          for(let row=0;row<8;row++)for(let col=0;col<8;col++){
+            ctx.save();ctx.translate(col*128+64,row*128+64);
+            const dark=(row+col)%2;
+            if(dark)ctx.rotate(Math.PI/2);
+            ctx.translate(-64,-64);
+            const grad=ctx.createLinearGradient(0,0,20,128);
+            grad.addColorStop(0,dark?"#713923":"#deb67e");
+            grad.addColorStop(.52,dark?"#8b4a2e":"#f1d59f");
+            grad.addColorStop(1,dark?"#683421":"#dfb882");
+            ctx.fillStyle=grad;ctx.fillRect(0,0,128,128);
+            ctx.beginPath();ctx.rect(0,0,128,128);ctx.clip();
+            const curve=random()*24-12;
+            for(let j=0;j<210;j++){
+              const y=random()*150-10;
+              ctx.strokeStyle=random()>.55?"#fff3c518":"#3e120f19";
+              ctx.lineWidth=random()*1.4;
+              ctx.beginPath();ctx.moveTo(0,y);
+              ctx.bezierCurveTo(42,y+curve*Math.sin(y*.06),92,y+curve,128,y+curve*.5);
+              ctx.stroke();
+            }
+            ctx.restore();
+            ctx.strokeStyle="#391c1470";ctx.lineWidth=1.8;ctx.strokeRect(col*128,row*128,128,128);
+          }
+          const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
+          const plane=finishMesh(new THREE.Mesh(new THREE.PlaneGeometry(8,8),polished({map,roughness:.44})));
+          plane.rotation.x=-Math.PI/2;plane.position.y=.09;plane.castShadow=false;boardGroup.add(plane);
+          const brass=polished({color:0xe0ad5c,metalness:.52,roughness:.32});
+          const line=new THREE.BoxGeometry(8.91,.018,.026);
+          for(const sign of [-1,1])for(const rotated of [false,true]){
+            const inlay=new THREE.Mesh(line,brass);
+            inlay.position.set(rotated?4.45*sign:0,.094,rotated?0:4.45*sign);
+            if(rotated)inlay.rotation.y=Math.PI/2;
+            boardGroup.add(inlay);
+          }
+          const gem=new THREE.BoxGeometry(.21,.02,.21);
+          for(const x of [-4.23,4.23])for(const z of [-4.23,4.23]){
+            const jewel=new THREE.Mesh(gem,brass);
+            jewel.rotation.y=Math.PI/4;jewel.position.set(x,.1,z);boardGroup.add(jewel);
+          }
+          const edge=new THREE.BoxGeometry(9.34,.048,9.34);
+          const band=new THREE.Mesh(edge,brass);band.position.y=-.29;boardGroup.add(band);
         }
         function buildRack(){
-          const frame=polished({color:0x135b6b,roughness:.36});
-          const gold=polished({color:0xe2ac59,metalness:.4});
-          const dark=polished({color:0x102832,roughness:.56});
-          const box=(x,y,z,w,h,d,mat)=>{
-            const mesh=finishMesh(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat));
-            mesh.position.set(x,y,z);boardGroup.add(mesh);
-          };
-          const face=new THREE.Shape();
-          face.moveTo(-3.62,0);face.lineTo(3.62,0);face.lineTo(3.62,6.18);face.lineTo(-3.62,6.18);face.closePath();
+          const frame=polished({color:0x185c83,roughness:.29});
+          const gold=polished({color:0xf2be6c,metalness:.45,roughness:.29});
+          const dark=polished({color:0x172934,roughness:.46});
+          const postGrain=tableGrain.clone();
+          postGrain.center.set(.5,.5);postGrain.rotation=Math.PI/2;postGrain.needsUpdate=true;
+          const timber=polished({map:postGrain,color:0xffebca,roughness:.33});
+          function rounded(w,h,r){
+            const s=new THREE.Shape(),x=w/2,y=h/2;
+            s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.quadraticCurveTo(x,-y,x,-y+r);
+            s.lineTo(x,y-r);s.quadraticCurveTo(x,y,x-r,y);
+            s.lineTo(-x+r,y);s.quadraticCurveTo(-x,y,-x,y-r);
+            s.lineTo(-x,-y+r);s.quadraticCurveTo(-x,-y,-x+r,-y);return s;
+          }
+          function block(x,y,z,w,h,d,mat,r=.045){
+            const geo=new THREE.ExtrudeGeometry(rounded(w,h,Math.min(w/3,h/3,r)),{depth:d,curveSegments:5,bevelThickness:.015,bevelSize:.012,bevelSegments:2});
+            const mesh=finishMesh(new THREE.Mesh(geo,mat));mesh.position.set(x,y,z-d/2);boardGroup.add(mesh);return mesh;
+          }
+          const face=rounded(7.26,6.25,.19);
+          const liner=new THREE.TorusGeometry(.445,.018,8,48);
+          const collars=new THREE.InstancedMesh(liner,polished({color:0x79afbc,metalness:.36}),42);
+          const matrix=new THREE.Matrix4();
           for(let i=0;i<42;i++){
+            const x=i%7-3,y=5.59-Math.floor(i/7);
             const hole=new THREE.Path();
-            hole.absarc(i%7-3,5.59-Math.floor(i/7),.432,0,Math.PI*2,true);
-            face.holes.push(hole);
+            hole.absarc(x,y-3.09,.441,0,Math.PI*2,true);face.holes.push(hole);
+            collars.setMatrixAt(i,matrix.makeTranslation(x,y,.235));
           }
-          const plate=finishMesh(new THREE.Mesh(new THREE.ExtrudeGeometry(face,{depth:.14,curveSegments:18,bevelThickness:.03,bevelSize:.028,bevelSegments:3}),frame));
-          plate.position.z=.08;boardGroup.add(plate);
-          box(0,3.09,-.28,7.28,6.2,.1,dark);
-          for(const x of [-3.79,3.79]){
-            box(x,2.95,0,.29,6.6,.64,dark);
-            box(x,6.24,0,.3,.1,.66,gold);
-            box(x,-.34,0,.64,.3,2.5,frame);
-            box(x,-.18,0,.55,.04,2.25,gold);
+          boardGroup.add(collars);
+          const plate=finishMesh(new THREE.Mesh(new THREE.ExtrudeGeometry(face,{depth:.125,curveSegments:24,bevelThickness:.035,bevelSize:.031,bevelSegments:4}),frame));
+          plate.position.set(0,3.09,.08);boardGroup.add(plate);
+          block(0,3.09,-.28,7.28,6.2,.08,dark,.17);
+          // A shaded recess behind each empty slot keeps its depth legible.
+          const c=document.createElement("canvas"); c.width=c.height=128;
+          const ctx=c.getContext("2d");
+          const g=ctx.createRadialGradient(64,99,2,64,78,74);
+          g.addColorStop(0,"#34536a");g.addColorStop(.65,"#172f43");g.addColorStop(1,"#081824");
+          ctx.fillStyle=g;ctx.fillRect(0,0,128,128);
+          const wells=new THREE.CanvasTexture(c);wells.colorSpace=THREE.SRGBColorSpace;
+          const slots=new THREE.InstancedMesh(new THREE.CircleGeometry(.48,40),
+            new THREE.MeshBasicMaterial({map:wells,toneMapped:false}),42);
+          for(let i=0;i<42;i++)slots.setMatrixAt(i,matrix.makeTranslation(i%7-3,5.59-Math.floor(i/7),-.2));
+          boardGroup.add(slots);
+          const screwGeo=new THREE.SphereGeometry(.068,16,10);
+          const slotGeo=new THREE.BoxGeometry(.081,.014,.009);
+          for(const x of [-3.82,3.82]){
+            const post=finishMesh(new THREE.Mesh(new THREE.BoxGeometry(.36,6.48,.65),timber));
+            post.position.set(x,3,0);boardGroup.add(post);
+            block(x,6.24,0,.4,.14,.69,gold);
+            block(x,3,.34,.196,6.1,.04,dark);
+            for(const y of [.14,5.88]){
+              const screw=new THREE.Mesh(screwGeo,gold);screw.scale.z=.45;screw.position.set(x,y,.37);boardGroup.add(screw);
+              const slot=new THREE.Mesh(slotGeo,dark);slot.position.set(x,y,.401);slot.rotation.z=.65;boardGroup.add(slot);
+            }
+            block(x,-.34,0,.65,.25,2.4,dark,.08);
+            block(x,-.205,0,.62,.045,2.24,gold);
           }
-          box(0,-.09,0,7.56,.16,.54,gold);
+          block(0,-.105,0,7.5,.13,.56,gold);
+          block(0,6.27,0,7.28,.09,.51,dark);
+          for(let i=-3;i<=3;i++)block(i,6.275,.264,.5,.035,.012,gold);
         }
         function rackState(animate){
           drop=null;
@@ -5348,9 +5476,12 @@ void main() {
         function columnHits(){
           const w=sceneMount.clientWidth,h=sceneMount.clientHeight;
           hitButtons.forEach((button,i)=>{
-            const a=projectPoint(new THREE.Vector3(i-3.5,6.18,.24),w,h);
-            const b=projectPoint(new THREE.Vector3(i-2.5,0,.24),w,h);
-            Object.assign(button.style,{left:a.x+"px",top:a.y+"px",height:(b.y-a.y)+"px",width:(b.x-a.x)+"px"});
+            const corners=[[i-3.5,6.34],[i-2.5,6.34],[i-2.5,0],[i-3.5,0]]
+              .map(([x,y])=>projectPoint(new THREE.Vector3(x,y,.24),w,h));
+            const left=Math.min(...corners.map(p=>p.x)),top=corners[0].y;
+            const width=Math.max(...corners.map(p=>p.x))-left,height=corners[2].y-top;
+            const polygon=corners.map(p=>((p.x-left)*100/width)+"% "+((p.y-top)*100/height)+"%").join(",");
+            Object.assign(button.style,{left:left+"px",top:top+"px",height:height+"px",width:width+"px",clipPath:"polygon("+polygon+")"});
           });
         }
 
@@ -5896,10 +6027,19 @@ void main() {
           tableTopFace.receiveShadow = true;
           scene.add(tableTopFace);
 
-          boardGroup = new THREE.Group();
-          boardGroup.rotation.y = 0;
-          scene.add(boardGroup);
+          tableGrain=woodTex;
+          mountGame();
+          animate(performance.now());
+          sceneMount.dataset.renderReady = "true";
+          loadingOverlay.classList.add("hidden");
+        }
 
+        function mountGame(){
+          const woodTex=tableGrain;
+          boardGroup=boards.get(mode);
+          if(!boardGroup){
+            boardGroup=new THREE.Group();
+            boards.set(mode,boardGroup);
           if(four)buildRack();else {
           var walnut = polished({
             map: woodTex, color: 0xc3a68a,
@@ -5927,6 +6067,7 @@ void main() {
             boardGroup.add(trim);
           });
 
+          if(draughts)checkerField();else {
           // One GPU draw for all 64 squares. Picking uses the DOM hit layer.
           const squares = new THREE.InstancedMesh(new THREE.BoxGeometry(.99,.18,.99),
             polished({roughness:.52, metalness:.02}),64);
@@ -5939,13 +6080,15 @@ void main() {
           squares.receiveShadow = true;
           boardGroup.add(squares);
           }
+          }
 
+          }
+          scene.add(boardGroup);
+          if(!pieceGroup){
           pieceGroup = new THREE.Group();
           graveGroup = new THREE.Group();
           markerGroup = new THREE.Group();
-          boardGroup.add(markerGroup);
-          boardGroup.add(graveGroup);
-          boardGroup.add(pieceGroup);
+
 
           hoverMarker = new THREE.Mesh(
             new THREE.RingGeometry(0.38, 0.46, 40),
@@ -5954,7 +6097,12 @@ void main() {
           hoverMarker.rotation.x = -Math.PI / 2;
           hoverMarker.position.y = 0.13;
           hoverMarker.visible = false;
-          boardGroup.add(hoverMarker);
+          }
+          hoverMarker.visible=false;
+          boardGroup.add(hoverMarker,markerGroup,graveGroup,pieceGroup);
+          const background=four?0x98b8c4:0xa8cfe8;
+          scene.background.setHex(background);
+          scene.fog.color.setHex(background);
 
           setupHitLayer();
           resizeScene(true);
@@ -5962,9 +6110,6 @@ void main() {
           fittedHeight = sceneMount.clientHeight;
           sceneReady = true;
           if (!loadGame()) resetGame();
-          animate(performance.now());
-          sceneMount.dataset.renderReady = "true";
-          loadingOverlay.classList.add("hidden");
         }
 
         function clearGroup(group) {
@@ -6094,9 +6239,11 @@ void main() {
         }
 
         function setupHitLayer() {
+          inputEvents=new AbortController();
+          const signal=inputEvents.signal;
           var layer = document.createElement("div");
           layer.className = "board-hit-layer";
-          layer.setAttribute("aria-label", "Chess board squares");
+          layer.setAttribute("aria-label", gameName+" board squares");
           sceneMount.appendChild(layer);
           if(four){
             layer.setAttribute("aria-label","Choose a column");
@@ -6115,9 +6262,9 @@ void main() {
             const index = event.detail === 0 && event.target.matches(".square-hit")
               ? Number(event.target.dataset.index) : pickSquare(event);
             if (index >= 0) chooseSquare(index);
-          });
-          sceneMount.addEventListener("pointermove", onSquareHover);
-          sceneMount.addEventListener("pointerleave", clearHover);
+          },{signal});
+          sceneMount.addEventListener("pointermove", onSquareHover,{signal});
+          sceneMount.addEventListener("pointerleave", clearHover,{signal});
 
           for (var i = 0; i < 64; i++) {
             var button = document.createElement("button");
@@ -6239,7 +6386,7 @@ void main() {
 
           var narrowScale = Math.max(1.065, .315 + .98 / camera.aspect);
           var direction = viewSide === "white" ? 1 : -1;
-          if(four)cameraGoal.set(0,3.09,Math.max(13.9,13.4/camera.aspect));
+          if(four)cameraGoal.set(0,4.55,Math.max(13.9,14.1/camera.aspect));
           else cameraGoal.set(0, 10.85 * narrowScale, 9.45 * narrowScale * direction);
           if (immediate) camera.position.copy(cameraGoal);
           if (camera.position.distanceToSquared(cameraGoal) < 1e-9) camera.position.copy(cameraGoal);
