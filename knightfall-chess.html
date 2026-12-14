@@ -759,6 +759,24 @@
       #railToggle:hover {background:var(--soft)}
       @media(min-width:821px) {.control-rail {grid-template-rows:auto auto auto minmax(100px,1fr)}}
       @media(max-width:355px) {.brand-mark {width:28px;height:28px}.brand-copy h1 {font-size:11px}}
+    
+      #playOnline,#lobby button,#gameCode {font:600 14px Arial;border-radius:7px;min-height:40px;padding:8px 12px;cursor:pointer}
+      #playOnline {width:100%;margin-top:12px;background:var(--soft);color:var(--text);border:1px solid var(--accent)}
+      #playOnline:hover {background:var(--accent);color:var(--well)}
+      .online .difficulty,.online #newGameTop,.online #saveGameTop,[hidden] {display:none!important}
+      @media(min-width:821px){.online .control-rail {grid-template-rows:auto auto minmax(110px,1fr)}}
+      #lobby {width:min(360px,92vw);border:1px solid var(--accent);padding:24px;border-radius:16px;background:var(--panel);color:var(--text);box-shadow:0 18px 70px #0006}
+      #lobby::backdrop {background:#081714a8}
+      #lobby h2 {margin:0 0 12px;font: bold 26px Georgia}
+      #lobby p,#lobby small {line-height:1.45;color:var(--muted)}
+      #lobby button {background:var(--accent);border:0;color:var(--well)}
+      #lobby button:disabled {opacity:.45;cursor:default}
+      #createRoom,#cancelRoom {width:100%}
+      #lobby #cancelRoom {margin-top:14px;color:var(--text);background:var(--soft)}
+      #joinForm,#invite:not([hidden]) {display:flex;align-items:center;gap:8px;margin:14px 0}
+      #gameCode,#inviteCode {flex:1;min-width:0;color:var(--text);letter-spacing:.1em;text-transform:uppercase;font:bold 17px monospace}
+      #gameCode {background:var(--well);border:1px solid var(--line);cursor:text}
+      #inviteCode {font-size:23px;user-select:all}
     </style>
   </head>
   <body>
@@ -851,9 +869,10 @@
             <h2 class="match-title">You vs Bekah</h2>
             <p class="match-subtitle" id="matchSubtitle">Easy level</p>
             <label class="theme-row"><span class="eyebrow">Theme</span><select id="theme" aria-label="Menu theme"></select></label>
+            <button type="button" id="playOnline">Play online</button>
           </section>
 
-          <section class="rail-section">
+          <section class="rail-section difficulty">
             <p class="eyebrow">Difficulty</p>
             <div class="segmented" role="group" aria-label="Choose difficulty">
               <button class="level-button active" type="button" data-level="easy" aria-pressed="true">Easy</button>
@@ -894,6 +913,15 @@
         </aside>
       </section>
     </main>
+    <dialog id="lobby" aria-labelledby="lobbyTitle">
+      <h2 id="lobbyTitle">Play a friend</h2>
+      <p role="status" id="roomInfo"></p>
+      <div id="invite" hidden><strong id="inviteCode"></strong><button id="copyRoom">Copy</button></div>
+      <button id="createRoom">Create room · White</button>
+      <form id="joinForm"><input id="gameCode" placeholder="Game code" aria-label="Game code" maxlength="12" autocomplete="off" spellcheck="false"><button id="joinRoom">Join · Black</button></form>
+      <small>Keep both tabs open. Anyone with the code can join first. PeerJS connects the browsers and may expose your IP address to the other player. Play with someone you trust.</small>
+      <button id="cancelRoom">Back</button>
+    </dialog>
 
     <script type="module">
       (async function () {
@@ -921,7 +949,7 @@
           const light = name === "Ivory & Cream";
           const ink = light ? "#291B10" : "#FFF9EE";
           const mix = (color,percent) => "color-mix(in srgb, "+color+" "+percent+"%, #"+base+")";
-          for (const node of document.querySelectorAll(".control-rail,.topbar,#railToggle")) {
+          for (const node of document.querySelectorAll(".control-rail,.topbar,#railToggle,#lobby")) {
             node.style.colorScheme = light ? "light" : "dark";
             const colors = {panel:"#"+base,accent:"#"+accent,text:ink,muted:mix(ink,83),
               line:mix(ink,23),soft:mix(ink,16),well:mix(light?"white":"black",32)};
@@ -5861,14 +5889,14 @@ void main() {
             button.dataset.legal = move ? "true" : "false";
             button.dataset.capture = move && board[index] ? "true" : "false";
             button.dataset.selected = selected === index ? "true" : "false";
-            button.setAttribute("aria-disabled", gameOver || turn !== "w" ? "true" : "false");
+            button.setAttribute("aria-disabled", !myTurn() ? "true" : "false");
           });
         }
 
         const picker = new THREE.Raycaster();
         const pointer = new THREE.Vector2();
         function pickSquare(event) {
-          if (!sceneReady || gameOver || turn !== "w") return -1;
+          if (!sceneReady || !myTurn()) return -1;
           const bounds = renderer.domElement.getBoundingClientRect();
           pointer.set(2*(event.clientX-bounds.left)/bounds.width-1,
                       1-2*(event.clientY-bounds.top)/bounds.height);
@@ -5892,12 +5920,12 @@ void main() {
         function onSquareHover(event) {
           if (event.pointerType === "touch") return;
           const index = pickSquare(event);
-          sceneMount.style.cursor = turn !== "w" ? "wait" : index >= 0 ? "pointer" : "";
+          sceneMount.style.cursor = !myTurn() ? "wait" : index >= 0 ? "pointer" : "";
           if (index < 0) return clearHover();
           var point = squarePosition(index);
           dirty = true;
           hoverMarker.position.set(point.x, 0.132, point.z);
-          hoverMarker.visible = !gameOver && turn === "w";
+          hoverMarker.visible = myTurn();
         }
 
         function clearHover() {
@@ -5930,6 +5958,7 @@ void main() {
           viewSide = viewSide === "white" ? "black" : "white";
           nearSideLabel.textContent = viewSide === "white" ? "You" : "Bekah";
           farSideLabel.textContent = viewSide === "white" ? "Bekah" : "You";
+          playerLabels();
           resizeScene(false);
         }
 
@@ -6003,6 +6032,214 @@ void main() {
           }
         }
 
+        // Online play is ephemeral; the computer game's save is kept separately.
+        const byId = id => document.getElementById(id);
+        const lobby = byId("lobby"), roomInfo = byId("roomInfo"), codeBox = byId("gameCode");
+        const onlineButton = byId("playOnline"), matchTitle = document.querySelector(".match-title");
+        const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        const makeCode = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => alphabet[b%32]).join("");
+        let room = null, loadingPeer;
+        const myTurn = () => !gameOver && (room?.playing ? room.live && turn === room.side : turn === "w");
+        function loadPeer() {
+          if (!loadingPeer) loadingPeer = new Promise((resolve,reject) => {
+            const script = document.createElement("script");
+            script.src = "./knightfall-peer-1.5.5.js";
+            script.onload = resolve;
+            script.onerror = () => {loadingPeer=null;reject(new Error("Connection library unavailable."));};
+            document.head.appendChild(script);
+          });
+          return loadingPeer;
+        }
+        function busy(wait) {
+          byId("createRoom").disabled = byId("joinRoom").disabled = codeBox.disabled = wait;
+          byId("cancelRoom").textContent = wait ? "Cancel" : "Back";
+        }
+        function endLink(r) {
+          clearTimeout(r.timer);
+          clearInterval(r.pulse);
+          r.live=false;
+          r.peer?.destroy();
+        }
+        function failed(r,message) {
+          if (room!==r || r.closed) return;
+          r.closed=true;
+          endLink(r);
+          if (r.playing) {
+            if (!gameOver) {
+              turnLabelEl.textContent="Disconnected";
+              updateStatus(message);
+              matchSubtitleEl.textContent="Connection lost";
+            }
+            clearHover();
+            updateHitButtons();
+            return;
+          }
+          room=null;
+          busy(false);
+          roomInfo.textContent=message;
+          byId("invite").hidden=true;
+        }
+        function closeLobby() {
+          if (room && !room.playing) {
+            const old=room;
+            room=null;
+            endLink(old);
+          }
+          busy(false);
+          lobby.close();
+        }
+        function playerLabels() {
+          if (!room?.playing) return;
+          const near = viewSide[0] === room.side;
+          nearSideLabel.textContent=near?"You":"Opponent";
+          farSideLabel.textContent=near?"Opponent":"You";
+        }
+        function modeControls(online) {
+          document.querySelector(".app-shell").classList.toggle("online",online);
+          for (const control of [newGameTop,saveGameTop,newGameButton,...levelButtons]) control.disabled=online;
+          onlineButton.textContent=online?"Leave game":"Play online";
+          matchTitle.textContent=online?"You vs Player":"You vs Bekah";
+          const captions=document.querySelectorAll(".capture-row > span");
+          captions[0].textContent=online?"White took":"You took";
+          captions[1].textContent=online?"Black took":"CPU took";
+          fitBoard();
+        }
+        function leaveRoom() {
+          const old=room;
+          if (old.live && !gameOver && !confirm("Leave this online game? The match will end for both players.")) return;
+          room=null;
+          endLink(old);
+          activeGame++;
+          modeControls(false);
+          viewSide="white";
+          nearSideLabel.textContent="You";
+          farSideLabel.textContent="Bekah";
+          if (!loadGame()) resetGame();
+          resizeScene(true);
+        }
+        onlineButton.onclick=()=>{
+          if (room?.playing) return leaveRoom();
+          roomInfo.textContent="Create a room or enter your friend's code.";
+          byId("invite").hidden=true;
+          codeBox.value="";
+          lobby.showModal();
+        };
+        byId("cancelRoom").onclick=closeLobby;
+        lobby.oncancel=e=>{e.preventDefault();closeLobby();};
+        byId("copyRoom").onclick=async()=>{
+          try {await navigator.clipboard.writeText(byId("inviteCode").textContent);roomInfo.textContent="Code copied. Waiting for your friend…";}
+          catch {roomInfo.textContent="Select the code and copy it manually.";}
+        };
+        function begin(r) {
+          r.playing=r.live=true;
+          clearTimeout(r.timer);
+          lobby.close();
+          busy(false);
+          if (!gameOver) saveGame();
+          viewSide=r.side==="w"?"white":"black";
+          modeControls(true);
+          resetGame();
+          resizeScene(true);
+          playerLabels();
+          updateStatus(myTurn()?"You play White. Make the first move.":"You play Black. Waiting for White.");
+          r.lastSeen=Date.now();
+          r.pulse=setInterval(()=>{
+            if (Date.now()-r.lastSeen>60000) return failed(r,"Opponent disconnected.");
+            send(r,{kind:"ping"});
+          },10000);
+        }
+        function send(r,data) {
+          if (r.link?.open) {
+            try {r.link.send(data);return true;} catch {}
+          }
+          failed(r,"Connection lost. Leave the game to start another.");
+          return false;
+        }
+        function onlineMove(move,local) {
+          if (local && !send(room,{kind:"move",ply:moveLog.length,from:move.from,to:move.to})) return;
+          commitMove(move);
+          selected=null;
+          legalTargets=[];
+          clearHover();
+          gameOver=!allLegalMoves(board,turn).length;
+          renderGame(true);
+          const check=isInCheck(board,turn);
+          if (gameOver) updateStatus(check?(turn===room.side?"Checkmate. You lost.":"Checkmate. You won!"):"Stalemate. Draw.");
+          else updateStatus(myTurn()?(check?"You are in check.":"Your move."):(check?"Opponent in check.":"Waiting for opponent."));
+        }
+        function wire(r,c) {
+          const lost=()=>failed(r,r.playing?"Opponent disconnected.":"Could not join. Check the code and try again.");
+          if (room!==r || r.closed || r.link || c.metadata?.version!==1) {
+            c.on("open",()=>c.close()); return;
+          }
+          r.link=c;
+          clearTimeout(r.timer);
+          r.timer=setTimeout(lost,25000);
+          c.on("close",lost);
+          c.on("error",lost);
+          c.on("open",()=>{
+            if (room!==r || r.closed) return c.close();
+            if (r.side==="b") send(r,{kind:"join",code:r.code});
+          });
+          c.on("data",msg=>{
+            if (room!==r || r.closed || !msg || typeof msg!=="object") return;
+            if (!r.playing) {
+              if (r.side==="w" && msg.kind==="join" && msg.code===r.code) {
+                if (send(r,{kind:"ready"})) begin(r);
+              } else if (r.side==="b" && msg.kind==="ready") begin(r);
+              else lost();
+              return;
+            }
+            r.lastSeen=Date.now();
+            if (msg.kind==="ping") return void send(r,{kind:"pong"});
+            if (msg.kind!=="move" || gameOver || myTurn() || msg.ply!==moveLog.length) return;
+            const legal=allLegalMoves(board,turn).find(m=>m.from===msg.from && m.to===msg.to);
+            if (legal) onlineMove(legal,false);
+            else failed(r,"Invalid move. Game stopped.");
+          });
+        }
+        async function connect(host) {
+          if (room) return;
+          const code=host?makeCode():codeBox.value.toUpperCase().replace(/[\s-]/g,"");
+          if (code.length!==8 || [...code].some(ch=>!alphabet.includes(ch))) {
+            roomInfo.textContent="Enter the eight characters from your friend's room.";
+            codeBox.focus();return;
+          }
+          const r=room={code,side:host?"w":"b"};
+          busy(true);
+          roomInfo.textContent=host?"Creating your room…":"Joining room…";
+          r.timer=setTimeout(()=>failed(r,"Connection timed out. Try again or switch networks."),25000);
+          try {
+            await loadPeer();
+            const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("knightfall-v1-"+code));
+            const id="kf1-"+Array.from(new Uint8Array(digest).slice(0,16),v=>v.toString(16).padStart(2,"0")).join("");
+            if (room!==r) return;
+            const peer=r.peer=new window.Peer(host?id:"guest-"+makeCode()+makeCode(),{secure:true});
+            peer.on("error",err=>{
+              if (r.playing && r.link?.open) return;
+              failed(r,err.type==="peer-unavailable"?"Room not found. Check the code or ask for a new one.":"Unable to connect. Please try again.");
+            });
+            peer.on("disconnected",()=>{
+              if (!r.playing && !r.link) failed(r,"Room expired. Please try again.");
+            });
+            peer.on("connection",c=>{
+              if (host && !r.link) wire(r,c);
+              else c.on("open",()=>c.close());
+            });
+            peer.on("open",()=>{
+              if (room!==r || r.closed) return;
+              if (host) {
+                clearTimeout(r.timer);
+                byId("inviteCode").textContent=code;
+                byId("invite").hidden=false;
+                roomInfo.textContent="Share this code. Waiting for your friend…";
+              } else wire(r,peer.connect(id,{reliable:true,serialization:"json",metadata:{version:1}}));
+            });
+          } catch {failed(r,"Online play unavailable. Check your connection and try again.");}
+        }
+        byId("createRoom").onclick=()=>connect(true);
+        byId("joinForm").onsubmit=e=>{e.preventDefault();connect(false);};
+
         let activeGame = 0;
         let initiative = .5;
         function resetGame() {
@@ -6023,24 +6260,25 @@ void main() {
           playerStats = { moves: 0, totalLoss: 0, best: 0, good: 0, inaccuracy: 0, mistake: 0, blunder: 0 };
           hideGameReport();
           shellEl.classList.remove("thinking");
-          clearSave();
+          if (!room?.playing) clearSave();
           updateStatus("Select a white piece.");
           renderGame(false);
         }
 
         function chooseSquare(index) {
-          if (gameOver || turn !== "w") return;
+          if (!myTurn()) return;
           var piece = board[index];
           var clickedMove = legalTargets.find(function (move) { return move.to === index; });
 
           if (clickedMove) {
+            if (room?.playing) return onlineMove(clickedMove,true);
             pendingPlayerAnalysis = { pre: board.slice(), move: clickedMove };
             commitMove(clickedMove);
             afterHumanMove();
             return;
           }
 
-          if (piece && colorOf(piece) === "w") {
+          if (piece && colorOf(piece) === turn) {
             selected = index;
             legalTargets = legalMovesForPiece(board, index);
             updateStatus(legalTargets.length ? pieceName(piece) + " selected." : "No legal moves for that piece.");
@@ -6605,6 +6843,7 @@ void main() {
         var SAVE_KEY = "knightsfall-chess-save-v1";
 
         function saveGame() {
+          if (room?.playing) return false;
           try {
             window.localStorage.setItem(SAVE_KEY, JSON.stringify({
               board: board, turn: turn, gameOver: gameOver, level: level,
@@ -6782,6 +7021,10 @@ void main() {
         function renderGame(animateMove) {
           turnLabelEl.textContent = gameOver ? "Game over" : (turn === "w" ? "Your move" : "Bekah's move");
           matchSubtitleEl.textContent = levelLabel() + " level";
+          if (room?.playing) {
+            turnLabelEl.textContent=gameOver?"Game over":myTurn()?"Your move":"Opponent’s move";
+            matchSubtitleEl.textContent="Online · You play "+(room.side==="w"?"White":"Black");
+          }
           whiteCapturesEl.innerHTML = whiteCaptures.map(function (piece) { return CAPTURE_ENTITIES[piece]; }).join("");
           blackCapturesEl.innerHTML = blackCaptures.map(function (piece) { return CAPTURE_ENTITIES[piece]; }).join("");
           renderMoveHistory();
@@ -7053,6 +7296,7 @@ void main() {
         window.__chessTest = {
           setLevel: function (l) { level = l; },
           triggerHuman: function (from, to) {
+            if (room?.playing) return false;
             var mv = allLegalMoves(board, "w").find(function (m) { return m.from === from && m.to === to; });
             if (!mv) return false;
             pendingPlayerAnalysis = { pre: board.slice(), move: mv };
