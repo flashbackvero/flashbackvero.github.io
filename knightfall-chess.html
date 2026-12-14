@@ -778,7 +778,7 @@
       #gameCode {background:var(--well);border:1px solid var(--line);cursor:text}
       #inviteCode {font-size:23px;user-select:all}
     
-      #gameMode{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:5px;margin:8px 0 15px}
+      #gameMode{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0 15px}
       #gameMode button{display:grid;justify-items:center;gap:6px;padding:9px 1px;border:1px solid var(--line);background:var(--well);color:var(--muted);border-radius:9px;font:600 12px Arial;cursor:pointer;transition:border-color .18s}
       #gameMode svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
       #gameMode button:hover{border-color:var(--accent);color:var(--text)}
@@ -801,6 +801,24 @@
       .compact-result :is(.report-rating,.report-eyebrow,.report-stats,.report-taunt){display:none}
       #dismissResult{margin-top:12px;color:#f4e4c4;background:transparent;border:0;padding:10px;cursor:pointer}
       @media(max-width:560px){body[data-mode=four] .stage-hud{padding:6px 9px}body[data-mode=four] .stage-hud span{font-size:11px}}
+    
+      #gameMode button{display:flex;justify-content:center;align-items:center;gap:6px;min-height:40px}
+      #gameMode svg{width:21px;height:21px}
+      body[data-mode=mancala] .side-marker{display:none}
+      .pit{position:absolute;transform:translate(-50%,-50%);border:0;padding:0;border-radius:50%;background:transparent;pointer-events:auto;color:transparent;font-size:0}
+      .pit::after{content:attr(data-count);position:absolute;left:50%;bottom:96%;transform:translateX(-50%);background:#201609;box-shadow:0 1px 4px #0007;border-radius:8px;color:#fff3da;padding:2px 6px;font:bold clamp(11px,1.6vw,16px) Arial}
+      .pit.front::after{top:96%;bottom:auto}
+      .pit.store::after{top:160%;background:#eac580;color:#23170a}
+      .pit:enabled{cursor:pointer}
+      .pit:enabled::after{background:#134037;color:#fff;border:1px solid #ebc270}
+      .pit:enabled:hover,.pit:focus-visible{outline:3px solid #ffdf92}
+      .pit.landed::after{box-shadow:0 0 0 2px #ffe1a8}
+      .pit:disabled{opacity:1}
+      #reserve{position:absolute;z-index:4;bottom:7px;left:50%;transform:translateX(-50%);display:flex;gap:18px;white-space:nowrap;background:#132721ed;color:#fff9ed;font:600 13px Arial;padding:8px 16px;border-radius:18px;pointer-events:none}
+      #reserve span:before{content:"";display:inline-block;width:10px;height:10px;background:#ff644a;border-radius:50%;margin-right:6px}
+      #reserve span+span:before{background:#ffbf31}
+      body:not([data-mode=four]) #reserve{display:none}
+      @media(max-width:560px){#gameMode button{min-height:38px}.pit::after{padding:2px 4px}}
     </style>
   </head>
   <body>
@@ -849,6 +867,7 @@
         <section class="board-stage" id="boardStage" aria-label="3D chess board">
           <div id="sceneMount" data-testid="chess-scene"></div>
 
+          <div id="reserve"><span id="coralLeft"></span><span id="goldLeft"></span></div>
           <div class="stage-hud" aria-live="polite">
             <strong id="turnLabel">White to move</strong>
             <span id="status">Select a white piece.</span>
@@ -894,6 +913,7 @@
               <button type="button" data-game="chess"><svg viewBox="0 0 32 32"><path d="M6 27h20M8 23c1-7 8-6 9-12l-6 4-5-4 8-7 1-2 4 3q7 2 5 18z"/><path d="M15 8h.5"/></svg>Chess</button>
               <button type="button" data-game="checkers"><svg viewBox="0 0 32 32"><ellipse cx="16" cy="10" rx="12" ry="5"/><ellipse cx="16" cy="10" rx="7" ry="2.4"/><path d="M4 10v6a12 5 0 0 0 24 0v-6M4 16v6a12 5 0 0 0 24 0v-6"/></svg>Checkers</button>
               <button type="button" data-game="four"><svg viewBox="0 0 32 32"><rect x="3" y="4" width="26" height="21" rx="3"/><path d="M6 25v3m20-3v3"/><g fill="currentColor" stroke="none"><circle cx="7" cy="9" r="2"/><circle cx="7" cy="15" r="2"/><circle cx="7" cy="21" r="2"/><circle cx="13" cy="9" r="2"/><circle cx="13" cy="15" r="2"/><circle cx="13" cy="21" r="2"/><circle cx="19" cy="9" r="2"/><circle cx="19" cy="15" r="2"/><circle cx="19" cy="21" r="2"/><circle cx="25" cy="9" r="2"/><circle cx="25" cy="15" r="2"/><circle cx="25" cy="21" r="2"/></g></svg>Four in a Row</button>
+              <button type="button" data-game="mancala"><svg viewBox="0 0 32 32"><rect x="1" y="6" width="30" height="20" rx="6"/><path d="M5 12v8M27 12v8"/><g fill="currentColor" stroke="none"><circle cx="10" cy="12" r="1.8"/><circle cx="16" cy="12" r="1.8"/><circle cx="22" cy="12" r="1.8"/><circle cx="10" cy="20" r="1.8"/><circle cx="16" cy="20" r="1.8"/><circle cx="22" cy="20" r="1.8"/></g></svg>Mancala</button>
             </div>
             <p class="eyebrow">Match</p>
             <h2 class="match-title">You vs Bekah</h2>
@@ -5111,15 +5131,15 @@ void main() {
 
         const modeSelect = document.getElementById("gameMode");
         const requestedMode = new URLSearchParams(location.search).get("game");
-        let mode = ["checkers","four"].includes(requestedMode) ? requestedMode : "chess";
-        let four, draughts, variant, gameName;
+        let mode = ["checkers","four","mancala"].includes(requestedMode) ? requestedMode : "chess";
+        let mancala, four, draughts, variant, gameName;
         let forced = null, quiet = 0, positions = [], winning = [], drop = null;
-        const sideName = side => four ? (side==="w"?"Coral":"Gold") : (side==="w"?"White":"Black");
+        const sideName = side => mancala ? (side==="w"?"First":"Second") : four ? (side==="w"?"Coral":"Gold") : (side==="w"?"White":"Black");
         const boards=new Map();
         let tableGrain, inputEvents;
         function syncMode(){
-          four=mode==="four"; draughts=mode==="checkers"; variant=four||draughts;
-          gameName=four?"Four in a Row":draughts?"Checkers":"Chess";
+          four=mode==="four"; draughts=mode==="checkers"; mancala=mode==="mancala"; variant=four||draughts||mancala;
+          gameName=mancala?"Mancala":four?"Four in a Row":draughts?"Checkers":"Chess";
           document.body.dataset.mode=mode;
           document.title="Knightfall "+gameName+" | Vero Flashback";
           document.querySelector("h1").textContent="Knightfall "+gameName;
@@ -5145,7 +5165,7 @@ void main() {
           hitButtons=[];lastHitPos=null;sceneMount.style.cursor="";
           clearGroup(pieceGroup);clearGroup(markerGroup);clearGroup(graveGroup);
           scene.remove(boardGroup);
-          moveAnimation=captureAnimation=drop=pendingAnimation=null;
+          pouring=null;moveAnimation=captureAnimation=drop=pendingAnimation=null;
           selected=forced=null;legalTargets=[];winning=[];positions=[];quiet=0;
           viewSide="white";
           nearSideLabel.textContent="You";farSideLabel.textContent="Bekah";
@@ -5159,7 +5179,166 @@ void main() {
           renderer.shadowMap.needsUpdate=true;
           if(!reducedMotion)sceneMount.animate([{opacity:.6},{opacity:1}],{duration:230});
         };
+        // Kalah. Pits 0–5 and 7–12 run counterclockwise into stores 6 and 13.
+        function pitMoves(b,side){
+          const start=side==="w"?0:7, moves=[];
+          for(let i=start;i<start+6;i++)if(b[i]>0)moves.push({from:i,to:i});
+          return moves;
+        }
+        function sow(b,from,side){
+          const home=side==="w"?6:13,skip=19-home,trail=[];
+          let remaining=b[from],last=from,taken=0;
+          b[from]=0;
+          while(remaining){
+            last=(last+1)%14;
+            if(last===skip)continue;
+            b[last]++;remaining--;trail.push(last);
+          }
+          if(last>=home-6 && last<home && b[last]===1 && b[12-last]>0){
+            taken=b[12-last]+1;b[home]+=taken;b[last]=b[12-last]=0;
+          }
+          const done=!pitMoves(b,"w").length || !pitMoves(b,"b").length;
+          if(done)for(const store of [6,13])for(let i=store-6;i<store;i++){b[store]+=b[i];b[i]=0;}
+          return {again:!done && last===home,done,taken,trail,last};
+        }
+        function pitScore(b,side,depth,lo=-Infinity,hi=Infinity){
+          const choices=pitMoves(b,side),diff=b[13]-b[6];
+          if(!choices.length)return Math.sign(diff)*1000+diff;
+          if(!depth)return diff+(.12*(pitMoves(b,"b").length-pitMoves(b,"w").length));
+          let value=side==="b"?-Infinity:Infinity;
+          for(const m of choices){
+            const copy=b.slice(),r=sow(copy,m.from,side);
+            const next=pitScore(copy,r.again?side:enemy(side),depth-1,lo,hi);
+            if(side==="b"){value=Math.max(value,next);lo=Math.max(lo,value);}
+            else{value=Math.min(value,next);hi=Math.min(hi,value);}
+            if(lo>=hi)break;
+          }
+          return value;
+        }
+        function pitReply(){
+          const game=activeGame;
+          shellEl.classList.add("thinking");
+          setTimeout(()=>{
+            if(game!==activeGame || gameOver || room?.playing || turn!=="b")return;
+            shellEl.classList.remove("thinking");
+            let best=-Infinity,choice;
+            for(const m of pitMoves(board,"b")){
+              const copy=board.slice(),r=sow(copy,m.from,"b");
+              const score=pitScore(copy,r.again?"b":"w",{easy:0,mid:3,pro:6}[level])+Math.random()*(level==="easy"?4:.1);
+              if(score>best){best=score;choice=m;}
+            }
+            if(choice)playPit(choice);
+          },920);
+        }
+        function playPit(m){
+          const mover=turn,n=board[m.from],before=board.slice(),r=sow(board,m.from,mover);
+          lastMove={from:m.from,to:r.last};
+          history.push("Pit "+(1+m.from%7)+" · "+n+(r.again?" +":r.taken?" ×"+r.taken:""));
+          moveLog.push(String(m.from));
+          if(!r.again)turn=enemy(turn);
+          gameOver=r.done;
+          renderGame(false);
+          if(!reducedMotion){
+            before[m.from]=0;
+            pouring={before,trail:r.trail,start:performance.now(),step:Math.min(100,530/n),index:0};
+            showSeeds(before);
+          }
+          if(gameOver){
+            finishRound(board[6]===board[13]?null:board[6]>board[13]?"w":"b",
+              "Final score "+Math.max(board[6],board[13])+" – "+Math.min(board[6],board[13]));
+          }else{
+            hint();
+            if(r.again)updateStatus(myTurn()?"Extra turn! Pick again.":"Opponent gets another turn.");
+            else if(r.taken)updateStatus((mover===(room?.side||"w")?"You took ":"Opponent took ")+r.taken+" stones.");
+            if(turn==="b" && !room?.playing)pitReply();
+          }
+          saveGame();
+        }
+        let pouring=null,seedMesh;
+        const pitCenter=i=>i===6?[4.35,0]:i===13?[-4.35,0]:[(i<6?i-2.5:9.5-i)*1.22,i<6?.85:-.85];
+        function buildMancala(){
+          const brass=polished({color:0xe8b967,metalness:.45,roughness:.28});
+          const basin=polished({color:0x562d1b,side:THREE.DoubleSide,roughness:.55});
+          const wood=polished({map:tableGrain,color:0xffe5c1,roughness:.4});
+          const profile=[0,.15,.32,.44,.5,.536].map(r=>new THREE.Vector2(r,.026+.32*(r/.536)**3));
+          const cup=new THREE.LatheGeometry(profile,48);
+          const rim=new THREE.TorusGeometry(.546,.016,8,48);
+          const shape=new THREE.Shape();
+          shape.moveTo(-4.65,-1.86);shape.lineTo(4.65,-1.86);shape.quadraticCurveTo(5.12,-1.86,5.12,-1.38);
+          shape.lineTo(5.12,1.38);shape.quadraticCurveTo(5.12,1.86,4.65,1.86);
+          shape.lineTo(-4.65,1.86);shape.quadraticCurveTo(-5.12,1.86,-5.12,1.38);
+          shape.lineTo(-5.12,-1.38);shape.quadraticCurveTo(-5.12,-1.86,-4.65,-1.86);
+          for(let i=0;i<14;i++){
+            const [x,z]=pitCenter(i),scale=i%7===6?2.55:1;
+            const hole=new THREE.Path();hole.absellipse(x,-z,.55,.55*scale,0,2*Math.PI,true);shape.holes.push(hole);
+            const bowl=finishMesh(new THREE.Mesh(cup,basin));
+            bowl.position.set(x,0,z);bowl.scale.z=scale;boardGroup.add(bowl);
+            const edge=new THREE.Mesh(rim,brass);edge.rotation.x=-Math.PI/2;
+            edge.scale.y=scale;edge.position.set(x,.36,z);boardGroup.add(edge);
+          }
+          const slab=new THREE.ExtrudeGeometry(shape,{depth:.72,curveSegments:24,bevelSegments:3,bevelThickness:.05,bevelSize:.035});
+          const uv=slab.attributes.uv;
+          for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/10.4+.5,uv.getY(i)/3.85+.5);
+          const tray=finishMesh(new THREE.Mesh(slab,wood));tray.rotation.x=-Math.PI/2;tray.position.y=-.42;boardGroup.add(tray);
+          const rule=new THREE.Mesh(new THREE.BoxGeometry(7.22,.02,.028),brass);
+          rule.position.y=.354;boardGroup.add(rule);
+          seedMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(1,18,12),polished({roughness:.24,metalness:.12}),48);
+          seedMesh.frustumCulled=false;seedMesh.castShadow=true;boardGroup.add(seedMesh);
+        }
+        function showSeeds(b){
+          const palette=[0x31d9bf,0xffb336,0xff6747,0xffefc9,0x66acf7,0xb49bed];
+          const pose=new THREE.Group(),tint=new THREE.Color();
+          let n=0;
+          for(let i=0;i<14;i++){
+            const [x,z]=pitCenter(i),store=i%7===6,count=b[i];
+            const size=Math.min(.157,(store?.61:.39)/Math.sqrt(Math.max(1,count)));
+            for(let j=0;j<count;j++){
+              const a=j*2.4+i*.5,r=count===1?0:(.5-size)*Math.sqrt(j/(count-1));
+              pose.position.set(x+r*Math.cos(a),.165+.15*(r/.45)**2+(j%3)*.014,z+r*Math.sin(a)*(store?2.6:1));
+              pose.rotation.set(.16,a,.19);pose.scale.set(size,size*.84,size*.95);pose.updateMatrix();
+              seedMesh.setMatrixAt(n,pose.matrix);seedMesh.setColorAt(n,tint.setHex(palette[(j+i*3)%6]));n++;
+            }
+            const btn=hitButtons[i];btn.dataset.count=count;
+            btn.disabled=i%7===6 || !myTurn() || !count || (i<6)!==(turn==="w") || !!pouring;
+            btn.setAttribute("aria-label",(store?"Store":"Pit "+(1+i%7))+", "+count+" stones");
+            btn.classList.toggle("landed",lastMove?.to===i);
+          }
+          seedMesh.count=n;seedMesh.instanceMatrix.needsUpdate=true;if(seedMesh.instanceColor)seedMesh.instanceColor.needsUpdate=true;
+          renderer.shadowMap.needsUpdate=true;dirty=true;
+        }
+        function pitLayout(){
+          const w=sceneMount.clientWidth,h=sceneMount.clientHeight;
+          const project=(x,z)=>projectPoint(new THREE.Vector3(x,.36,z),w,h);
+          hitButtons.forEach((btn,i)=>{
+            const [x,z]=pitCenter(i),p=project(x,z);
+            const width=Math.abs(project(x+.6,z).x-project(x-.6,z).x);
+            const front=p.y>h*.5;
+            btn.style.cssText='left:'+p.x+'px;top:'+p.y+'px;width:'+width+'px;height:'+width*1.18+'px';
+            btn.classList.toggle("front",front || i%7===6);
+            btn.classList.toggle("store",i%7===6);
+          });
+        }
+        // Three stacks of seven per player, drawn as a single batch per finish.
+        let supplies;
+        function makeSupplies(){
+          supplies=[];
+          for(const color of [0xf04331,0xffbd13]){
+            const coat=polished({color,roughness:.29});
+            const pieces=new THREE.InstancedMesh(new THREE.CylinderGeometry(.385,.385,.104,36),coat,21);
+            const lips=new THREE.InstancedMesh(new THREE.TorusGeometry(.335,.021,8,36),coat,21);
+            const offset=supplies.length?1:-1;
+            for(let i=0;i<21;i++){
+              const x=offset*(.68+.862*(i%3)),y=-.421+Math.floor(i/3)*.124;
+              pieces.setMatrixAt(i,new THREE.Matrix4().makeTranslation(x,y,1.04));
+              lips.setMatrixAt(i,new THREE.Matrix4().makeRotationX(Math.PI/2).setPosition(x,y+.053,1.04));
+            }
+            pieces.castShadow=true;pieces.receiveShadow=true;
+            boardGroup.add(pieces,lips);supplies.push([pieces,lips]);
+          }
+        }
+
         const startVariant=()=>Array.from({length:64},(_,i)=>{
+          if(mancala)return i<14 && i%7!==6?4:0;
           const y=i>>3;
           return four || !((i+y)%2) ? "" : y<3?"p":y>4?"P":"";
         });
@@ -5195,7 +5374,7 @@ void main() {
             lines.push([0,1,2,3].map(n=>(y+n*dy)*7+x+n*dx));
         }
         const fourLine=b=>lines.find(l=>b[l[0]] && l.every(i=>b[i]===b[l[0]]));
-        const optionsFor=(b,side,lock)=>four?drops(b):jumps(b,side,lock);
+        const optionsFor=(b,side,lock)=>mancala?pitMoves(b,side):four?drops(b):jumps(b,side,lock);
         function advance(b,m,side) {
           if(four){b[m.to]=side==="w"?"P":"p";return null;}
           const man=b[m.from];
@@ -5240,6 +5419,7 @@ void main() {
           return best;
         }
         function variantReply(){
+          if(mancala)return pitReply();
           const game=activeGame;
           shellEl.classList.add("thinking");
           setTimeout(()=>{
@@ -5259,13 +5439,14 @@ void main() {
         function hint(){
           if(gameOver)return;
           if(!myTurn())return updateStatus(room?.playing?"Waiting for opponent.":"Bekah is thinking.");
+          if(mancala)return updateStatus("Pick a highlighted pit. End in your store to go again.");
           if(four)return updateStatus("Drop a "+sideName(turn).toLowerCase()+" disc.");
           updateStatus(forced!==null?"Keep jumping with this piece.":jumps(board,turn)[0]?.over!==undefined?
             "Capture required.":"Move diagonally on dark squares.");
         }
         function pickVariant(i){
           const moves=optionsFor(board,turn,forced);
-          const chosen=four?moves.find(m=>m.from===i):moves.find(m=>m.from===selected && m.to===i);
+          const chosen=(four||mancala)?moves.find(m=>m.from===i):moves.find(m=>m.from===selected && m.to===i);
           if(chosen)return variantMove(chosen,true);
           if(four)return updateStatus("Column full. Choose another.");
           if(forced!==null)return hint();
@@ -5276,6 +5457,7 @@ void main() {
         }
         function variantMove(m,local){
           if(local && room?.playing && !send(room,{kind:"move",ply:moveLog.length,from:m.from,to:m.to}))return;
+          if(mancala)return playPit(m);
           const side=turn,man=board[m.from],taken=board[m.over];
           forced=advance(board,m,turn);
           if(taken)(side==="w"?whiteCaptures:blackCaptures).push(taken);
@@ -5396,9 +5578,10 @@ void main() {
           const band=new THREE.Mesh(edge,brass);band.position.y=-.29;boardGroup.add(band);
         }
         function buildRack(){
-          const frame=polished({color:0x185c83,roughness:.29});
+          const lifted=new THREE.Group();
+          const frame=polished({color:0x17634b,roughness:.29});
           const gold=polished({color:0xf2be6c,metalness:.45,roughness:.29});
-          const dark=polished({color:0x172934,roughness:.46});
+          const dark=polished({color:0x10291f,roughness:.46});
           const postGrain=tableGrain.clone();
           postGrain.center.set(.5,.5);postGrain.rotation=Math.PI/2;postGrain.needsUpdate=true;
           const timber=polished({map:postGrain,color:0xffebca,roughness:.33});
@@ -5415,7 +5598,7 @@ void main() {
           }
           const face=rounded(7.26,6.25,.19);
           const liner=new THREE.TorusGeometry(.445,.018,8,48);
-          const collars=new THREE.InstancedMesh(liner,polished({color:0x79afbc,metalness:.36}),42);
+          const collars=new THREE.InstancedMesh(liner,polished({color:0xc49c56,metalness:.36}),42);
           const matrix=new THREE.Matrix4();
           for(let i=0;i<42;i++){
             const x=i%7-3,y=5.59-Math.floor(i/7);
@@ -5431,7 +5614,7 @@ void main() {
           const c=document.createElement("canvas"); c.width=c.height=128;
           const ctx=c.getContext("2d");
           const g=ctx.createRadialGradient(64,99,2,64,78,74);
-          g.addColorStop(0,"#34536a");g.addColorStop(.65,"#172f43");g.addColorStop(1,"#081824");
+          g.addColorStop(0,"#436853");g.addColorStop(.65,"#19392b");g.addColorStop(1,"#071e16");
           ctx.fillStyle=g;ctx.fillRect(0,0,128,128);
           const wells=new THREE.CanvasTexture(c);wells.colorSpace=THREE.SRGBColorSpace;
           const slots=new THREE.InstancedMesh(new THREE.CircleGeometry(.48,40),
@@ -5441,33 +5624,41 @@ void main() {
           const screwGeo=new THREE.SphereGeometry(.068,16,10);
           const slotGeo=new THREE.BoxGeometry(.081,.014,.009);
           for(const x of [-3.82,3.82]){
-            const post=finishMesh(new THREE.Mesh(new THREE.BoxGeometry(.36,6.48,.65),timber));
-            post.position.set(x,3,0);boardGroup.add(post);
+            const post=finishMesh(new THREE.Mesh(new THREE.BoxGeometry(.36,7.49,.65),timber));
+            post.position.set(x,2.5,0);boardGroup.add(post);
             block(x,6.24,0,.4,.14,.69,gold);
-            block(x,3,.34,.196,6.1,.04,dark);
+            block(x,2.5,.34,.196,7.1,.04,dark);
             for(const y of [.14,5.88]){
               const screw=new THREE.Mesh(screwGeo,gold);screw.scale.z=.45;screw.position.set(x,y,.37);boardGroup.add(screw);
               const slot=new THREE.Mesh(slotGeo,dark);slot.position.set(x,y,.401);slot.rotation.z=.65;boardGroup.add(slot);
             }
-            block(x,-.34,0,.65,.25,2.4,dark,.08);
-            block(x,-.205,0,.62,.045,2.24,gold);
+            block(x,-1.34,0,.65,.25,2.4,dark,.08);
+            block(x,-1.205,0,.62,.045,2.24,gold);
           }
           block(0,-.105,0,7.5,.13,.56,gold);
           block(0,6.27,0,7.28,.09,.51,dark);
           for(let i=-3;i<=3;i++)block(i,6.275,.264,.5,.035,.012,gold);
+          lifted.add(...boardGroup.children.slice());
+          lifted.position.y=1;boardGroup.add(lifted);
+          makeSupplies();
         }
         function rackState(animate){
+          for(const [i,p] of ["P","p"].entries()){
+            const left=21-board.filter(x=>x===p).length;
+            for(const mesh of supplies[i])mesh.count=left;
+            document.getElementById(i?"goldLeft":"coralLeft").textContent=(i?"Gold ":"Coral ")+left;
+          }
           drop=null;
           for(let i=0;i<42;i++){
             if(!board[i])continue;
-            const disc=counter(board[i]), y=5.59-Math.floor(i/7);
+            const disc=counter(board[i]), y=6.59-Math.floor(i/7);
             disc.position.set(i%7-3,y,-.1);pieceGroup.add(disc);
             if(winning.includes(i)||lastMove?.to===i){
               const halo=new THREE.Mesh(new THREE.RingGeometry(.423,.463,40),new THREE.MeshBasicMaterial({color:0xfff1b6}));
               halo.position.set(disc.position.x,y,.26);markerGroup.add(halo);
             }
             if(animate && lastMove?.to===i && !reducedMotion){
-              drop={disc,y,start:performance.now()};disc.position.y=6.62;
+              drop={disc,y,start:performance.now()};disc.position.y=7.62;
             }
           }
           pendingAnimation=null;
@@ -5476,7 +5667,7 @@ void main() {
         function columnHits(){
           const w=sceneMount.clientWidth,h=sceneMount.clientHeight;
           hitButtons.forEach((button,i)=>{
-            const corners=[[i-3.5,6.34],[i-2.5,6.34],[i-2.5,0],[i-3.5,0]]
+            const corners=[[i-3.5,7.34],[i-2.5,7.34],[i-2.5,1],[i-3.5,1]]
               .map(([x,y])=>projectPoint(new THREE.Vector3(x,y,.24),w,h));
             const left=Math.min(...corners.map(p=>p.x)),top=corners[0].y;
             const width=Math.max(...corners.map(p=>p.x))-left,height=corners[2].y-top;
@@ -6040,7 +6231,7 @@ void main() {
           if(!boardGroup){
             boardGroup=new THREE.Group();
             boards.set(mode,boardGroup);
-          if(four)buildRack();else {
+          if(mancala)buildMancala();else if(four)buildRack();else {
           var walnut = polished({
             map: woodTex, color: 0xc3a68a,
             roughness: 0.34,
@@ -6100,7 +6291,7 @@ void main() {
           }
           hoverMarker.visible=false;
           boardGroup.add(hoverMarker,markerGroup,graveGroup,pieceGroup);
-          const background=four?0x98b8c4:0xa8cfe8;
+          const background=four?0xe3d9bf:0xa8cfe8;
           scene.background.setHex(background);
           scene.fog.color.setHex(background);
 
@@ -6133,6 +6324,7 @@ void main() {
           moveAnimation = null;
           captureAnimation = null;
 
+          if(mancala)return showSeeds(board);
           if(four)return rackState(animateMove);
           // Captured pieces standing on the table. If a capture is animating, its
           // newest piece is held back and tossed into place below.
@@ -6245,6 +6437,16 @@ void main() {
           layer.className = "board-hit-layer";
           layer.setAttribute("aria-label", gameName+" board squares");
           sceneMount.appendChild(layer);
+          if(mancala){
+            layer.setAttribute("aria-label","Mancala pits");
+            for(let i=0;i<14;i++){
+              const btn=document.createElement("button");
+              btn.className="pit";btn.dataset.pit=i;
+              btn.onclick=()=>{if(!pouring && i%7!==6)chooseSquare(i);};
+              layer.appendChild(btn);hitButtons.push(btn);
+            }
+            return;
+          }
           if(four){
             layer.setAttribute("aria-label","Choose a column");
             for(let i=0;i<7;i++){
@@ -6286,6 +6488,7 @@ void main() {
         }
 
         function updateHitGeometry() {
+          if(mancala)return pitLayout();
           if(four)return columnHits();
           if (!camera || !hitButtons.length) return;
           var width = sceneMount.clientWidth;
@@ -6323,6 +6526,7 @@ void main() {
         }
 
         function updateHitButtons() {
+          if(mancala)return showSeeds(board);
           if(four)return;
           hitButtons.forEach(function (button, index) {
             var piece = board[index];
@@ -6386,13 +6590,16 @@ void main() {
 
           var narrowScale = Math.max(1.065, .315 + .98 / camera.aspect);
           var direction = viewSide === "white" ? 1 : -1;
-          if(four)cameraGoal.set(0,4.55,Math.max(13.9,14.1/camera.aspect));
+          if(mancala){
+            const distance=Math.max(9.3,17.75/camera.aspect);
+            cameraGoal.set(0,.3+distance*.866,direction*distance*.5);
+          }else if(four)cameraGoal.set(0,6.6,Math.max(16.3,14.5/camera.aspect));
           else cameraGoal.set(0, 10.85 * narrowScale, 9.45 * narrowScale * direction);
           if (immediate) camera.position.copy(cameraGoal);
           if (camera.position.distanceToSquared(cameraGoal) < 1e-9) camera.position.copy(cameraGoal);
           scene.fog.near = camera.position.length() + 5;
           scene.fog.far = scene.fog.near + 15;
-          camera.lookAt(0, four?3.09:0.3, 0);
+          camera.lookAt(0, four?3.42:0.3, 0);
           camera.updateMatrixWorld();
           updateHitGeometry();
         }
@@ -6411,9 +6618,18 @@ void main() {
           var delta = Math.min(40, time - lastFrameTime || 16);
           lastFrameTime = time;
 
+          if(pouring){
+            const p=pouring;
+            const count=Math.min(p.trail.length,Math.floor((performance.now()-p.start)/p.step));
+            if(count>p.index){
+              while(p.index<count)p.before[p.trail[p.index++]]++;
+              showSeeds(p.before);
+            }
+            if(performance.now()-p.start>p.trail.length*p.step+100){pouring=null;showSeeds(board);}
+          }
           if(drop){
             const t=Math.min(1,(performance.now()-drop.start)/450);
-            drop.disc.position.y=6.62+(drop.y-6.62)*t*t;
+            drop.disc.position.y=7.62+(drop.y-7.62)*t*t;
             dirty=true;renderer.shadowMap.needsUpdate=true;
             if(t>=1)drop=null;
           }
@@ -6433,7 +6649,7 @@ void main() {
           if (camera.position.distanceToSquared(cameraGoal) < 1e-9) camera.position.copy(cameraGoal);
           scene.fog.near = camera.position.length() + 5;
           scene.fog.far = scene.fog.near + 15;
-          camera.lookAt(0, four?3.09:0.3, 0);
+          camera.lookAt(0, four?3.42:0.3, 0);
           camera.updateMatrixWorld();
 
           if (moveAnimation) {
@@ -6548,6 +6764,7 @@ void main() {
           for (const control of [newGameTop,saveGameTop,newGameButton,...levelButtons]) control.disabled=online;
           onlineButton.textContent=online?"Leave game":"Play online";
           matchTitle.textContent=online?"You vs Player":"You vs Bekah";
+          if(mancala){fitBoard();return;}
           const captions=document.querySelectorAll(".capture-row > span");
           captions[0].textContent=online?"White took":"You took";
           captions[1].textContent=online?"Black took":"CPU took";
@@ -6695,7 +6912,7 @@ void main() {
         function resetGame() {
           activeGame++;
           initiative = Math.random();
-          forced=null;quiet=0;positions=[];winning=[];drop=null;
+          forced=null;quiet=0;positions=[];winning=[];drop=pouring=null;
           board = variant?startVariant():START.split("").map(function (character) { return character === "." ? "" : character; });
           selected = null;
           legalTargets = [];
@@ -7311,6 +7528,7 @@ void main() {
         }
 
         function loadGame() {
+          pouring=null;
           var raw;
           try { raw = window.localStorage.getItem(SAVE_KEY); } catch (e) { return false; }
           if (!raw) return false;
@@ -7491,6 +7709,18 @@ void main() {
           if(draughts){
             whiteCapturesEl.textContent=String(whiteCaptures.length);
             blackCapturesEl.textContent=String(blackCaptures.length);
+          }
+          const captions=document.querySelectorAll(".capture-row > span");
+          document.querySelector(".captures .eyebrow").textContent=mancala?"Stores":"Captured";
+          captions[0].textContent=mancala?"You":room?.playing?"White took":"You took";
+          captions[1].textContent=mancala?(room?.playing?"Rival":"Bekah"):room?.playing?"Black took":"CPU took";
+          if(mancala){
+            const guest=room?.side==="b";
+            whiteCapturesEl.textContent=board[guest?13:6];
+            blackCapturesEl.textContent=board[guest?6:13];
+            matchSubtitleEl.textContent=(room?.playing?"Online":levelLabel())+" · "+whiteCapturesEl.textContent+" – "+blackCapturesEl.textContent;
+            nearSideLabel.textContent=viewSide[0]===(room?.side||"w")?"You":"Opponent";
+            farSideLabel.textContent=nearSideLabel.textContent==="You"?"Opponent":"You";
           }
           renderMoveHistory();
           renderSceneState(animateMove);
