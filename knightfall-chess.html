@@ -742,9 +742,9 @@
       .brand-mark img {display:block;width:100%;height:100%;border-radius:22%}
       .theme-row {display:flex;align-items:center;gap:10px;margin-top:12px}
       .theme-row .eyebrow {margin:0}
-      #theme,#tableFinish,#effects {min-width:0;flex:1;font:600 13px Arial;padding:7px;border-radius:6px;
+      #theme,#tableFinish {min-width:0;flex:1;font:600 13px Arial;padding:7px;border-radius:6px;
         background:var(--well);border:1px solid var(--line);color:var(--text)}
-      #effects:focus-visible,#theme:focus-visible,#tableFinish:focus-visible {outline:2px solid var(--accent)}
+      #theme:focus-visible,#tableFinish:focus-visible {outline:2px solid var(--accent)}
       .control-rail {overflow-y:auto;color:var(--text)}
       .control-rail .eyebrow,.capture-pieces.cpu,#railToggle {color:var(--accent)}
       .match-title,.move-line,.capture-pieces,.level-button:hover,.level-button:focus-visible {color:var(--text)}
@@ -936,7 +936,6 @@
             <p class="match-subtitle" id="matchSubtitle">Easy level</p>
             <label class="theme-row"><span class="eyebrow">Theme</span><select id="theme" aria-label="Menu theme"></select></label>
             <label class="theme-row"><span class="eyebrow">Table</span><select id="tableFinish" aria-label="Table finish"></select></label>
-            <label class="theme-row"><span class="eyebrow">Effects</span><select id="effects" aria-label="Game effects"><option value="on">On</option><option value="off">Off</option></select></label>
             <button type="button" id="playOnline">Play online</button>
           </section>
 
@@ -5265,9 +5264,7 @@ void main() {
           if(!r.again)turn=enemy(turn);
           gameOver=r.done;
           renderGame(false);
-          if(effectsOn()){
-            startPour(before,m.from,mover,r);
-          }
+          startPour(before,m.from,mover,r);
           if(gameOver){
             finishRound(board[6]===board[13]?null:board[6]>board[13]?"w":"b",
               "Final score "+Math.max(board[6],board[13])+" – "+Math.min(board[6],board[13]));
@@ -5283,17 +5280,25 @@ void main() {
         const pitCenter=i=>i===6?[4.35,0]:i===13?[-4.35,0]:[(i<6?i-2.5:9.5-i)*1.22,i<6?.85:-.85];
         function buildMancala(){
           const brass=polished({color:0xe8b967,metalness:.45,roughness:.28});
-          const well=document.createElement("canvas");well.width=64;well.height=256;
+          const well=document.createElement("canvas");well.width=512;well.height=256;
           const wc=well.getContext("2d"),shade=wc.createLinearGradient(0,0,0,256);
-          shade.addColorStop(0,"#cc8543");shade.addColorStop(.3,"#7b3618");
-          shade.addColorStop(.7,"#4e2215");shade.addColorStop(1,"#32150d");
-          wc.fillStyle=shade;wc.fillRect(0,0,64,256);
-          for(let y=4;y<256;y+=7){wc.fillStyle="#e2aa6b38";wc.fillRect(0,y,64,1);}
+          for(const [at,c] of [[0,"#ecae68"],[.08,"#a55a2c"],[.35,"#753718"],[.75,"#4d2213"],[1,"#35170e"]])shade.addColorStop(at,c);
+          wc.fillStyle=shade;wc.fillRect(0,0,512,256);
+          for(let j=0;j<150;j++){
+            wc.beginPath();wc.strokeStyle=j%4?"#35100533":"#ffd08c49";
+            for(let x=0;x<=512;x+=4){
+              const angle=x*Math.PI/256;
+              wc.lineTo(x,j*1.9-14+7*Math.sin(2*angle+j*.06)+3*Math.cos(5*angle+j*.09));
+            }
+            wc.stroke();
+          }
           const basin=polished({map:textureFrom(well),side:THREE.DoubleSide,roughness:.55});
-          const wood=polished({map:mancalaVeneer(),color:0xffffff,roughness:.32});
+          const [faceMap,edgeMap]=mancalaVeneer();
+          const wood=polished({map:faceMap,roughness:.32});
+          const railWood=polished({map:edgeMap,color:0xd3b79e,roughness:.38});
           const profile=Array.from({length:15},(_,i)=>new THREE.Vector2(.536*i/14,.026+.32*(i/14)**3));
           const cup=new THREE.LatheGeometry(profile,48);
-          const rim=new THREE.TorusGeometry(.546,.021,12,64);
+          const rim=new THREE.TorusGeometry(.546,.014,12,64);
           const shape=new THREE.Shape();
           shape.moveTo(-4.65,-1.86);shape.lineTo(4.65,-1.86);shape.quadraticCurveTo(5.12,-1.86,5.12,-1.38);
           shape.lineTo(5.12,1.38);shape.quadraticCurveTo(5.12,1.86,4.65,1.86);
@@ -5305,12 +5310,18 @@ void main() {
             const bowl=finishMesh(new THREE.Mesh(cup,basin));
             bowl.position.set(x,0,z);bowl.scale.z=scale;boardGroup.add(bowl);
             const edge=new THREE.Mesh(rim,brass);edge.rotation.x=-Math.PI/2;
-            edge.scale.y=scale;edge.position.set(x,.36,z);boardGroup.add(edge);
+            edge.scale.y=scale;edge.position.set(x,.354,z);boardGroup.add(edge);
           }
           const slab=new THREE.ExtrudeGeometry(shape,{depth:.72,curveSegments:24,bevelSegments:3,bevelThickness:.05,bevelSize:.035});
           const uv=slab.attributes.uv;
           for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/10.4+.5,uv.getY(i)/3.85+.5);
-          const tray=finishMesh(new THREE.Mesh(slab,wood));tray.rotation.x=-Math.PI/2;tray.position.y=-.42;boardGroup.add(tray);
+          const pos=slab.attributes.position;
+          for(const g of slab.groups)if(g.materialIndex===1){
+            for(let i=g.start;i<g.start+g.count;i++){
+              uv.setXY(i,(pos.getX(i)+pos.getY(i)*.5)/12.4+.5,.15+pos.getZ(i)*.25);
+            }
+          }
+          const tray=finishMesh(new THREE.Mesh(slab,[wood,railWood]));tray.rotation.x=-Math.PI/2;tray.position.y=-.42;boardGroup.add(tray);
           const rule=new THREE.Mesh(new THREE.BoxGeometry(7.22,.02,.028),brass);
           rule.position.y=.354;boardGroup.add(rule);
           const inset=polished({color:0x15928c,roughness:.26});
@@ -5318,8 +5329,34 @@ void main() {
             const stone=finishMesh(new THREE.Mesh(new THREE.BoxGeometry(.116,.022,.116),inset));
             stone.rotation.y=Math.PI/4;stone.position.set(i*1.1,.37,0);boardGroup.add(stone);
           }
-          const seedCoat=polished({map:stoneFinish(),roughness:.2});
-          seedCoat.specular.setScalar(.38);seedCoat.shininess=68;
+          const seedCoat=polished({roughness:.21});
+          seedCoat.specular.setScalar(.28);
+          // Local coordinates keep the internal glass ribbon attached as each marble rolls.
+          seedCoat.onBeforeCompile=shader=>{
+            shader.vertexShader="varying vec3 marbleCoord;\n"+shader.vertexShader.replace("#include <begin_vertex>",
+              "#include <begin_vertex>\n marbleCoord=position;");
+            shader.fragmentShader="varying vec3 marbleCoord;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
+              vec3 p=normalize(marbleCoord);
+              vec3 eyeDir=normalize(vViewPosition);
+              float facing=clamp(dot(normal,eyeDir),0.,1.);
+              float edgeGlow=pow(1.-facing,2.4);
+              vec3 ray=reflect(-eyeDir,normal);
+              float fold=p.x+.35*sin(p.y*4.+p.z*2.)+.16*p.z;
+              float silk=1.-smoothstep(.05,.24,abs(fold));
+              float strand=1.-smoothstep(.014,.055,abs(fold-.28));
+              vec3 dye=diffuseColor.rgb;
+              vec3 glass=dye*(.18+.63*facing)+.32*outgoingLight;
+              glass=mix(glass,sqrt(dye)*1.55+vec3(.21,.18,.12),silk*.67+strand*.39);
+              float focus=length((normal.xy-vec2(.22,-.55))*vec2(1.25,2.1));
+              glass+=sqrt(dye)*1.8*(1.-smoothstep(.08,.78,focus));
+              glass=mix(glass,vec3(.58,.81,1.),edgeGlow*.72);
+              vec2 panel=abs(ray.xy-vec2(-.44,.53));
+              float gleam=1.-smoothstep(.12,.22,max(panel.x*.72,panel.y*1.35));
+              glass+=vec3(3.8)*gleam*step(.0,ray.z);
+              glass+=vec3(1.2,1.65,2.)*pow(max(0.,dot(ray,normalize(vec3(.74,.4,.51)))),46.);
+              outgoingLight=glass;
+              #include <opaque_fragment>`);
+          };
           seedMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(1,32,22),seedCoat,48);
           seedMesh.frustumCulled=false;seedMesh.castShadow=true;boardGroup.add(seedMesh);
         }
@@ -5390,12 +5427,13 @@ void main() {
         }
         function seedPose(i,j,count){
           const [x,z]=pitCenter(i),store=i%7===6,pose=new THREE.Group();
-          const palette=[0x03d4b5,0xffb027,0xf45438,0xfff0cb,0x459bff,0xa07ae8];
-            const size=Math.min(.195,(store?.62:.39)/Math.sqrt(Math.max(1,count)));
-              const a=count<=5 ? j*2*Math.PI/count+i*.72 : j*2.4+i*.5;
-              const r=count===1?0:(.5-size)*(count<=5?.92:Math.sqrt(j/(count-1)));
-              pose.position.set(x+r*Math.cos(a),.048+size*.87+.18*(r/.45)**2+(j%3)*.008,z+r*Math.sin(a)*(store?2.6:1));
-              pose.rotation.set(.19*Math.sin(i+j),a,.27*Math.cos(j));pose.scale.set(size*1.04,size*.84,size*.94);pose.updateMatrix();
+          const palette=[0x008f81,0xe28309,0xbf1523,0xf1e2bf,0x084edc,0x7222b9];
+          const size=Math.min(.208,(store?.635:.419)/Math.sqrt(Math.max(1,count)));
+          const a=count<=5 ? j*2*Math.PI/count+i*.72 : j*2.4+i*.5;
+          const r=count===1?0:(.502-size)*(count<=5?1:Math.sqrt(j/(count-1)));
+          pose.position.set(x+r*Math.cos(a),.04+size+.32*(r/.536)**3,z+r*Math.sin(a)*(store?2.55:1));
+          pose.rotation.set(.65*Math.sin(i+j),a,.76*Math.cos(j*2+i));
+          pose.scale.setScalar(size);pose.updateMatrix();
           pose.tint=new THREE.Color(palette[(j+i*5)%6]);
           return pose;
         }
@@ -5767,7 +5805,7 @@ void main() {
               halo=new THREE.Mesh(new THREE.RingGeometry(.423,.463,40),new THREE.MeshBasicMaterial({color:0xfff1b6}));
               halo.position.set(disc.position.x,y,.26);markerGroup.add(halo);
             }
-            if(animate && lastMove?.to===i && effectsOn()){
+            if(animate && lastMove?.to===i){
               const top=7.87;
               const fall=Math.sqrt(2*(top-y)/23);
               drop={disc,y,top,fall,halo,elapsed:0};
@@ -5871,12 +5909,6 @@ void main() {
         var hitButtons = [];
         var lastHitPos = null;
         var lastFrameTime = 0, dirty = true;
-        const effectsMenu=document.getElementById("effects");
-        try{if(localStorage.getItem("knightfall.effects")==="off")effectsMenu.value="off";}catch{}
-        const effectsOn=()=>effectsMenu.value==="on";
-        effectsMenu.onchange=()=>{
-          try{localStorage.setItem("knightfall.effects",effectsMenu.value);}catch{}
-        };
         var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         function polished({roughness=.5,metalness=0,...surface}) {
@@ -6288,7 +6320,7 @@ void main() {
         function celebration(result){
           gameReportEl.dataset.outcome=result;
           document.getElementById("confetti")?.remove();
-          if(result!=="win" || !effectsOn())return;
+          if(result!=="win")return;
           const field=document.createElement("canvas");
           field.id="confetti";field.setAttribute("aria-hidden","true");
           gameReportEl.appendChild(field);
@@ -6299,7 +6331,7 @@ void main() {
           }));
           let last=performance.now(),elapsed=0;
           function rain(now){
-            if(!field.isConnected || gameReportEl.hidden || !effectsOn()){field.remove();return;}
+            if(!field.isConnected || gameReportEl.hidden){field.remove();return;}
             const dt=Math.min(.06,Math.max(0,now-last)/1000);
             last=now;elapsed+=dt;
             const w=field.clientWidth,h=field.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
@@ -6325,8 +6357,30 @@ void main() {
         function mancalaVeneer(){
           const c=document.createElement("canvas");c.width=1536;c.height=576;
           const ctx=c.getContext("2d");
-          ctx.drawImage(tableGrain.image,0,0,c.width,c.height);
-          ctx.fillStyle="#35100d80";ctx.fillRect(0,0,c.width,c.height);
+          // Continuous figured walnut, with the figure and fine pores following the same grain.
+          const pixels=ctx.createImageData(c.width,c.height);
+          let seed=5189;
+          for(let x=0;x<c.width;x++){
+            const curl=10*Math.sin(x*.007)+6*Math.sin(x*.014);
+            for(let y=0;y<c.height;y++){
+              const k=4*(x+y*c.width);
+              seed=(1664525*seed+1013904223)>>>0;
+              const t=y+curl*Math.sin(y*.013)+3*Math.sin(x*.021+y*.04);
+              const v=12*Math.sin(t*.061)+7*Math.sin(t*.24)+5*Math.sin(t*1.6)+(seed/4294967296-.5)*18;
+              pixels.data[k]=129+v;pixels.data[k+1]=63+v*.69;pixels.data[k+2]=31+v*.42;pixels.data[k+3]=255;
+            }
+          }
+          ctx.putImageData(pixels,0,0);
+          const sides=document.createElement("canvas");
+          sides.width=1024;sides.height=128;
+          sides.getContext("2d").drawImage(c,0,0,1536,160,0,0,1024,128);
+          for(let i=0;i<14;i++){
+            const [x,z]=pitCenter(i);
+            ctx.save();ctx.translate(768+x*1536/10.4,288+z*576/3.85);ctx.scale(1,i%7===6?2.55:1);
+            const lip=ctx.createRadialGradient(0,0,74,0,0,94);
+            for(const [at,color] of [[0,"#160a06"],[.46,"#361507"],[.6,"#efb474"],[.69,"#5a2a12"],[1,"#7a340000"]])lip.addColorStop(at,color);
+            ctx.fillStyle=lip;ctx.fillRect(-95,-95,190,190);ctx.restore();
+          }
           const trim=(pad,r,col,w)=>{
             ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();
             ctx.roundRect(pad,pad,c.width-2*pad,c.height-2*pad,r);
@@ -6340,23 +6394,8 @@ void main() {
               ctx.beginPath();ctx.moveTo(x-7,y);ctx.lineTo(x,y-5);ctx.lineTo(x+7,y);ctx.lineTo(x,y+5);ctx.fill();
             }
           }
-          return textureFrom(c);
+          return [textureFrom(c),textureFrom(sides)];
         }
-        function stoneFinish(){
-          const c=document.createElement("canvas");c.width=256;c.height=128;
-          const ctx=c.getContext("2d");
-          const g=ctx.createLinearGradient(0,0,0,128);
-          g.addColorStop(0,"#fff");g.addColorStop(.52,"#e8e6dc");g.addColorStop(1,"#968982");
-          ctx.fillStyle=g;ctx.fillRect(0,0,256,128);
-          for(let i=0;i<18;i++){
-            ctx.strokeStyle=i%4?"#56291723":"#ffffff88";ctx.lineWidth=i%4?.8:2;
-            ctx.beginPath();
-            for(let x=0;x<=256;x+=3)ctx.lineTo(x,16+i*6+12*Math.sin(x*Math.PI/64+i*.15)+Math.random()*1.8);
-            ctx.stroke();
-          }
-          return textureFrom(c);
-        }
-
         function makeWoodTexture() {
           const canvas = document.createElement("canvas");
           canvas.width = canvas.height = 512;
@@ -7986,7 +8025,7 @@ void main() {
             farSideLabel.textContent=nearSideLabel.textContent==="You"?"Opponent":"You";
           }
           renderMoveHistory();
-          renderSceneState(animateMove && effectsOn());
+          renderSceneState(animateMove);
         }
 
         function renderMoveHistory() {
