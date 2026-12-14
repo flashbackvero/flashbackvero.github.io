@@ -827,6 +827,15 @@
       .pit:enabled::after{background:#11453e;color:#ffde96}
       .pit:enabled:hover{box-shadow:0 0 14px #ffcc65a6}
       @media(min-width:821px) and (max-height:850px){.theme-row{margin-top:7px}.rail-section{padding:9px 14px}}
+      [data-outcome=win] .report-card{
+        background:radial-gradient(ellipse at top,#24615c,transparent 65%),linear-gradient(150deg,#113f41,#071f29);
+        border:2px solid #ffdc82;box-shadow:0 0 55px #ffd75b44,0 24px 70px #0009;
+        animation:prizeIn .55s cubic-bezier(.18,.94,.35,1.25)}
+      [data-outcome=win] .report-card:before{content:"✦   🏆   ✦";font-size:clamp(38px,8vh,65px);letter-spacing:0;white-space:pre;color:#ffdb70;filter:drop-shadow(0 4px 14px #ffb33970);margin-bottom:8px}
+      [data-outcome=win] .report-result{font-size:clamp(44px,7vw,70px);color:#ffe688;text-shadow:0 4px #96500d,0 6px 18px #0006}
+      [data-outcome=win] .report-newgame{background:linear-gradient(#ffeb96,#ffb838);color:#32210b;border-radius:16px;box-shadow:0 4px #955014}
+      @keyframes prizeIn{from{opacity:0;transform:scale(.72) rotate(-4deg)}to{opacity:1;transform:none}}
+      @media(prefers-reduced-motion:reduce){.game-report .report-card{animation:none!important}}
     </style>
   </head>
   <body>
@@ -5224,10 +5233,19 @@ void main() {
           }
           return value;
         }
+        function afterLanding(callback,delay){
+          const game=activeGame;
+          function check(){
+            if(game!==activeGame)return;
+            if(pouring||drop)requestAnimationFrame(check);
+            else setTimeout(()=>{if(game===activeGame)callback();},delay);
+          }
+          check();
+        }
         function pitReply(){
           const game=activeGame;
           shellEl.classList.add("thinking");
-          setTimeout(()=>{
+          afterLanding(()=>{
             if(game!==activeGame || gameOver || room?.playing || turn!=="b")return;
             shellEl.classList.remove("thinking");
             let best=-Infinity,choice;
@@ -5237,7 +5255,7 @@ void main() {
               if(score>best){best=score;choice=m;}
             }
             if(choice)playPit(choice);
-          },920);
+          },340);
         }
         function playPit(m){
           const mover=turn,n=board[m.from],before=board.slice(),r=sow(board,m.from,mover);
@@ -5248,9 +5266,7 @@ void main() {
           gameOver=r.done;
           renderGame(false);
           if(!reducedMotion){
-            before[m.from]=0;
-            pouring={before,trail:r.trail,start:performance.now(),step:Math.min(100,530/n),index:0};
-            showSeeds(before);
+            startPour(before,m.from,mover,r);
           }
           if(gameOver){
             finishRound(board[6]===board[13]?null:board[6]>board[13]?"w":"b",
@@ -5307,19 +5323,89 @@ void main() {
           seedMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(1,32,22),seedCoat,48);
           seedMesh.frustumCulled=false;seedMesh.castShadow=true;boardGroup.add(seedMesh);
         }
-        function showSeeds(b){
+        // Give every stone its own slot throughout a sow, capture and sweep.
+        function startPour(before,from,side,r){
+          let id=0;
+          const pits=before.slice(0,14).map(n=>Array.from({length:n},()=>id++));
+          const phases=[];
+          function phase(transfers,interval,duration){
+            const paths=pits.flatMap((row,i)=>row.map((key,j)=>({
+              key,from:i,to:i,a:seedPose(i,j,row.length),delay:0
+            }))).sort((a,b)=>a.key-b.key);
+            const hand=transfers.map(([i])=>pits[i].pop());
+            transfers.forEach(([,to],k)=>{
+              const key=hand[k],p=paths[key];
+              p.to=to;p.delay=k*interval;p.moving=true;
+              pits[to].push(key);
+            });
+            pits.forEach((row,i)=>row.forEach((key,j)=>{
+              paths[key].b=seedPose(i,j,row.length);
+            }));
+            phases.push({paths,duration,length:duration+interval*(hand.length-1),counts:before.slice(0,14)});
+            pits.forEach((row,i)=>before[i]=row.length);
+          }
+          phase(r.trail.map(i=>[from,i]),Math.min(178,1480/r.trail.length),465);
+          if(r.taken){
+            const other=12-r.last,home=side==="w"?6:13;
+            phase([[r.last,home],...pits[other].map(()=>[other,home])],32,475);
+          }
+          if(r.done){
+            const sweep=pits.flatMap((row,i)=>i%7===6?[]:row.map(()=>[i,i<6?6:13]));
+            if(sweep.length)phase(sweep,18,540);
+          }
+          pouring={phases,elapsed:0};
+          advancePour(0);
+        }
+        const flyingSeed=new THREE.Group(),seedTint=new THREE.Color();
+        function advancePour(dt){
+          const p=pouring,stage=p.phases[0];
+          p.elapsed+=dt;
+          if(p.elapsed>=stage.length){
+            p.phases.shift();p.elapsed=0;
+            if(!p.phases.length){pouring=null;showSeeds(board);return;}
+            return advancePour(0);
+          }
+          const counts=stage.counts.slice();
+          for(const {key,a,b,delay,moving,from,to} of stage.paths){
+            const t=Math.max(0,Math.min(1,(p.elapsed-delay)/stage.duration));
+            const ease=t*t*(3-2*t),arc=moving?4*t*(1-t):0;
+            flyingSeed.position.lerpVectors(a.position,b.position,ease);
+            flyingSeed.position.y+=arc*1.05;
+            flyingSeed.position.z-=arc*.43;
+            flyingSeed.scale.lerpVectors(a.scale,b.scale,ease).multiplyScalar(1+arc*.42);
+            flyingSeed.quaternion.slerpQuaternions(a.quaternion,b.quaternion,ease);
+            flyingSeed.updateMatrix();
+            seedMesh.setMatrixAt(key,flyingSeed.matrix);
+            seedMesh.setColorAt(key,seedTint.copy(a.tint).lerp(b.tint,Math.max(0,5*t-4)));
+            if(moving && t>0)counts[from]--;
+            if(moving && t===1)counts[to]++;
+          }
+          counts.forEach((n,i)=>{
+            const btn=hitButtons[i];btn.disabled=true;
+            if(btn.dataset.count!==String(n))btn.dataset.count=n;
+            btn.classList.toggle("landed",stage.paths.some(q=>q.moving && q.to===i && Math.abs(p.elapsed-q.delay-stage.duration)<100));
+          });
+          seedMesh.instanceMatrix.needsUpdate=seedMesh.instanceColor.needsUpdate=true;
+          dirty=true;
+        }
+        function seedPose(i,j,count){
+          const [x,z]=pitCenter(i),store=i%7===6,pose=new THREE.Group();
           const palette=[0x03d4b5,0xffb027,0xf45438,0xfff0cb,0x459bff,0xa07ae8];
-          const pose=new THREE.Group(),tint=new THREE.Color();
-          let n=0;
-          for(let i=0;i<14;i++){
-            const [x,z]=pitCenter(i),store=i%7===6,count=b[i];
             const size=Math.min(.195,(store?.62:.39)/Math.sqrt(Math.max(1,count)));
-            for(let j=0;j<count;j++){
               const a=count<=5 ? j*2*Math.PI/count+i*.72 : j*2.4+i*.5;
               const r=count===1?0:(.5-size)*(count<=5?.92:Math.sqrt(j/(count-1)));
               pose.position.set(x+r*Math.cos(a),.048+size*.87+.18*(r/.45)**2+(j%3)*.008,z+r*Math.sin(a)*(store?2.6:1));
               pose.rotation.set(.19*Math.sin(i+j),a,.27*Math.cos(j));pose.scale.set(size*1.04,size*.84,size*.94);pose.updateMatrix();
-              seedMesh.setMatrixAt(n,pose.matrix);seedMesh.setColorAt(n,tint.setHex(palette[(j+i*5)%6]));n++;
+          pose.tint=new THREE.Color(palette[(j+i*5)%6]);
+          return pose;
+        }
+        function showSeeds(b){
+          let n=0;
+          for(let i=0;i<14;i++){
+            const count=b[i],store=i%7===6;
+            for(let j=0;j<count;j++){
+              const pose=seedPose(i,j,count);
+              seedMesh.setMatrixAt(n,pose.matrix);seedMesh.setColorAt(n++,pose.tint);
             }
             const btn=hitButtons[i];btn.dataset.count=count;
             btn.disabled=i%7===6 || !myTurn() || !count || (i<6)!==(turn==="w") || !!pouring;
@@ -5445,7 +5531,7 @@ void main() {
           if(mancala)return pitReply();
           const game=activeGame;
           shellEl.classList.add("thinking");
-          setTimeout(()=>{
+          afterLanding(()=>{
             if(activeGame!==game || gameOver || turn!=="b" || room?.playing)return;
             const depth={easy:1,mid:3,pro:5}[level];
             let choice,high=-Infinity;
@@ -5457,7 +5543,7 @@ void main() {
             }
             shellEl.classList.remove("thinking");
             if(choice)variantMove(choice,false);
-          },four?980:720);
+          },four?330:720);
         }
         function hint(){
           if(gameOver)return;
@@ -5514,7 +5600,7 @@ void main() {
           reportNewGameBtn.textContent=room?.playing?"Leave game":"Play again";
           updateStatus(reason);
           const game=activeGame;
-          setTimeout(()=>{if(game===activeGame && gameOver){gameReportEl.hidden=false;celebration(result);reportNewGameBtn.focus();}},four?940:680);
+          afterLanding(()=>{if(game===activeGame && gameOver){gameReportEl.hidden=false;celebration(result);reportNewGameBtn.focus();}},four||mancala?320:680);
         }
         const counters = new Map();
         function counter(p) {
@@ -5683,8 +5769,8 @@ void main() {
             }
             if(animate && lastMove?.to===i && !reducedMotion){
               const top=7.87;
-              const fall=Math.sqrt(2*(top-y)/36);
-              drop={disc,y,top,fall,halo,start:performance.now()};
+              const fall=Math.sqrt(2*(top-y)/23);
+              drop={disc,y,top,fall,halo,elapsed:0};
               disc.position.y=top;
               if(halo)halo.visible=false;
             }
@@ -6194,24 +6280,27 @@ void main() {
           };
         }
         function celebration(result){
-          if(result==="draw" || reducedMotion)return;
+          gameReportEl.dataset.outcome=result;
+          document.getElementById("confetti")?.remove();
+          if(result!=="win" || reducedMotion)return;
           const field=document.createElement("div");
           field.id="confetti";field.setAttribute("aria-hidden","true");
-          const colors=["#ffd166","#ef476f","#60e5ca","#6198ff","#fff5ce","#bd88ff"];
-          for(let i=0;i<125;i++){
+          const colors=["#ff2449","#ff8a12","#ffe625","#38fa79","#12eaff","#368aff","#a266ff","#ff51c9"];
+          for(let i=0;i<192;i++){
             const strip=document.createElement("i"),x=Math.random()*100;
             strip.style.cssText="left:"+x+"%;background:"+colors[i%colors.length]+";width:"+(5+Math.random()*6)+"px";
+            if(i%4===0){strip.style.borderRadius="50%";strip.style.height=strip.style.width;}
             field.appendChild(strip);
             const drift=(Math.random()-.5)*26;
             const frames=Array.from({length:13},(_,j)=>{
               const t=j/12;
               return {transform:"translate("+ (drift*t+Math.sin(t*12+i)*4)+"vw,"+(t*112)+"dvh) rotate("+ (i+t*620)+"deg) rotateY("+(t*(720+20*(i%13)))+"deg)"};
             });
-            strip.animate(frames,{duration:2400+Math.random()*1400,delay:Math.random()*1300,easing:"ease-in",fill:"forwards"});
+            strip.animate(frames,{duration:2650+Math.random()*1550,delay:Math.random()*2050-580,easing:"linear",fill:"forwards"});
           }
           document.getElementById("confetti")?.remove();
           gameReportEl.prepend(field);
-          setTimeout(()=>field.remove(),5300);
+          setTimeout(()=>field.remove(),5800);
         }
         function mancalaVeneer(){
           const c=document.createElement("canvas");c.width=1536;c.height=576;
@@ -6766,29 +6855,23 @@ void main() {
           var delta = Math.min(40, time - lastFrameTime || 16);
           lastFrameTime = time;
 
-          if(pouring){
-            const p=pouring;
-            const count=Math.min(p.trail.length,Math.floor((performance.now()-p.start)/p.step));
-            if(count>p.index){
-              while(p.index<count)p.before[p.trail[p.index++]]++;
-              showSeeds(p.before);
-            }
-            if(performance.now()-p.start>p.trail.length*p.step+100){pouring=null;showSeeds(board);}
-          }
+          const step=Math.max(0,Math.min(time-(animate.previousTime??time),100));
+          animate.previousTime=time;
+          if(pouring)advancePour(step);
           if(drop){
             // Gravity accelerates the disc; each successive bounce loses energy.
-            const d=drop, t=(performance.now()-d.start)/1000-.075;
+            const d=drop, t=(d.elapsed+=step)/1000-.105;
             let h=d.top;
-            if(t>=0 && t<d.fall)h=d.top-18*t*t;
+            if(t>=0 && t<d.fall)h=d.top-11.5*t*t;
             else if(t>=d.fall){
-              let elapsed=t-d.fall,speed=36*d.fall*.165;
-              while(speed>.45 && elapsed>speed/18){elapsed-=speed/18;speed*=.32;}
+              let elapsed=t-d.fall,speed=23*d.fall*.14;
+              while(speed>.45 && elapsed>speed/11.5){elapsed-=speed/11.5;speed*=.32;}
               if(speed<=.45){
                 h=d.y;if(d.halo)d.halo.visible=true;drop=null;
-              }else h=d.y+speed*elapsed-18*elapsed*elapsed;
+              }else h=d.y+speed*elapsed-11.5*elapsed*elapsed;
             }
             d.disc.position.y=h;
-            dirty=true;renderer.shadowMap.needsUpdate=true;
+            dirty=true;if(!drop)renderer.shadowMap.needsUpdate=true;
           }
           if (!dirty && !renderer.shadowMap.needsUpdate && !moveAnimation && !captureAnimation &&
               !legalTargets.length && camera.position.distanceToSquared(cameraGoal) < 1e-9) return;
