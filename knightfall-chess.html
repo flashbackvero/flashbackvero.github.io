@@ -742,9 +742,9 @@
       .brand-mark img {display:block;width:100%;height:100%;border-radius:22%}
       .theme-row {display:flex;align-items:center;gap:10px;margin-top:12px}
       .theme-row .eyebrow {margin:0}
-      #theme {min-width:0;flex:1;font:600 13px Arial;padding:7px;border-radius:6px;
+      #theme,#tableFinish {min-width:0;flex:1;font:600 13px Arial;padding:7px;border-radius:6px;
         background:var(--well);border:1px solid var(--line);color:var(--text)}
-      #theme:focus-visible {outline:2px solid var(--accent)}
+      #theme:focus-visible,#tableFinish:focus-visible {outline:2px solid var(--accent)}
       .control-rail {overflow-y:auto;color:var(--text)}
       .control-rail .eyebrow,.capture-pieces.cpu,#railToggle {color:var(--accent)}
       .match-title,.move-line,.capture-pieces,.level-button:hover,.level-button:focus-visible {color:var(--text)}
@@ -819,6 +819,14 @@
       #reserve span+span:before{background:#ffbf31}
       body:not([data-mode=four]) #reserve{display:none}
       @media(max-width:560px){#gameMode button{min-height:38px}.pit::after{padding:2px 4px}}
+    
+      .theme-row .eyebrow{min-width:48px}
+      #confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+      #confetti i{position:absolute;top:-22px;height:15px;border-radius:1px}
+      .report-card{position:relative;z-index:3}
+      .pit:enabled::after{background:#11453e;color:#ffde96}
+      .pit:enabled:hover{box-shadow:0 0 14px #ffcc65a6}
+      @media(min-width:821px) and (max-height:850px){.theme-row{margin-top:7px}.rail-section{padding:9px 14px}}
     </style>
   </head>
   <body>
@@ -919,6 +927,7 @@
             <h2 class="match-title">You vs Bekah</h2>
             <p class="match-subtitle" id="matchSubtitle">Easy level</p>
             <label class="theme-row"><span class="eyebrow">Theme</span><select id="theme" aria-label="Menu theme"></select></label>
+            <label class="theme-row"><span class="eyebrow">Table</span><select id="tableFinish" aria-label="Table finish"></select></label>
             <button type="button" id="playOnline">Play online</button>
           </section>
 
@@ -5258,11 +5267,17 @@ void main() {
         const pitCenter=i=>i===6?[4.35,0]:i===13?[-4.35,0]:[(i<6?i-2.5:9.5-i)*1.22,i<6?.85:-.85];
         function buildMancala(){
           const brass=polished({color:0xe8b967,metalness:.45,roughness:.28});
-          const basin=polished({color:0x562d1b,side:THREE.DoubleSide,roughness:.55});
-          const wood=polished({map:tableGrain,color:0xffe5c1,roughness:.4});
-          const profile=[0,.15,.32,.44,.5,.536].map(r=>new THREE.Vector2(r,.026+.32*(r/.536)**3));
+          const well=document.createElement("canvas");well.width=64;well.height=256;
+          const wc=well.getContext("2d"),shade=wc.createLinearGradient(0,0,0,256);
+          shade.addColorStop(0,"#cc8543");shade.addColorStop(.3,"#7b3618");
+          shade.addColorStop(.7,"#4e2215");shade.addColorStop(1,"#32150d");
+          wc.fillStyle=shade;wc.fillRect(0,0,64,256);
+          for(let y=4;y<256;y+=7){wc.fillStyle="#e2aa6b38";wc.fillRect(0,y,64,1);}
+          const basin=polished({map:textureFrom(well),side:THREE.DoubleSide,roughness:.55});
+          const wood=polished({map:mancalaVeneer(),color:0xffffff,roughness:.32});
+          const profile=Array.from({length:15},(_,i)=>new THREE.Vector2(.536*i/14,.026+.32*(i/14)**3));
           const cup=new THREE.LatheGeometry(profile,48);
-          const rim=new THREE.TorusGeometry(.546,.016,8,48);
+          const rim=new THREE.TorusGeometry(.546,.021,12,64);
           const shape=new THREE.Shape();
           shape.moveTo(-4.65,-1.86);shape.lineTo(4.65,-1.86);shape.quadraticCurveTo(5.12,-1.86,5.12,-1.38);
           shape.lineTo(5.12,1.38);shape.quadraticCurveTo(5.12,1.86,4.65,1.86);
@@ -5282,21 +5297,29 @@ void main() {
           const tray=finishMesh(new THREE.Mesh(slab,wood));tray.rotation.x=-Math.PI/2;tray.position.y=-.42;boardGroup.add(tray);
           const rule=new THREE.Mesh(new THREE.BoxGeometry(7.22,.02,.028),brass);
           rule.position.y=.354;boardGroup.add(rule);
-          seedMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(1,18,12),polished({roughness:.24,metalness:.12}),48);
+          const inset=polished({color:0x15928c,roughness:.26});
+          for(let i=-3;i<=3;i++){
+            const stone=finishMesh(new THREE.Mesh(new THREE.BoxGeometry(.116,.022,.116),inset));
+            stone.rotation.y=Math.PI/4;stone.position.set(i*1.1,.37,0);boardGroup.add(stone);
+          }
+          const seedCoat=polished({map:stoneFinish(),roughness:.2});
+          seedCoat.specular.setScalar(.38);seedCoat.shininess=68;
+          seedMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(1,32,22),seedCoat,48);
           seedMesh.frustumCulled=false;seedMesh.castShadow=true;boardGroup.add(seedMesh);
         }
         function showSeeds(b){
-          const palette=[0x31d9bf,0xffb336,0xff6747,0xffefc9,0x66acf7,0xb49bed];
+          const palette=[0x03d4b5,0xffb027,0xf45438,0xfff0cb,0x459bff,0xa07ae8];
           const pose=new THREE.Group(),tint=new THREE.Color();
           let n=0;
           for(let i=0;i<14;i++){
             const [x,z]=pitCenter(i),store=i%7===6,count=b[i];
-            const size=Math.min(.157,(store?.61:.39)/Math.sqrt(Math.max(1,count)));
+            const size=Math.min(.195,(store?.62:.39)/Math.sqrt(Math.max(1,count)));
             for(let j=0;j<count;j++){
-              const a=j*2.4+i*.5,r=count===1?0:(.5-size)*Math.sqrt(j/(count-1));
-              pose.position.set(x+r*Math.cos(a),.165+.15*(r/.45)**2+(j%3)*.014,z+r*Math.sin(a)*(store?2.6:1));
-              pose.rotation.set(.16,a,.19);pose.scale.set(size,size*.84,size*.95);pose.updateMatrix();
-              seedMesh.setMatrixAt(n,pose.matrix);seedMesh.setColorAt(n,tint.setHex(palette[(j+i*3)%6]));n++;
+              const a=count<=5 ? j*2*Math.PI/count+i*.72 : j*2.4+i*.5;
+              const r=count===1?0:(.5-size)*(count<=5?.92:Math.sqrt(j/(count-1)));
+              pose.position.set(x+r*Math.cos(a),.048+size*.87+.18*(r/.45)**2+(j%3)*.008,z+r*Math.sin(a)*(store?2.6:1));
+              pose.rotation.set(.19*Math.sin(i+j),a,.27*Math.cos(j));pose.scale.set(size*1.04,size*.84,size*.94);pose.updateMatrix();
+              seedMesh.setMatrixAt(n,pose.matrix);seedMesh.setColorAt(n,tint.setHex(palette[(j+i*5)%6]));n++;
             }
             const btn=hitButtons[i];btn.dataset.count=count;
             btn.disabled=i%7===6 || !myTurn() || !count || (i<6)!==(turn==="w") || !!pouring;
@@ -5322,7 +5345,7 @@ void main() {
         let supplies;
         function makeSupplies(){
           supplies=[];
-          for(const color of [0xf04331,0xffbd13]){
+          for(const color of [0xec3022,0xffce09]){
             const coat=polished({color,roughness:.29});
             const pieces=new THREE.InstancedMesh(new THREE.CylinderGeometry(.385,.385,.104,36),coat,21);
             const lips=new THREE.InstancedMesh(new THREE.TorusGeometry(.335,.021,8,36),coat,21);
@@ -5434,7 +5457,7 @@ void main() {
             }
             shellEl.classList.remove("thinking");
             if(choice)variantMove(choice,false);
-          },720);
+          },four?980:720);
         }
         function hint(){
           if(gameOver)return;
@@ -5491,14 +5514,14 @@ void main() {
           reportNewGameBtn.textContent=room?.playing?"Leave game":"Play again";
           updateStatus(reason);
           const game=activeGame;
-          setTimeout(()=>{if(game===activeGame && gameOver){gameReportEl.hidden=false;reportNewGameBtn.focus();}},680);
+          setTimeout(()=>{if(game===activeGame && gameOver){gameReportEl.hidden=false;celebration(result);reportNewGameBtn.focus();}},four?940:680);
         }
         const counters = new Map();
         function counter(p) {
           const key=mode+p;
           if(!counters.has(key)){
             const g=new THREE.Group(), white=colorOf(p)==="w";
-            const coat=polished({color:four?(white?0xf04331:0xffbd13):(white?0xffedc6:0x1e2630),roughness:.32});
+            const coat=polished({color:four?(white?0xec3022:0xffce09):(white?0xffedc6:0x1e2630),roughness:.32});
             const gold=polished({color:0xd2a14e,metalness:.4});
             const king=p.toLowerCase()==="k";
             for(let n=0;n<(king?2:1);n++){
@@ -5579,9 +5602,9 @@ void main() {
         }
         function buildRack(){
           const lifted=new THREE.Group();
-          const frame=polished({color:0x17634b,roughness:.29});
+          const frame=polished({color:0x0856ea,roughness:.29});
           const gold=polished({color:0xf2be6c,metalness:.45,roughness:.29});
-          const dark=polished({color:0x10291f,roughness:.46});
+          const dark=polished({color:0x0a287e,roughness:.46});
           const postGrain=tableGrain.clone();
           postGrain.center.set(.5,.5);postGrain.rotation=Math.PI/2;postGrain.needsUpdate=true;
           const timber=polished({map:postGrain,color:0xffebca,roughness:.33});
@@ -5598,7 +5621,7 @@ void main() {
           }
           const face=rounded(7.26,6.25,.19);
           const liner=new THREE.TorusGeometry(.445,.018,8,48);
-          const collars=new THREE.InstancedMesh(liner,polished({color:0xc49c56,metalness:.36}),42);
+          const collars=new THREE.InstancedMesh(liner,polished({color:0x449eff,metalness:.36}),42);
           const matrix=new THREE.Matrix4();
           for(let i=0;i<42;i++){
             const x=i%7-3,y=5.59-Math.floor(i/7);
@@ -5614,7 +5637,7 @@ void main() {
           const c=document.createElement("canvas"); c.width=c.height=128;
           const ctx=c.getContext("2d");
           const g=ctx.createRadialGradient(64,99,2,64,78,74);
-          g.addColorStop(0,"#436853");g.addColorStop(.65,"#19392b");g.addColorStop(1,"#071e16");
+          g.addColorStop(0,"#315db2");g.addColorStop(.65,"#0c2864");g.addColorStop(1,"#04123b");
           ctx.fillStyle=g;ctx.fillRect(0,0,128,128);
           const wells=new THREE.CanvasTexture(c);wells.colorSpace=THREE.SRGBColorSpace;
           const slots=new THREE.InstancedMesh(new THREE.CircleGeometry(.48,40),
@@ -5653,12 +5676,17 @@ void main() {
             if(!board[i])continue;
             const disc=counter(board[i]), y=6.59-Math.floor(i/7);
             disc.position.set(i%7-3,y,-.1);pieceGroup.add(disc);
+            let halo;
             if(winning.includes(i)||lastMove?.to===i){
-              const halo=new THREE.Mesh(new THREE.RingGeometry(.423,.463,40),new THREE.MeshBasicMaterial({color:0xfff1b6}));
+              halo=new THREE.Mesh(new THREE.RingGeometry(.423,.463,40),new THREE.MeshBasicMaterial({color:0xfff1b6}));
               halo.position.set(disc.position.x,y,.26);markerGroup.add(halo);
             }
             if(animate && lastMove?.to===i && !reducedMotion){
-              drop={disc,y,start:performance.now()};disc.position.y=7.62;
+              const top=7.87;
+              const fall=Math.sqrt(2*(top-y)/36);
+              drop={disc,y,top,fall,halo,start:performance.now()};
+              disc.position.y=top;
+              if(halo)halo.visible=false;
             }
           }
           pendingAnimation=null;
@@ -6101,6 +6129,125 @@ void main() {
         // Concentric, slightly wavy tree rings plus fine grain and speckle — mapped
         // onto the round tabletop so it reads as a real cut-wood surface.
         // Long fibres follow the same undulating cut within each walnut stave.
+        function textureFrom(canvas){
+          const map=new THREE.CanvasTexture(canvas);
+          map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
+          return map;
+        }
+        function setupFinishes(surface,edge,grain){
+          const finishes={
+            "Walnut":[0x59311f,.4],
+            "Honey oak":[0xb5793f,.44,"#cc914f","screen"],
+            "Ebony":[0x221d1d,.32,"#594e49","multiply"],
+            "Forest felt":[0x163f32,.95,[26,83,65]],
+            "Midnight felt":[0x16223a,.95,[32,51,84]],
+            "Carrara marble":[0xb7b9b9,.24]
+          };
+          const cache=new Map([["Walnut",grain]]);
+          const select=document.getElementById("tableFinish");
+          for(const key of Object.keys(finishes))select.add(new Option(key,key));
+          function apply(key){
+            if(!Object.hasOwn(finishes,key))key="Walnut";
+            const [color,rough,tone,blend]=finishes[key];
+            if(!cache.has(key)){
+              const canvas=document.createElement("canvas");
+              const n=canvas.width=canvas.height=768,ctx=canvas.getContext("2d");
+              if(blend){
+                ctx.drawImage(grain.image,0,0,n,n);
+                ctx.globalCompositeOperation=blend;ctx.fillStyle=tone;ctx.fillRect(0,0,n,n);
+              }else if(tone){
+                const pixels=ctx.createImageData(n,n);
+                for(let i=0;i<pixels.data.length;i+=4){
+                  const f=(Math.random()+Math.random()-1)*26;
+                  for(let j=0;j<3;j++)pixels.data[i+j]=tone[j]+f;
+                  pixels.data[i+3]=255;
+                }
+                ctx.putImageData(pixels,0,0);
+              }else{
+                ctx.fillStyle="#deded9";ctx.fillRect(0,0,n,n);
+                ctx.rotate(-.53);
+                for(let j=0;j<15;j++){
+                  let x=j*84-510;
+                  const vein=[];
+                  for(let y=0;y<1150;y+=4){
+                    x+=Math.random()*10-5;vein.push([x+Math.sin(y/55+j)*25,y]);
+                  }
+                  for(const width of [95,48,14,4,1]){
+                    ctx.beginPath();ctx.lineWidth=width;ctx.strokeStyle=width>5?"#78858e0e":"#65717936";
+                    for(const [u,v] of vein)ctx.lineTo(u+Math.random()*width*.25,v);
+                    ctx.stroke();
+                  }
+                }
+              }
+              cache.set(key,textureFrom(canvas));
+            }
+            surface.map=cache.get(key);
+            surface.shininess=8/(rough*rough);surface.specular.setScalar(rough>.8?.002:.026);
+            edge.color.setHex(color);select.value=key;dirty=true;
+          }
+          let saved;
+          try{saved=localStorage.getItem("knightfall.table");}catch{}
+          apply(saved);
+          select.onchange=()=>{
+            apply(select.value);
+            try{localStorage.setItem("knightfall.table",select.value);}catch{}
+          };
+        }
+        function celebration(result){
+          if(result==="draw" || reducedMotion)return;
+          const field=document.createElement("div");
+          field.id="confetti";field.setAttribute("aria-hidden","true");
+          const colors=["#ffd166","#ef476f","#60e5ca","#6198ff","#fff5ce","#bd88ff"];
+          for(let i=0;i<125;i++){
+            const strip=document.createElement("i"),x=Math.random()*100;
+            strip.style.cssText="left:"+x+"%;background:"+colors[i%colors.length]+";width:"+(5+Math.random()*6)+"px";
+            field.appendChild(strip);
+            const drift=(Math.random()-.5)*26;
+            const frames=Array.from({length:13},(_,j)=>{
+              const t=j/12;
+              return {transform:"translate("+ (drift*t+Math.sin(t*12+i)*4)+"vw,"+(t*112)+"dvh) rotate("+ (i+t*620)+"deg) rotateY("+(t*(720+20*(i%13)))+"deg)"};
+            });
+            strip.animate(frames,{duration:2400+Math.random()*1400,delay:Math.random()*1300,easing:"ease-in",fill:"forwards"});
+          }
+          document.getElementById("confetti")?.remove();
+          gameReportEl.prepend(field);
+          setTimeout(()=>field.remove(),5300);
+        }
+        function mancalaVeneer(){
+          const c=document.createElement("canvas");c.width=1536;c.height=576;
+          const ctx=c.getContext("2d");
+          ctx.drawImage(tableGrain.image,0,0,c.width,c.height);
+          ctx.fillStyle="#35100d80";ctx.fillRect(0,0,c.width,c.height);
+          const trim=(pad,r,col,w)=>{
+            ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();
+            ctx.roundRect(pad,pad,c.width-2*pad,c.height-2*pad,r);
+            ctx.stroke();
+          };
+          trim(22,51,"#20100d",26);trim(12,60,"#dfb679",4);
+          trim(31,40,"#f0c984",3);trim(36,34,"#a97848",2);
+          for(const y of [22,554]){
+            for(let x=78;x<1470;x+=20){
+              ctx.fillStyle=x%40===38?"#efc181":"#2d9588";
+              ctx.beginPath();ctx.moveTo(x-7,y);ctx.lineTo(x,y-5);ctx.lineTo(x+7,y);ctx.lineTo(x,y+5);ctx.fill();
+            }
+          }
+          return textureFrom(c);
+        }
+        function stoneFinish(){
+          const c=document.createElement("canvas");c.width=256;c.height=128;
+          const ctx=c.getContext("2d");
+          const g=ctx.createLinearGradient(0,0,0,128);
+          g.addColorStop(0,"#fff");g.addColorStop(.52,"#e8e6dc");g.addColorStop(1,"#968982");
+          ctx.fillStyle=g;ctx.fillRect(0,0,256,128);
+          for(let i=0;i<18;i++){
+            ctx.strokeStyle=i%4?"#56291723":"#ffffff88";ctx.lineWidth=i%4?.8:2;
+            ctx.beginPath();
+            for(let x=0;x<=256;x+=3)ctx.lineTo(x,16+i*6+12*Math.sin(x*Math.PI/64+i*.15)+Math.random()*1.8);
+            ctx.stroke();
+          }
+          return textureFrom(c);
+        }
+
         function makeWoodTexture() {
           const canvas = document.createElement("canvas");
           canvas.width = canvas.height = 512;
@@ -6218,6 +6365,7 @@ void main() {
           tableTopFace.receiveShadow = true;
           scene.add(tableTopFace);
 
+          setupFinishes(tableTopFace.material,tableWood,woodTex);
           tableGrain=woodTex;
           mountGame();
           animate(performance.now());
@@ -6291,7 +6439,7 @@ void main() {
           }
           hoverMarker.visible=false;
           boardGroup.add(hoverMarker,markerGroup,graveGroup,pieceGroup);
-          const background=four?0xe3d9bf:0xa8cfe8;
+          const background=four?0xd4e4f5:0xa8cfe8;
           scene.background.setHex(background);
           scene.fog.color.setHex(background);
 
@@ -6591,15 +6739,15 @@ void main() {
           var narrowScale = Math.max(1.065, .315 + .98 / camera.aspect);
           var direction = viewSide === "white" ? 1 : -1;
           if(mancala){
-            const distance=Math.max(9.3,17.75/camera.aspect);
+            const distance=Math.max(9.25,17.35/camera.aspect);
             cameraGoal.set(0,.3+distance*.866,direction*distance*.5);
-          }else if(four)cameraGoal.set(0,6.6,Math.max(16.3,14.5/camera.aspect));
+          }else if(four)cameraGoal.set(0,6.6,Math.max(17.1,14.5/camera.aspect));
           else cameraGoal.set(0, 10.85 * narrowScale, 9.45 * narrowScale * direction);
           if (immediate) camera.position.copy(cameraGoal);
           if (camera.position.distanceToSquared(cameraGoal) < 1e-9) camera.position.copy(cameraGoal);
           scene.fog.near = camera.position.length() + 5;
           scene.fog.far = scene.fog.near + 15;
-          camera.lookAt(0, four?3.42:0.3, 0);
+          camera.lookAt(0, four?3.72:0.3, 0);
           camera.updateMatrixWorld();
           updateHitGeometry();
         }
@@ -6628,10 +6776,19 @@ void main() {
             if(performance.now()-p.start>p.trail.length*p.step+100){pouring=null;showSeeds(board);}
           }
           if(drop){
-            const t=Math.min(1,(performance.now()-drop.start)/450);
-            drop.disc.position.y=7.62+(drop.y-7.62)*t*t;
+            // Gravity accelerates the disc; each successive bounce loses energy.
+            const d=drop, t=(performance.now()-d.start)/1000-.075;
+            let h=d.top;
+            if(t>=0 && t<d.fall)h=d.top-18*t*t;
+            else if(t>=d.fall){
+              let elapsed=t-d.fall,speed=36*d.fall*.165;
+              while(speed>.45 && elapsed>speed/18){elapsed-=speed/18;speed*=.32;}
+              if(speed<=.45){
+                h=d.y;if(d.halo)d.halo.visible=true;drop=null;
+              }else h=d.y+speed*elapsed-18*elapsed*elapsed;
+            }
+            d.disc.position.y=h;
             dirty=true;renderer.shadowMap.needsUpdate=true;
-            if(t>=1)drop=null;
           }
           if (!dirty && !renderer.shadowMap.needsUpdate && !moveAnimation && !captureAnimation &&
               !legalTargets.length && camera.position.distanceToSquared(cameraGoal) < 1e-9) return;
@@ -6649,7 +6806,7 @@ void main() {
           if (camera.position.distanceToSquared(cameraGoal) < 1e-9) camera.position.copy(cameraGoal);
           scene.fog.near = camera.position.length() + 5;
           scene.fog.far = scene.fog.near + 15;
-          camera.lookAt(0, four?3.42:0.3, 0);
+          camera.lookAt(0, four?3.72:0.3, 0);
           camera.updateMatrixWorld();
 
           if (moveAnimation) {
@@ -6935,6 +7092,7 @@ void main() {
 
         function chooseSquare(index) {
           if (!myTurn()) return;
+          if(four && drop)return;
           if(variant)return pickVariant(index);
           var piece = board[index];
           var clickedMove = legalTargets.find(function (move) { return move.to === index; });
@@ -7688,10 +7846,12 @@ void main() {
             statRow("Mistakes", playerStats.mistake) +
             statRow("Blunders", playerStats.blunder);
           gameReportEl.hidden = false;
+          celebration(result);
           reportNewGameBtn.focus();
         }
 
         function hideGameReport() {
+          document.getElementById("confetti")?.remove();
           gameReportEl.classList.remove("compact-result");
           reportNewGameBtn.textContent="Play again";
           if (gameReportEl) gameReportEl.hidden = true;
@@ -7960,7 +8120,7 @@ void main() {
         newGameButton.addEventListener("click", resetGame);
         newGameTop.addEventListener("click", resetGame);
         document.body.appendChild(gameReportEl);
-        byId("dismissResult").onclick=()=>{gameReportEl.hidden=true;};
+        byId("dismissResult").onclick=()=>{document.getElementById("confetti")?.remove();gameReportEl.hidden=true;};
         reportNewGameBtn.onclick=()=>room?.playing?leaveRoom():resetGame();
         flipViewButton.addEventListener("click", flipView);
         flipViewTop.addEventListener("click", flipView);
