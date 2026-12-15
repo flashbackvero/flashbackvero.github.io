@@ -860,6 +860,38 @@
       body[data-mode="21"] .feltLayout{--cw:min(19cqh,20cqw,170px)}
       body[data-mode="21"] .playing+.playing{margin-left:min(0px,calc((89cqw - var(--cw)) / max(1,var(--count) - 1) - var(--cw) - 1.3cqw))}
       @container (max-height:490px){.feltLayout{--cw:min(12.8cqh,15cqw);height:96cqh}#cardActions{min-height:33px}#feltInfo{margin:0}}
+      #reportOptions{display:flex;gap:9px;margin-top:15px}
+      #reportOptions button,#gameChooser button{border:1px solid #f9db9b69;background:#ffffff0c;color:#fff4de;border-radius:10px;padding:12px 5px;flex:1;cursor:pointer;font:600 14px Arial}
+      #reportOptions button:hover,#gameChooser button:hover{background:#ffffff24}
+      #gameChooser{background:linear-gradient(150deg,#1c493d,#081f1c);border:1px solid #e8c680;border-radius:22px;color:#ffdea1;width:min(420px,92vw);padding:26px;text-align:center}
+      #gameChooser h2{font:bold 30px Georgia;margin:0 0 20px}
+      #gameChooser::backdrop{background:#051613ce;backdrop-filter:blur(6px)}
+      #choiceList{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+      #choiceList button{display:flex;align-items:center;justify-content:center;gap:6px}
+      #choiceList svg{stroke:#f3d493;fill:none;width:23px;height:23px;stroke-width:2}
+      #gameChooser #backToResult{padding-inline:20px}
+      body.card-mode #boardStage{background:#59301b var(--rail-grain) center/720px auto;box-shadow:inset 0 0 12px 3px #1a0908cc}
+      #felt{inset:clamp(10px,2vmin,24px);border-radius:clamp(32px,10vmin,110px);box-shadow:0 0 0 2px #c99b55,0 0 0 5px #2f1a10,0 0 0 6px #aa7248,0 3px 7px 6px #1f0b0799,inset 0 0 21px 6px #0009;overflow:hidden}
+      #felt:after{inset:3%;border-radius:9cqh;box-shadow:none;border:1px solid #ffe09c61}
+      .feltLayout{height:92cqh}
+      .playing{box-shadow:inset 0 0 0 1px #fff9,0 1px 0 #ddd7c9,0 2px 0 #a8a490,1px 4px 6px #0006,3px 7px 11px #001e183d}
+      :is(#yourCards,#theirCards) .playing:first-child{rotate:-4deg}
+      :is(#yourCards,#theirCards) .playing:last-child{rotate:4deg}
+      :is(#yourCards,#theirCards) .playing+.playing{margin-left:calc(-.16 * var(--cw))}
+      #shoe{width:min(12cqw,11cqh,109px);position:absolute;right:12%;top:15%;transform:translateY(-50%) rotate(9deg);padding:0;border:none;background:none;z-index:2;opacity:1;cursor:default}
+      #shoe .back{width:100%;box-shadow:inset 0 0 0 1px #bc995d,0 1px #81786e,0 2px #fffbed,0 3px #908877,0 4px #f9f5e9,0 5px #8a806c,0 6px #eee9dd,0 7px #aea599,0 8px #ece5d4,1px 12px 6px #0009,5px 17px 12px #001c1977}
+      body[data-mode="21"] #shoe{top:43%;right:10%;width:min(15cqw,13cqh,122px)}
+      #shoe:enabled{cursor:pointer}
+      #shoe:enabled:hover .back{translate:0 -3px}
+      #shoe:enabled:after{content:"Hit";position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);background:#fada8e;color:#37220e;padding:4px 11px;font:700 clamp(11px,1.8cqh,16px) Arial;border-radius:20px;box-shadow:0 2px 4px #0008}
+      #chips{display:flex;position:absolute;left:9%;top:15%;gap:3px;transform:rotate(-9deg);pointer-events:none}
+      #chips i{position:relative;width:min(5cqw,5.7cqh,52px);aspect-ratio:1;border-radius:100%;background:repeating-conic-gradient(ivory 0 11deg,var(--chip) 11deg 45deg);box-shadow:0 2px #310f10,0 4px var(--chip),0 5px #14100a,0 7px var(--chip),0 8px #2b1716,1px 10px 6px #0009}
+      #chips i:before{content:"";position:absolute;inset:14%;background:var(--chip);border-radius:50%;box-shadow:inset 0 0 0 1px #ffffffb5,inset 0 0 0 3px var(--chip),inset 0 0 0 4px #ffffff67}
+      #chips i:nth-child(2){top:-1cqh}
+      body[data-mode="21"] #chips{display:none}
+      body[data-mode="21"] #feltTitle{letter-spacing:.07em;text-transform:uppercase;font-size:clamp(14px,min(4.9cqw,4cqh),40px)}
+      body[data-mode="21"] #feltInfo{letter-spacing:.05em;font-size:clamp(9px,min(2.7cqw,1.7cqh),15px)}
+      @container (max-width:540px){#chips{left:6%}#shoe{right:9%}body[data-mode="21"] #shoe{right:7%}#chips i:nth-child(3){display:none}#cardActions{max-width:77cqw}#cardActions button{padding-inline:2.4cqw}}
     </style>
   </head>
   <body>
@@ -909,6 +941,8 @@
           <div id="sceneMount" data-testid="chess-scene"></div>
 
           <div id="felt"><div class="feltLayout">
+            <button type="button" id="shoe" data-act="Hit" disabled aria-label="Draw a card"><span class="playing back"></span></button>
+            <div id="chips" aria-hidden="true"><i style="--chip:#bb2734"></i><i style="--chip:#173754"></i><i style="--chip:#bb2734"></i></div>
             <div class="seatLabel" id="theirLabel"></div><div class="cardsRow" id="theirCards"></div>
             <div><div id="feltTitle"></div><div id="feltInfo"></div></div>
             <div id="sharedCards" class="cardsRow"></div>
@@ -950,7 +984,9 @@
               </div>
               <p class="report-note" id="reportNote"></p>
               <div class="report-stats" id="reportStats"></div>
-              <button class="new-game-button report-newgame" type="button" id="reportNewGame">Play Again</button><button id="dismissResult">View board</button>
+              <button class="new-game-button report-newgame" type="button" id="reportNewGame">Play Again</button>
+              <div id="reportOptions"><button type="button" id="switchResult">Switch Game</button><button type="button" id="leaveResult">Leave Game</button></div>
+              <button id="dismissResult">View board</button>
             </div>
           </div>
         </section>
@@ -1025,6 +1061,7 @@
       <button id="cancelRoom">Back</button>
     </dialog>
 
+    <dialog id="gameChooser"><h2>Choose a game</h2><div id="choiceList"></div><button id="backToResult" type="button">Back</button></dialog>
     <script type="module">
       (async function () {
         document.querySelector("link[rel=icon]").href = document.querySelector(".brand-mark img").src;
@@ -5209,7 +5246,8 @@ void main() {
         syncMode();
         modeSelect.onclick=e=>{
           const next=e.target.closest("button")?.dataset.game;
-          if(!next || next===mode || !sceneReady)return;
+          if(!next || !sceneReady)return;
+          if(next===mode){if(gameOver)playAgain();return;}
           if(room?.playing && room.live){
             if(room.side==="b")send(room,{kind:"requestGame",next});
             else changeRoomGame(room,next);
@@ -5227,7 +5265,17 @@ void main() {
           if(!send(r,{kind:"switch",next,round}))return;
           r.round=round;switchBoard(next);
         }
+        function startRematch(r){
+          if(!gameOver||cardMode||!r.live)return;
+          if(r.side==="b")return send(r,{kind:"replayRequest"});
+          const round=r.round+1;
+          if(send(r,{kind:"replay",round})){
+            r.round=round;resetGame();playerLabels();
+            if(!variant)updateStatus("You play White. Make the first move.");
+          }
+        }
         function switchBoard(next){
+          byId("gameChooser").close();
           activeGame++;
           shellEl.classList.remove("thinking");
           sceneReady=false;
@@ -5695,7 +5743,7 @@ void main() {
           reportResultEl.textContent=result==="win"?"You win!":result==="loss"?(room?.playing?"Opponent wins":"Bekah wins"):"Draw";
           gameReportEl.classList.add("compact-result");
           reportNoteEl.textContent=reason+" · "+history.length+" moves";
-          reportNewGameBtn.textContent=room?.playing?"Leave game":"Play again";
+          reportNewGameBtn.textContent="Play Again";
           updateStatus(reason);
           const game=activeGame;
           afterLanding(()=>{if(game===activeGame && gameOver){gameReportEl.hidden=false;celebration(result);reportNewGameBtn.focus();}},four||mancala?320:680);
@@ -6327,6 +6375,7 @@ void main() {
             "Midnight felt":[0x16223a,.95,[32,51,84]],
             "Carrara marble":[0xb7b9b9,.24]
           };
+          document.getElementById("boardStage").style.setProperty("--rail-grain","url("+grain.image.toDataURL("image/jpeg",.9)+")");
           const cache=new Map([["Walnut",grain]]);
           const select=document.getElementById("tableFinish");
           for(const key of Object.keys(finishes))select.add(new Option(key,key));
@@ -7075,6 +7124,11 @@ void main() {
           r.closed=true;
           endLink(r);
           if (r.playing) {
+            byId("shoe").disabled=true;
+            if(gameOver){
+              reportNoteEl.textContent="Opponent disconnected. Play again starts a solo game.";
+              return;
+            }
             if (!gameOver) {
               turnLabelEl.textContent="Disconnected";
               updateStatus(message);
@@ -7119,7 +7173,7 @@ void main() {
           captions[1].textContent=online?"Black took":"CPU took";
           fitBoard();
         }
-        function leaveRoom() {
+        function leaveRoom(pick=false) {
           const old=room;
           if (old.live && !gameOver && !confirm("Leave this online game? The match will end for both players.")) return;
           room=null;
@@ -7129,6 +7183,14 @@ void main() {
           viewSide="white";
           nearSideLabel.textContent="You";
           farSideLabel.textContent="Bekah";
+          if(pick){
+            hideGameReport();
+            if(cardMode){
+              clearTimeout(cardTimer);tableState=null;
+              for(const id of ["theirCards","yourCards","sharedCards","cardActions","theirLabel","yourLabel","feltStatus"])byId(id).replaceChildren();
+            }
+            return;
+          }
           if (!loadGame()) resetGame();
           resizeScene(true);
         }
@@ -7160,7 +7222,11 @@ void main() {
           else if(!cardMode)updateStatus(myTurn()?"You play White. Make the first move.":"You play Black. Waiting for White.");
           r.lastSeen=Date.now();
           r.pulse=setInterval(()=>{
-            if (Date.now()-r.lastSeen>60000) return failed(r,"Opponent disconnected.");
+            // A background tab can suspend JavaScript while the data channel remains connected.
+            if(room!==r || !r.live)return;
+            const state=r.link?.peerConnection?.connectionState;
+            if(Date.now()-r.lastSeen>60000 && state!=="connected" && !document.hidden)
+              return failed(r,"Opponent disconnected.");
             send(r,{kind:"ping"});
           },10000);
         }
@@ -7211,7 +7277,13 @@ void main() {
             if(msg.kind==="switch" && r.side==="b" && msg.round===r.round+1 && validGame(msg.next)){
               r.round=msg.round;switchBoard(msg.next);return;
             }
+            if(msg.kind==="replay" && !cardMode && r.side==="b" && msg.round===r.round+1){
+              r.round=msg.round;resetGame();playerLabels();
+              if(!variant)updateStatus("You play Black. Waiting for White.");
+              return;
+            }
             if(msg.round!==r.round)return;
+            if(msg.kind==="replayRequest" && r.side==="w")return startRematch(r);
             if(msg.kind==="requestGame" && r.side==="w")return changeRoomGame(r,msg.next);
             if(msg.kind==="endJump" && !myTurn() && msg.ply===moveLog.length)return endJump(false);
             if(cardMode)return handleCardPacket(r,msg);
@@ -8056,9 +8128,10 @@ void main() {
         }
 
         function hideGameReport() {
+          document.getElementById("gameChooser").close();
           document.getElementById("confetti")?.remove();
           gameReportEl.classList.remove("compact-result");
-          reportNewGameBtn.textContent="Play again";
+          reportNewGameBtn.textContent="Play Again";
           if (gameReportEl) gameReportEl.hidden = true;
         }
 
@@ -8346,7 +8419,7 @@ void main() {
         const category=n=>Math.floor(n/759375);
         const street=s=>["Pre-flop","","","Flop","Turn","River"][s.community.length];
         function dealCards(next=false){
-          clearTimeout(cardTimer);hideGameReport();gameOver=false;
+          clearTimeout(cardTimer);hideGameReport();gameOver=false;byId("shoe").disabled=true;
           if(room?.playing&&seat()===1){
             tableState=null;document.getElementById("feltStatus").textContent="Waiting for the deal…";
             for(const id of ["cardActions","theirCards","yourCards","sharedCards"])document.getElementById(id).replaceChildren();
@@ -8454,7 +8527,12 @@ void main() {
           if(!btn||!s)return;
           const action=btn.dataset.act;
           if(room?.playing&&!room.live)return;
-          if(seat())send(room,{kind:"cardAction",action,id:s.id,seq:s.seq});
+          if(seat()){
+            if(send(room,{kind:"cardAction",action,id:s.id,seq:s.seq})){
+              byId("shoe").disabled=true;
+              for(const button of byId("cardActions").children)button.disabled=true;
+            }
+          }
           else if(action==="Next hand"&&s.done)dealCards(true);
           else cardAction(0,action);
         };
@@ -8488,6 +8566,9 @@ void main() {
           const result=s.winner===-1?(poker?"Split pot":"Push"):s.winner===me?"You win!":rival+" wins";
           const text=(id,value)=>felt.querySelector("#"+id).textContent=value;
           const status=s.done?result:s.actor===me?"Your turn":rival+"’s turn";
+          const shoe=byId("shoe");
+          shoe.disabled=poker||s.done||s.actor!==me||!!(online&&!room.live);
+          shoe.setAttribute("aria-label",poker?"Poker deck":"Hit · draw a card");
           const newDeal=felt.dataset.hand!==String(s.id);
           felt.dataset.hand=String(s.id);
           function row(id,cards){
@@ -8497,7 +8578,12 @@ void main() {
             el.style.setProperty("--count",cards.length);
             Array.from(el.children).forEach((node,i)=>{
               node.dataset.face=cards[i];
-              if(previous[i]!==String(cards[i]))node.animate([{opacity:0,transform:"translate(60%,-35%) rotate(10deg)"},{opacity:1,transform:"none"}],{duration:330,delay:i*65,fill:"backwards",easing:"ease-out"});
+              if(previous[i]===String(cards[i]))return;
+              const reveal=previous[i]==="-1",rect=node.getBoundingClientRect(),origin=shoe.getBoundingClientRect();
+              const dx=origin.left+origin.width/2-rect.left-rect.width/2,dy=origin.top+origin.height/2-rect.top-rect.height/2;
+              const start=reveal?"rotateY(88deg)":"translate("+dx+"px,"+dy+"px) rotate(10deg) scale("+shoe.offsetWidth/node.offsetWidth+")";
+              node.animate([{transform:start,opacity:.65},{transform:"none",opacity:1}],{duration:395,delay:newDeal?i*115+(id==="yourCards"?60:0):0,fill:"backwards",easing:"cubic-bezier(.18,.66,.28,1)"});
+
             });
           }
           const label=i=>(i===me?"You":rival)+(poker?(s.button===i?"  •  D":"")+"   ·   "+s.stacks[i]+" chips"+(s.done?"":"   ·   "+s.paid[i]+" in"):s.hands[i].includes(-1)?"":"   ·   "+bustScore(s.hands[i]));
@@ -8525,7 +8611,7 @@ void main() {
               const outcome=s.winner===-1?"draw":s.winner===me?"win":"loss";
               reportResultEl.className="report-result "+outcome;reportResultEl.textContent=result;
               reportNoteEl.textContent=String(s.note)+(poker?" · "+Number(s.pot)+" chips":"");
-              gameReportEl.classList.add("compact-result");reportNewGameBtn.textContent="Next hand";
+              gameReportEl.classList.add("compact-result");reportNewGameBtn.textContent="Play Again";
               gameReportEl.hidden=false;celebration(outcome);reportNewGameBtn.focus();
             },1550);
           }
@@ -8550,10 +8636,42 @@ void main() {
         newGameTop.addEventListener("click", resetGame);
         document.body.appendChild(gameReportEl);
         byId("dismissResult").onclick=()=>{document.getElementById("confetti")?.remove();gameReportEl.hidden=true;};
-        reportNewGameBtn.onclick=()=>{
-          if(cardMode){hideGameReport();felt.querySelector("[data-act]")?.click();return;}
-          room?.playing?leaveRoom():resetGame();
+        function playAgain(){
+          if(!gameOver)return;
+          if(room?.playing&&!room.live)return leaveRoom();
+          if(cardMode){felt.querySelector("#cardActions button")?.click();return;}
+          if(room?.playing)return startRematch(room);
+          resetGame();
+        }
+        reportNewGameBtn.onclick=playAgain;
+        const chooser=byId("gameChooser");
+        function chooseGame(leaving){
+          const list=byId("choiceList");
+          list.replaceChildren();
+          for(const source of modeSelect.children){
+            if(!leaving&&source.dataset.game===mode)continue;
+            const btn=source.cloneNode(true);
+            btn.removeAttribute("aria-pressed");
+            btn.removeAttribute("data-game");
+            btn.onclick=()=>{
+              chooser.close();
+              if(source.dataset.game===mode){resetGame();return;}
+              if(leaving){switchBoard(source.dataset.game);return;}
+              source.click();
+            };
+            list.appendChild(btn);
+          }
+          byId("backToResult").hidden=leaving;
+          chooser.oncancel=e=>{if(leaving)e.preventDefault();};
+          chooser.showModal();
+        }
+        byId("switchResult").onclick=()=>chooseGame(false);
+        byId("leaveResult").onclick=()=>{
+          if(room?.playing)leaveRoom(true);
+          else hideGameReport();
+          chooseGame(true);
         };
+        byId("backToResult").onclick=()=>chooser.close();
         flipViewButton.addEventListener("click", flipView);
         flipViewTop.addEventListener("click", flipView);
         saveGameTop.addEventListener("click", function () {
