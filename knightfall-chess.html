@@ -830,7 +830,7 @@
       [data-outcome=win] .report-newgame{background:linear-gradient(#ffeb96,#ffb838);color:#32210b;border-radius:16px;box-shadow:0 4px #955014}
       @keyframes prizeIn{from{opacity:0;transform:scale(.72) rotate(-4deg)}to{opacity:1;transform:none}}
       @media(prefers-reduced-motion:reduce){.game-report .report-card{animation:none!important}}
-      body.card-mode :is(#sceneMount,.side-marker,.stage-hud,.captures,#flipViewButton,#flipViewTop,#saveGameTop){display:none!important}
+      body.card-mode :is(.side-marker,.stage-hud,.captures,#flipViewButton,#flipViewTop,#saveGameTop){display:none!important}
       body.card-mode .control-rail{grid-template-rows:auto auto minmax(100px,1fr)}
       body.card-mode .online .control-rail{grid-template-rows:auto minmax(100px,1fr)}
       body.card-mode .command-row{display:block}
@@ -892,6 +892,32 @@
       body[data-mode="21"] #feltTitle{letter-spacing:.07em;text-transform:uppercase;font-size:clamp(14px,min(4.9cqw,4cqh),40px)}
       body[data-mode="21"] #feltInfo{letter-spacing:.05em;font-size:clamp(9px,min(2.7cqw,1.7cqh),15px)}
       @container (max-width:540px){#chips{left:6%}#shoe{right:9%}body[data-mode="21"] #shoe{right:7%}#chips i:nth-child(3){display:none}#cardActions{max-width:77cqw}#cardActions button{padding-inline:2.4cqw}}
+      /* The same lit tabletop sits beneath both card games. */
+      body.card-mode #felt{z-index:3;inset:0;margin:auto;width:min(100%,125vh);background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+      #felt::before,#felt::after{display:none}
+      #felt .feltLayout{height:94cqh;width:min(100%,128cqh)}
+      #felt .cardsRow{perspective:1100px;transform:perspective(1050px) rotateX(13deg);transform-style:preserve-3d}
+      #felt #theirCards{transform:perspective(950px) rotateX(18deg) scale(.925)}
+      #felt #yourCards{transform:perspective(1000px) rotateX(10deg)}
+      #felt .playing{border-radius:6.5%;box-shadow:inset 0 0 0 1px #fff9,0 1px #d6ccbb,0 2px #a69b86,1px 3px 3px #24170daa,4px 7px 9px #14090055}
+      #felt svg.playing{background:linear-gradient(128deg,#fff 0%,#fffef7 34%,#f6f3ea 72%,#e7e1d4);overflow:hidden}
+      #felt .back{background-color:#142c51;background-image:radial-gradient(circle at center,#ead5a593 0 1px,transparent 1.2px),repeating-linear-gradient(45deg,#dbe2f14a 0 1px,transparent 1px 5px),repeating-linear-gradient(-45deg,#dbe2f14a 0 1px,transparent 1px 5px);background-size:7px 7px,auto,auto;box-shadow:inset 0 0 0 1px #12355b,inset 0 0 0 2px #f5d196,0 2px 1px #ada18d,2px 5px 6px #160f0a88}
+      #felt .back:before{background:radial-gradient(ellipse,#224b72,#0c2340);border:1px solid #e3bd7f;box-shadow:0 0 0 2px #11253a,0 0 0 3px #edcf8e;border-radius:47%;aspect-ratio:.8}
+      #felt #shoe .back{box-shadow:inset 0 0 0 2px #d6b681,0 1px #867b6e,0 3px #f5efde,0 4px #9f9588,0 5px #fff9e8,0 6px #9e9384,0 7px #e9e2d6,0 8px #8e857a,0 10px #ece6d8,0 11px #817465,1px 13px #e6e0d0,3px 17px 5px #140b0588,6px 21px 13px #170c0644}
+      #felt .seatLabel,#feltStatus{background:linear-gradient(#142a25eb,#081b18eb);color:#fff6e5;border:1px solid #d7b16c9c;box-shadow:0 2px 5px #0004;border-radius:24px;padding:.65cqh 1.6cqh;max-width:95%}
+      #feltTitle,#feltInfo{color:#fff1cb;text-shadow:0 1px 2px #000,0 1px 6px #180b04}
+      #feltTitle{font-variant:small-caps}
+      #feltInfo{color:#fff8e7}
+      #feltTitleWrap{background:#0b221cd9;border:1px solid #e2bc758c;box-shadow:0 3px 8px #0003;padding:.85cqh 2cqh;border-radius:12px;text-align:center}
+      #sharedCards:empty{background:#21150f38;color:#ffecb6cc;border-color:#ffe4a980}
+      body[data-mode="poker"] #shoe{top:21%;right:12%}
+      #felt #chips{top:18%;left:10%}
+      #felt #chips i{box-shadow:0 2px #301d11,0 4px var(--chip),0 5px #1e120c,0 7px var(--chip),0 8px #2b1716,0 10px var(--chip),1px 13px 5px #120904aa}
+      #felt #chips i:nth-child(2){z-index:1;translate:-15% 45%}
+      #felt #chips i:nth-child(3){translate:-32% -30%}
+      #felt #cardActions button{box-shadow:0 2px 0 #302414,0 4px 9px #12090477}
+      @container (max-height:540px){#felt .seatLabel,#feltStatus{padding:2px 9px}#feltTitleWrap{padding:3px 10px}#felt .feltLayout{height:98cqh;--cw:min(12.2cqh,15cqw)}body[data-mode="21"] #felt .feltLayout{--cw:min(17cqh,19cqw)}}
+      @container (max-width:480px){#feltTitleWrap{padding:4px 9px}body[data-mode="21"] #shoe{right:6%}#felt .seatLabel{font-size:10px}}
     </style>
   </head>
   <body>
@@ -944,7 +970,7 @@
             <button type="button" id="shoe" data-act="Hit" disabled aria-label="Draw a card"><span class="playing back"></span></button>
             <div id="chips" aria-hidden="true"><i style="--chip:#bb2734"></i><i style="--chip:#173754"></i><i style="--chip:#bb2734"></i></div>
             <div class="seatLabel" id="theirLabel"></div><div class="cardsRow" id="theirCards"></div>
-            <div><div id="feltTitle"></div><div id="feltInfo"></div></div>
+            <div id="feltTitleWrap"><div id="feltTitle"></div><div id="feltInfo"></div></div>
             <div id="sharedCards" class="cardsRow"></div>
             <div class="cardsRow" id="yourCards"></div><div class="seatLabel" id="yourLabel"></div>
             <div id="feltStatus" aria-live="polite"></div><div id="cardActions"></div>
@@ -6417,9 +6443,7 @@ void main() {
             surface.map=cache.get(key);
             surface.shininess=8/(rough*rough);surface.specular.setScalar(rough>.8?.002:.026);
             edge.color.setHex(color);select.value=key;dirty=true;
-            const shades={"Honey oak":"#77411f","Ebony":"#24282c","Midnight felt":"#142d4f","Carrara marble":"#47636a"};
-            const field=document.getElementById("felt");
-            field.style.background=shades[key]?"radial-gradient(ellipse at center,"+shades[key]+",#071e20)":"";
+            document.getElementById("felt").dataset.surface=key;
           }
           let saved;
           try{saved=localStorage.getItem("knightfall.table");}catch{}
@@ -6683,7 +6707,7 @@ void main() {
           scene.background.setHex(background);
           scene.fog.color.setHex(background);
 
-          if(cardMode){sceneReady=true;resetGame();return;}
+          if(cardMode){sceneReady=true;resizeScene(true);resetGame();return;}
           setupHitLayer();
           resizeScene(true);
           fittedWidth = sceneMount.clientWidth;
@@ -6972,7 +6996,7 @@ void main() {
         }
 
         function resizeScene(immediate) {
-          if (cardMode || !renderer || !camera) return;
+          if (!renderer || !camera) return;
           var width = Math.max(1, sceneMount.clientWidth);
           var height = Math.max(1, sceneMount.clientHeight);
           dirty = true;
@@ -6980,6 +7004,17 @@ void main() {
           camera.aspect = width / height;
           camera.updateProjectionMatrix();
 
+          if(cardMode){
+            // Keep the playable area inside the round tabletop in both orientations.
+            const d=Math.min(22.3,22/Math.hypot(.92,Math.min(1.28,camera.aspect)*.78));
+            camera.position.set(0,d*.91-.497,d*.4146);
+            cameraGoal.copy(camera.position);
+            camera.lookAt(0,-.497,0);
+            camera.updateMatrixWorld();
+            scene.fog.near=d+6;scene.fog.far=d+20;
+            renderer.shadowMap.needsUpdate=true;
+            return;
+          }
           var narrowScale = Math.max(1.065, .315 + .98 / camera.aspect);
           var direction = viewSide === "white" ? 1 : -1;
           if(mancala){
@@ -7006,7 +7041,14 @@ void main() {
 
         function animate(time) {
           requestAnimationFrame(animate);
-          if (cardMode || !renderer || !scene || !camera) return;
+          if (!renderer || !scene || !camera) return;
+          if(cardMode){
+            if(dirty||renderer.shadowMap.needsUpdate){
+              renderer.render(scene,camera);
+              dirty=false;
+            }
+            return;
+          }
           var delta = Math.min(40, time - lastFrameTime || 16);
           lastFrameTime = time;
 
@@ -8491,7 +8533,7 @@ void main() {
         }
         function visibleCards(s,viewer){
           const {deck,...v}=s;
-          v.hands=s.hands.map((h,i)=>h.map((c,j)=>i===viewer||(s.done&&!s.fold)||(mode==="21"&&(j!==1||(!room?.playing&&s.actor===1)))?c:-1));
+          v.hands=s.hands.map((h,i)=>h.map((c,j)=>i===viewer||s.done||(mode==="21"&&j===0)?c:-1));
           return v;
         }
         function publishCards(){
@@ -8539,25 +8581,38 @@ void main() {
         function cardArt(n){
           if(n<0)return '<div class="playing back" aria-label="Face down" role="img"></div>';
           const suit=suits[Math.floor(n/13)],rank=n%13+2,label=rank===10?"10":ranks[rank-2];
-          const corner='<text x="11" y="20" font-size="20" font-weight="bold">'+label+'</text><text x="11" y="37" font-size="19">'+suit+'</text>';
+          const ink=n>=13&&n<39?"#ba122c":"#141c2b";
+          // Paths keep suit shapes consistent across phone and desktop fonts.
+          const shape=[
+            "M0 -49C-9 -33 -43 -12 -43 10C-43 33 -17 40 -5 21Q-6 37 -19 46H19Q6 37 5 21C17 40 43 33 43 10C43 -12 9 -33 0 -49Z",
+            "M0 44C-9 30 -44 5 -44 -18C-44 -46 -12 -51 0 -27C12 -51 44 -46 44 -18C44 5 9 30 0 44Z",
+            "M0 -49Q15 -22 36 0Q15 22 0 49Q-15 22 -36 0Q-15 -22 0 -49Z",
+            "M-10 -9A21 21 0 1 1 10 -9C50 -27 55 36 20 31Q10 30 5 20Q6 36 18 46H-18Q-6 36 -5 20Q-10 30 -20 31C-55 36 -50 -27 -10 -9Z"
+          ][Math.floor(n/13)];
+          const pip=(x,y,w)=>'<path transform="translate('+x+' '+y+') rotate('+(y>70?180:0)+') scale('+w/100+')" d="'+shape+'"/>';
+          const corner='<text x="11" y="20" font-family="Georgia,Times New Roman,serif" font-weight="bold" font-size="20" textLength="'+(rank===10?19:14)+'" lengthAdjust="spacingAndGlyphs">'+label+'</text>'+pip(11,30,15);
           let body="";
           if(rank>=11&&rank<=13){
-            const hat=rank===11?'M32 32Q35 9 60 20L72 32Z':rank===12?'M32 31L34 16L44 24L50 12L56 24L66 16L68 31Z':'M31 32L27 12L40 22L49 9L59 22L72 12L68 32Z';
-            const court='<path fill="#183654" d="M24 70V53L44 42H61L76 54V70Z"/><path fill="#d3a247" d="M24 54L50 70H38L24 62ZM76 54L50 70H62L76 62Z"/><path fill="#e0ad58" d="M33 28Q22 51 38 54L60 48L66 27Z"/><path fill="#ffe2b7" stroke="#3e261b" stroke-width="1.4" d="M42 29V46L54 55L61 49V44L66 42L60 29Z"/><path fill="#bd2536" stroke="#93671f" stroke-width="2" d="'+hat+'"/><path stroke="#172436" stroke-width="2" d="M52 36h5M55 47h6M36 31h29"/><circle cx="49" cy="25" r="3.4" fill="#ffe08b"/><text x="32" y="48" font-size="16">'+suit+'</text>';
-            body='<rect x="23" y="7" width="54" height="126" fill="#f7e8c9" stroke="#aa853e"/>'+court+'<g transform="rotate(180 50 70)">'+court+'</g>';
-          }else{
-            const pip=(x,y,size=26)=>'<text transform="translate('+x+' '+y+') rotate('+(y>70?180:0)+')" y="'+size*.33+'" font-size="'+size+'">'+suit+'</text>';
-            if(rank===14)body=pip(50,70,62);
-            else if(rank<4)body=pip(50,25)+pip(50,115)+(rank===3?pip(50,70):"");
-            else{
-              const rows=rank<6?[25,115]:rank<9?[25,70,115]:[22,54,86,118];
-              for(const y of rows)body+=pip(33,y,24)+pip(67,y,24);
-              if(rank===5||rank===9)body+=pip(50,70);
-              if([7,8,10].includes(rank))body+=pip(50,rank===10?38:47,22);
-              if(rank===8||rank===10)body+=pip(50,rank===10?102:93,22);
-            }
+            const queen=rank===12,king=rank===13;
+            const hat=rank===11?'M31 27Q36 9 55 12L67 22L68 29H34Z':queen?'M32 29L30 12L41 22L50 9L59 22L69 12L67 29Z':'M31 29L28 10L39 19L42 10L50 19L58 10L62 19L72 10L68 29Z';
+            const tool=queen?'<path stroke="#236347" d="M65 66L68 42L63 48M68 49L72 45"/><g fill="#bc1b35"><circle cx="65" cy="40" r="3"/><circle cx="71" cy="40" r="3"/><circle cx="68" cy="36" r="3"/><circle cx="68" cy="43" r="3"/></g><circle cx="68" cy="40" r="2" fill="#eabd47"/>':
+              king?'<path fill="#f9f7eb" d="M66 56V36L69 29L72 36V56Z"/><path d="M69 34V62M63 54H75" stroke-width="2"/>':'<path fill="#cf9e3c" d="M66 65L69 34L72 34L70 65Z"/><path fill="#264d79" d="M68 35L65 27L73 20L74 30Z"/>';
+            const hair=king?'<path fill="#3e3029" d="M39 36L47 44L56 43L62 45L60 55L49 61L38 49Z"/><path d="M43 44L48 54M49 47L51 55M55 47L55 54" stroke="#dda952"/>':queen?'<path d="M40 34Q22 43 36 56Q41 50 38 46Q32 42 40 34" fill="#e7ae42"/><circle cx="42" cy="41" r="2" fill="#bf1f36"/>':'<path d="M48 44Q55 39 60 44L56 45Z" fill="#151c31"/>';
+            const coat=queen?"#b72138":"#163d70";
+            const court='<g stroke="#192236" stroke-width=".88" stroke-linejoin="round"><path fill="'+coat+'" d="M24 70V56L43 46H57L76 56V70Z"/><path fill="#f2c859" d="M24 54L51 70H38L24 63ZM76 54L51 70H63L76 63Z"/><path fill="#ae1f32" d="M25 67L26 60L34 67Z"/><path fill="#f3b84c" d="M34 26Q21 42 34 50L50 44L58 23Z"/><path fill="#ffebcf" d="M40 27V43L52 53L60 47V43L64 41L59 28Z"/><path fill="none" d="M49 34Q53 31 57 34M51 36H56M55 45H59M42 35Q37 32 41 39L44 40"/><circle cx="54" cy="36" r="1"/>'+hair+'<path fill="#ddab40" d="'+hat+'"/><path fill="#ae1734" d="M31 24H69V30H31Z"/><path d="M34 27H66" stroke="#fff2bc" stroke-width="2" stroke-dasharray="2 3"/><path fill="#1d5488" d="M50 21L55 26L50 31L45 26Z"/><path stroke="#faf0bf" stroke-width="2" d="M26 58L46 70M56 70L74 59" stroke-dasharray="2 2"/>'+tool+'</g>'+pip(30,37,12);
+            body='<rect x="23" y="6" width="54" height="128" rx="1" fill="#fff7de" stroke="#2c3445"/>'+court+'<g transform="rotate(180 50 70)">'+court+'</g>';
+          }else if(rank===14){
+            body=pip(50,70,n===12?64:44);
+            if(n===12)body+='<path fill="#ead09a" d="M50 49Q62 62 64 68Q65 79 53 76L50 84L47 76Q35 79 36 68Q38 62 50 49Z"/>'+pip(50,68,24);
+          }else if(rank<4)body=pip(50,24,22)+pip(50,116,22)+(rank===3?pip(50,70,22):"");
+          else{
+            const rows=rank<6?[23,117]:rank<9?[23,70,117]:[22,54,86,118];
+            for(const y of rows)body+=pip(33,y,21)+pip(67,y,21);
+            if(rank===5||rank===9)body+=pip(50,70,21);
+            if([7,8,10].includes(rank))body+=pip(50,rank===10?38:46,21);
+            if(rank===8||rank===10)body+=pip(50,rank===10?102:94,21);
           }
-          return '<svg class="playing" viewBox="0 0 100 140" role="img" aria-label="'+label+' '+suit+'" fill="'+(n>=13&&n<39?'#b5132d':'#141d2b')+'" text-anchor="middle" font-family="Georgia,serif">'+corner+'<g transform="rotate(180 50 70)">'+corner+'</g>'+body+'</svg>';
+          return '<svg class="playing" viewBox="0 0 100 140" role="img" aria-label="'+label+' '+suit+'" fill="'+ink+'" text-anchor="middle"><rect x="1" y="1" width="98" height="138" fill="none" stroke="#b5a990" opacity=".4" rx="6"/>'+corner+'<g transform="rotate(180 50 70)">'+corner+'</g>'+body+'</svg>';
         }
         function drawCards(s){
           const me=seat(),opp=1-me,poker=mode==="poker",online=room?.playing;
@@ -8582,7 +8637,7 @@ void main() {
               const reveal=previous[i]==="-1",rect=node.getBoundingClientRect(),origin=shoe.getBoundingClientRect();
               const dx=origin.left+origin.width/2-rect.left-rect.width/2,dy=origin.top+origin.height/2-rect.top-rect.height/2;
               const start=reveal?"rotateY(88deg)":"translate("+dx+"px,"+dy+"px) rotate(10deg) scale("+shoe.offsetWidth/node.offsetWidth+")";
-              node.animate([{transform:start,opacity:.65},{transform:"none",opacity:1}],{duration:395,delay:newDeal?i*115+(id==="yourCards"?60:0):0,fill:"backwards",easing:"cubic-bezier(.18,.66,.28,1)"});
+              node.animate([{transform:start,opacity:.65},{transform:"none",opacity:1}],{duration:395,delay:reveal?i*85:newDeal?i*115+(id==="yourCards"?60:0):0,fill:"backwards",easing:"cubic-bezier(.18,.66,.28,1)"});
 
             });
           }
@@ -8613,7 +8668,7 @@ void main() {
               reportNoteEl.textContent=String(s.note)+(poker?" · "+Number(s.pot)+" chips":"");
               gameReportEl.classList.add("compact-result");reportNewGameBtn.textContent="Play Again";
               gameReportEl.hidden=false;celebration(outcome);reportNewGameBtn.focus();
-            },1550);
+            },s.fold?3000:2200);
           }
         }
 
@@ -8680,7 +8735,6 @@ void main() {
         // Fit the drawing buffer and projection in the same layout pass.
         let fittedWidth = 0, fittedHeight = 0;
         function fitBoard() {
-          if(cardMode)return;
           if (!sceneReady) return;
           const w = sceneMount.clientWidth, h = sceneMount.clientHeight;
           if (!w || !h || (w === fittedWidth && h === fittedHeight)) return;
