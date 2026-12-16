@@ -1223,6 +1223,9 @@ body[data-mode=hockey] #moreGames{background:radial-gradient(ellipse at 50% 0,#5
 .shot20 .meter22 i{display:block;position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#49e9bc,#ffda65 65%,#ff7641)}
 .shot20 output{font-variant-numeric:tabular-nums}
 @container(max-width:480px){#arc.pool .shot20 button:last-child{width:90px;font-size:12px}#arc.pool .meter22{width:clamp(32px,calc(100cqw - 279px),105px)}}
+#arc.pool canvas{cursor:crosshair}
+#confetti.loss23,#arc.lucky #confetti.loss23{display:grid;place-items:center;overflow:hidden;z-index:30;container-type:size;background:none;pointer-events:none}
+#confetti.loss23 strong{color:#ff242f;font:1000 min(25cqw,32cqh) / 1 Impact,"Arial Black",Arial,sans-serif;letter-spacing:-.045em;white-space:nowrap;-webkit-text-stroke:.025em #500512;paint-order:stroke fill;text-shadow:0 .025em #bb071c,0 .055em #8b0413,0 .085em #500312,0 .11em .13em #100000bb}
 </style>
   </head>
   <body>
@@ -6787,21 +6790,27 @@ void main() {
  }
  el.animate([{translate:'0'},{translate:'-5px 3px'},{translate:'4px -4px'},{translate:'0'}],{duration:130,iterations:3});setTimeout(()=>blast.remove(),1100)
 }
-function ashes20(host=gameReportEl){
- const layer=document.createElement('div');layer.id='confetti';layer.setAttribute('aria-hidden','true');layer.style.overflow='hidden';
- host.append(layer);
- for(let i=0;i<94;i++){
-   const p=document.createElement('i'),w=4+Math.random()*11;
-   p.style.cssText='position:absolute;top:-3%;left:'+Math.random()*100+'%;width:'+w+'px;height:'+w*1.6+'px;background:'+['#272631','#756e76','#ab3d34','#48414b'][i%4]+';clip-path:polygon(30% 0,100% 36%,8% 100%,0 51%)';
-   layer.append(p);p.animate([{transform:'translateY(0) rotate(0deg)',opacity:.95},{transform:'translate('+(-90+Math.random()*180)+'px,108vh) rotate('+Math.random()*640+'deg)',opacity:.18}],{duration:1800+Math.random()*2200,delay:Math.random()*880,easing:'ease-in'})
- }
- setTimeout(()=>layer.remove(),5100)
+function loser23(host){
+ const layer=document.createElement('div');
+ layer.id='confetti';layer.className='loss23';layer.setAttribute('aria-hidden','true');
+ const word=document.createElement('strong');word.textContent='LOSER';
+ layer.append(word);host.append(layer);
+ const still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const frames=still?[{opacity:1},{opacity:1,offset:.78},{opacity:0}]:[
+   {transform:'translateY(-110vh) rotate(-9deg)',easing:'ease-in'},
+   {transform:'translateY(0) scale(1.12,.8)',offset:.27,easing:'ease-out'},
+   {transform:'translateY(-9vh) scale(.98,1.05)',offset:.36,easing:'ease-in'},
+   {transform:'translateY(0) scale(1.04,.95)',offset:.44},
+   {transform:'none',offset:.49},
+   {transform:'none',opacity:1,offset:.81},
+   {transform:'translateY(12vh) scale(.85)',opacity:0}
+ ];
+ word.animate(frames,{duration:still?1350:2300,fill:'both'}).onfinish=()=>layer.remove()
 }
-
 function celebration(result,host=gameReportEl){
           gameReportEl.dataset.outcome=result;
           document.getElementById("confetti")?.remove();
-          if(result==="loss")return ashes20(host);if(result!=="win")return;
+          if(result==="loss")return loser23(host);if(result!=="win")return;
           const field=document.createElement("canvas");
           field.id="confetti";field.setAttribute("aria-hidden","true");
           host.appendChild(field);
@@ -9376,7 +9385,7 @@ const arcHelp={
  mines:"Changing difficulty starts a fresh board. Easy has 10 mines, Mid has 24 and Pro has 45. Clear every safe space. The first tap clears a safe area. Use Flag or right-click to mark suspected mines. Tap a number with enough adjacent flags to open its other neighbors.",
  solitaire:"Klondike · Draw one card at a time. Move alternating colors in descending order. Only kings fill empty columns. Build each suit from ace to king above. Tap a card then its destination, or drag. Tap an already selected card to send it up.",
  hockey:"Move your mouse or drag on your half to guide the blue striker. First to seven wins. Each goal gives the next serve to the other side.",
- pool:"Eight-ball · First solid or stripe pocketed sets your group, including on the break. Hit your group first and pocket one to keep shooting. A miss with no rail after contact, wrong first contact or scratch gives ball in hand. Clear your seven before shooting the 8 into any pocket. An early 8 or foul while sinking it loses. Click or drag to aim and use the arrows for fine adjustments. Hold still on the table or hold the shoot button to charge. Release to shoot. Escape cancels the shot."
+ pool:"Eight-ball · First solid or stripe pocketed sets your group, including on the break. Hit your group first and pocket one to keep shooting. A miss with no rail after contact, wrong first contact or scratch gives ball in hand. Clear your seven before shooting the 8 into any pocket. An early 8 or foul while sinking it loses. Move the mouse to aim. Press and hold to lock your aim and build power, then release to shoot. Escape cancels. On touchscreens, tap or drag to aim and hold to charge."
 };
 let arc,loop15,delay15,undo15=[],pick15,flags15=false,grab15;
 const series=n=>Array.from({length:n},(_,i)=>i), online15=()=>!!room?.playing;
@@ -10024,7 +10033,7 @@ function drawSport(s,el){
      const table=e.currentTarget===can;
      if(table)aim(e);
      e.currentTarget.setPointerCapture(e.pointerId);
-     held={id:e.pointerId,start:performance.now()+(table?200:0),value:0};
+     held={id:e.pointerId,start:performance.now()+(table&&e.pointerType!=="mouse"?200:0),value:0};
      window.addEventListener('blur',cancel);window.addEventListener('keydown',escape);charge()
    }
    function release(){
@@ -10047,6 +10056,10 @@ function drawSport(s,el){
      control.oncontextmenu=e=>{e.preventDefault();cancel()}
    }
    can.onpointermove=e=>{
+     if(e.pointerType==="mouse"){
+       if(!held&&ready()&&!e.buttons)aim(e);
+       return
+     }
      if(held?.id!==e.pointerId||!ready()||power())return;
      aim(e);held.start=performance.now()+200
    };
