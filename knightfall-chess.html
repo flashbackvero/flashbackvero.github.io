@@ -1226,7 +1226,7 @@ body[data-mode=hockey] #moreGames{background:radial-gradient(ellipse at 50% 0,#5
 #arc.pool canvas{cursor:crosshair}
 #confetti.loss23,#arc.lucky #confetti.loss23{display:grid;place-items:center;overflow:hidden;z-index:30;container-type:size;background:none;pointer-events:none}
 #confetti.loss23 strong{color:#ff242f;font:1000 min(25cqw,32cqh) / 1 Impact,"Arial Black",Arial,sans-serif;letter-spacing:-.045em;white-space:nowrap;-webkit-text-stroke:.025em #500512;paint-order:stroke fill;text-shadow:0 .025em #bb071c,0 .055em #8b0413,0 .085em #500312,0 .11em .13em #100000bb}
-body:is([data-mode=bowling],[data-mode=darts],[data-mode=pingpong]) #moreGames{width:100%;background:radial-gradient(ellipse,#284056,#080f1a 80%)}
+body:is([data-mode=pinball],[data-mode=beerpong],[data-mode=shuffleboard],[data-mode=bowling],[data-mode=darts],[data-mode=pingpong]) #moreGames{width:100%;background:radial-gradient(ellipse,#284056,#080f1a 80%)}
 #arc.sports25{height:99cqh;width:100%;gap:1cqh;justify-content:center;touch-action:none}
 #arc.sports25 canvas{width:min(97%,61cqh);border-radius:13px;box-shadow:0 0 0 2px #ffffff29,0 6px 14px #0008;touch-action:none;cursor:crosshair;filter:none}
 #arc.sports25 header,#arc.sports25 footer{background:#0d2031;border:1px solid #718493;border-radius:10px;font:600 min(4cqw,2.2cqh) system-ui;padding:.85cqh 3cqw;white-space:pre;color:#ffe7b4}
@@ -1345,7 +1345,7 @@ body:is([data-mode=bowling],[data-mode=darts],[data-mode=pingpong]) #moreGames{w
               <button type="button" data-game="poker"><svg viewBox="0 0 32 32"><path d="M16 4Q-6 22 10 23L16 19L22 23Q38 22 16 4ZM16 19V28M11 28H21"/></svg>Poker</button>
               <button type="button" data-game="dominoes"><svg viewBox="0 0 32 32"><rect x="8" y="2" width="16" height="28" rx="3"/><path d="M8 16H24M13 7h1m4 5h1M12 20h1m3 3h1m3 3h1" stroke-width="2.5"/></svg>Dominoes</button>
               <button type="button" data-game="mahjong" aria-label="Mahjong Solitaire"><svg viewBox="0 0 32 32"><rect x="5" y="2" width="22" height="28" rx="4"/><path d="M10 10H22V20H10ZM16 6V25"/></svg>Mahjong</button>
-              <button type="button" data-game="dice"><svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="5"/><path stroke-width="3.4" d="M10 10h.1M22 10h.1M16 16h.1M10 22h.1M22 22h.1"/></svg>Shoot Dice</button><button type="button" data-game="lucky"><svg viewBox="0 0 32 32"><path d="M16 3l4 9 10 1-8 7 2 9-8-5-8 5 2-9-8-7 10-1z"/></svg>Lucky Draw</button><button type="button" data-game="solitaire"><svg viewBox="0 0 32 32"><path d="M9 4h17v24H9zM5 8H2v20h4M17 10l4 6-4 6-4-6z"/></svg>Solitaire</button><button type="button" data-game="fruit"><svg viewBox="0 0 32 32"><path d="M16 10Q1 4 5 20T16 27Q25 32 28 18T16 10Q16 2 24 3Q23 8 16 9"/></svg>Fruit Match</button><button type="button" data-game="hockey"><svg viewBox="0 0 32 32"><path d="M2 11a14 6 0 0 0 28 0a14 6 0 0 0-28 0v10a14 6 0 0 0 28 0V11"/></svg>Air Hockey</button><button type="button" data-game="pool"><svg viewBox="0 0 32 32"><path d="M3 16a13 13 0 1 0 26 0a13 13 0 1 0-26 0M12 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 20a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/></svg>Pool</button><button type="button" data-game="mines"><svg viewBox="0 0 32 32"><path d="M6 29V4l21 6-21 7"/></svg>Minesweeper</button><button type="button" data-game="bowling"><svg viewBox="0 0 32 32"><path d="M2 20a9 9 0 1 0 18 0a9 9 0 1 0-18 0M7 17h2m2-2h2m-4 6h2M22 29h6Q31 21 27 14Q25 11 28 6C29 0 19 0 21 6Q24 11 21 15L20 17M22 10h4"/></svg>Bowling</button><button type="button" data-game="darts"><svg viewBox="0 0 32 32"><path d="M27 14A12 12 0 1 1 18 5M22 16A7 7 0 1 1 16 10M15 17L28 4M22 10V6L28 1V5H31L26 10Z"/></svg>Darts</button><button type="button" data-game="pingpong"><svg viewBox="0 0 32 32"><path d="M5 26L10 20C-3 3 21 -4 27 9Q32 22 15 24L9 30Z M9 18L16 24M22 26a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/></svg>Ping Pong</button>
+              <button type="button" data-game="dice"><svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="5"/><path stroke-width="3.4" d="M10 10h.1M22 10h.1M16 16h.1M10 22h.1M22 22h.1"/></svg>Shoot Dice</button><button type="button" data-game="lucky"><svg viewBox="0 0 32 32"><path d="M16 3l4 9 10 1-8 7 2 9-8-5-8 5 2-9-8-7 10-1z"/></svg>Lucky Draw</button><button type="button" data-game="solitaire"><svg viewBox="0 0 32 32"><path d="M9 4h17v24H9zM5 8H2v20h4M17 10l4 6-4 6-4-6z"/></svg>Solitaire</button><button type="button" data-game="fruit"><svg viewBox="0 0 32 32"><path d="M16 10Q1 4 5 20T16 27Q25 32 28 18T16 10Q16 2 24 3Q23 8 16 9"/></svg>Fruit Match</button><button type="button" data-game="hockey"><svg viewBox="0 0 32 32"><path d="M2 11a14 6 0 0 0 28 0a14 6 0 0 0-28 0v10a14 6 0 0 0 28 0V11"/></svg>Air Hockey</button><button type="button" data-game="pool"><svg viewBox="0 0 32 32"><path d="M3 16a13 13 0 1 0 26 0a13 13 0 1 0-26 0M12 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 20a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/></svg>Pool</button><button type="button" data-game="mines"><svg viewBox="0 0 32 32"><path d="M6 29V4l21 6-21 7"/></svg>Minesweeper</button><button type="button" data-game="bowling"><svg viewBox="0 0 32 32"><path d="M2 20a9 9 0 1 0 18 0a9 9 0 1 0-18 0M7 17h2m2-2h2m-4 6h2M22 29h6Q31 21 27 14Q25 11 28 6C29 0 19 0 21 6Q24 11 21 15L20 17M22 10h4"/></svg>Bowling</button><button type="button" data-game="darts"><svg viewBox="0 0 32 32"><path d="M27 14A12 12 0 1 1 18 5M22 16A7 7 0 1 1 16 10M15 17L28 4M22 10V6L28 1V5H31L26 10Z"/></svg>Darts</button><button type="button" data-game="pingpong"><svg viewBox="0 0 32 32"><path d="M5 26L10 20C-3 3 21 -4 27 9Q32 22 15 24L9 30Z M9 18L16 24M22 26a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/></svg>Ping Pong</button><button type="button" data-game="pinball"><svg viewBox="0 0 32 32"><path d="M3 29V12Q4 2 15 2Q29 2 29 12V29M4 23L13 28M28 23L19 28M10 13a5 5 0 1 0 10 0a5 5 0 1 0-10 0"/></svg>Orbit Pinball</button><button type="button" data-game="beerpong"><svg viewBox="0 0 32 32"><path d="M4 10H22L19 30H7ZM21 5a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/></svg>Beer Pong</button><button type="button" data-game="shuffleboard"><svg viewBox="0 0 32 32"><path d="M7 29V3H25V29ZM7 10H25M7 16H25M12 22a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/></svg>Shuffleboard</button>
             </div>
             <p class="eyebrow">Match</p>
             <h2 class="match-title">You vs Bekah</h2>
@@ -5566,7 +5566,7 @@ void main() {
 
         const modeSelect = document.getElementById("gameMode");
         const requestedMode = new URLSearchParams(location.search).get("game");
-        const arcade={bowling:"Bowling",darts:"Darts",pingpong:"Ping Pong","lucky": "Lucky Draw", "solitaire": "Solitaire", "fruit": "Fruit Match", "hockey": "Air Hockey", "pool": "Pool", "mines": "Minesweeper"};const tableModes={...arcade,dominoes:"Dominoes",mahjong:"Mahjong Solitaire",dice:"Shoot Dice"};
+        const arcade={pinball:"Orbit Pinball",beerpong:"Beer Pong",shuffleboard:"Shuffleboard",bowling:"Bowling",darts:"Darts",pingpong:"Ping Pong","lucky": "Lucky Draw", "solitaire": "Solitaire", "fruit": "Fruit Match", "hockey": "Air Hockey", "pool": "Pool", "mines": "Minesweeper"};const tableModes={...arcade,dominoes:"Dominoes",mahjong:"Mahjong Solitaire",dice:"Shoot Dice"};
         let extra=false;
         let mode = [...Object.keys(tableModes),"checkers","four","mancala","21","poker"].includes(requestedMode) ? requestedMode : "chess";
         let cardMode, mancala, four, draughts, variant, gameName;
@@ -9609,7 +9609,283 @@ function stage26(v){
  }
  return (s,...args)=>{update(s,...args);R.render(W,cam);v.c.drawImage(R.domElement,0,0,390,520)}
 }
+const new29=()=>['pinball','beerpong','shuffleboard'].includes(mode);
+const cups29=[[135,84],[195,84],[255,84],[164,128],[226,128],[195,178]];
+const bump29=[[108,131,26],[235,126,26],[171,207,29],[64,265,15],[282,265,15]];
+const walls29=[[12,490,12,76],[12,76,47,28],[47,28,294,28],[294,28,343,48],[343,48,375,92],[375,92,375,490],[343,113,343,490],[12,381,95,439],[343,381,259,439],[42,319,55,376],[55,376,106,408],[106,408,42,319],[304,319,291,376],[291,376,240,408],[240,408,304,319],[42,193,66,218],[309,193,284,218]];
+function flipper29(s,i){
+ const x=i?259:95,a=.43-s.flip[i]*1.03;
+ return [x,439,x+(i?-1:1)*71*Math.cos(a),439+71*Math.sin(a)]
+}
+function init29(s){
+ Object.assign(s,{actor:0,seq:0,score:[0,0],turn:0,fx:0,wait:0});
+ if(mode==='pinball')Object.assign(s,{flip:[0,0],keys:0,lit:0,flash:-1});
+ if(mode==='beerpong')s.cups=[63,63];
+ if(mode==='shuffleboard')Object.assign(s,{discs:[],round:1,starter:0})
+}
+function act29(s,w,x,y=0,z=0){
+ if(w!==s.actor||![x,y,z].every(Number.isFinite))return;
+ if(mode==='pinball'){
+   s.keys=x&3;
+   if(y&&!s.ball)s.ball={x:359,y:448,u:0,v:-849-limit25(y,0,1)*160};
+   return
+ }
+ if(s.moving||s.wait>0)return;
+ if(mode==='beerpong')s.shot={x:limit25(x,18,372),y:limit25(y,38,250),t:0};
+ else s.discs.push({x:limit25(x,107,283),y:462,u:limit25(y,-120,120),v:-limit25(z,90,530),w});
+ s.moving=true;s.seq++;syncArc()
+}
+function pin29(s,dt){
+ const b=s.ball;
+ const vel=s.flip.map((f,i)=>{s.flip[i]=limit25(f+(s.keys&(1<<i)?14:-9)*dt,0,1);return (s.flip[i]-f)/dt});
+ if(!b)return;
+ b.v+=665*dt;b.x+=b.u*dt;b.y+=b.v*dt;
+ function collide(x,y,r,k,boost=0){
+   let dx=b.x-x,dy=b.y-y,d=Math.hypot(dx,dy)||.001;
+   if(d>=r)return false;
+   dx/=d;dy/=d;b.x=x+dx*r;b.y=y+dy*r;
+   let dot=b.u*dx+b.v*dy;
+   if(dot>=boost)return false;
+   b.u+=dx*((1+k)*-dot+boost);b.v+=dy*((1+k)*-dot+boost);return true
+ }
+ function rail([x,y,X,Y],i){
+   let a=X-x,c=Y-y,t=limit25(((b.x-x)*a+(b.y-y)*c)/(a*a+c*c),0,1),bat=i>=walls29.length;
+   let sling=i===11||i===14;
+   if(collide(x+a*t,y+c*t,bat?16:11,bat?.58:.84,bat&&b.y<y+c*t?Math.max(0,vel[i-walls29.length])*t*49:0)&&sling){b.v-=154;s.score[s.actor]+=25}
+ }
+ walls29.forEach(rail);
+ if(b.x<343&&b.y<116)b.gate=1;
+ if(b.gate)rail([343,92,343,123],6);
+ for(let j=0;j<2;j++)rail(flipper29(s,j),walls29.length+j);
+ bump29.forEach(([x,y,r],i)=>{
+   if(collide(x,y,r+8,1.02)){
+     let k=limit25(570/(Math.hypot(b.u,b.v)||1),1,5);b.u*=k;b.v*=k;
+     s.score[s.actor]+=100;s.flash=i;s.fx=.2;s.lit|=1<<i;
+     if(s.lit===31){s.score[s.actor]+=1500;s.lit=0;s.fx=.55;s.flash=5}
+   }
+ });
+ const speed=Math.hypot(b.u,b.v);if(speed>1040){b.u*=1040/speed;b.v*=1040/speed}
+ if(b.x>343&&b.y>448&&b.v>0){b.y=448;b.v=-910}
+ if(b.y>515||b.y<0||b.x<0||b.x>390){
+   s.ball=null;s.turn++;s.seq++;s.keys=0;
+   if(s.turn>=(online15()?6:3))end15(online15()?(s.score[0]===s.score[1]?-1:s.score[0]>s.score[1]?0:1):2);
+   else if(online15())s.actor=1-s.actor
+ }
+}
+function zone29(y){return y<25.5?4:y<75?3:y<132?2:y<269?1:0}
+function slide29(s,dt){
+ let p=s.discs;
+ for(let a of p){
+   a.x+=a.u*dt;a.y+=a.v*dt;
+   let f=Math.max(0,1-277*dt/(Math.hypot(a.u,a.v)||1));a.u*=f;a.v*=f
+ }
+ for(let i=0;i<p.length;i++)for(let b of p.slice(i+1)){
+   let a=p[i],x=b.x-a.x,y=b.y-a.y,d=Math.hypot(x,y)||.001;if(d>=31)continue;
+   x/=d;y/=d;let f=(31-d)*.5;
+   a.x-=x*f;a.y-=y*f;b.x+=x*f;b.y+=y*f;
+   let q=Math.max(0,((a.u-b.u)*x+(a.v-b.v)*y)*.94);
+   a.u-=x*q;a.v-=y*q;b.u+=x*q;b.v+=y*q
+ }
+ s.discs=p=p.filter(a=>a.x>=90&&a.x<=300&&a.y>=12&&a.y<=497);
+ if(p.some(a=>a.u||a.v))return;
+ s.discs=p=p.filter(a=>zone29(a.y));s.turn++;s.actor=1-s.actor;s.moving=false;s.seq++;
+ if(s.turn===8){
+   p.sort((a,b)=>a.y-b.y);
+   const w=p[0]?.w??s.starter,cut=p.find(a=>a.w!==w)?.y??500;
+   s.earned=p.filter(a=>a.y<cut).reduce((n,a)=>n+zone29(a.y),0);
+   s.score[w]+=s.earned;s.actor=s.starter=w;s.wait=2.1;
+   if(s.score[w]>=15)end15(w)
+ }
+ syncArc()
+}
+function step29(s,dt){
+ s.fx=Math.max(0,s.fx-dt);
+ if(mode==='pinball')return pin29(s,dt);
+ if(s.wait>0){s.wait-=dt;if(s.wait<=0&&mode==='shuffleboard'){s.discs=[];s.round++;s.turn=0;s.seq++;syncArc()}return}
+ if(!s.moving)return;
+ if(mode==='shuffleboard')return slide29(s,dt);
+ const b=s.shot;b.t+=dt;
+ if(b.t<.99)return;
+ let w=s.actor,i=cups29.findIndex(([x,y],i)=>(s.cups[1-w]>>i&1)&&Math.hypot(x-b.x,(y-b.y)*1.36)<19);
+ s.hit=i>=0;s.fx=.85;
+ if(s.hit){s.score[w]++;s.cups[1-w]&=~(1<<i);if(!s.cups[1-w])end15(w)}
+ s.turn++;s.actor=1-w;s.shot=null;s.moving=false;s.wait=.88;s.seq++;syncArc()
+}
+function target29(v,t){
+ let [x,y]=v.aim;
+ return [x+13*Math.sin(t/208),y-45+10*Math.cos(t/166)]
+}
+function slideAim29(v){
+ let [x,y]=v.aim,d=Math.max(90,v.down[1]-y);
+ return [v.down[0],(x-v.down[0])/d*234,Math.min(530,Math.max(90,(v.down[1]-y)*1.55))]
+}
+function paint29(s,el){
+ if(view25){view25.received=performance.now();if(s.done)draw29(view25,s);return}
+ el.className='sports25 '+mode;
+ el.innerHTML='<header></header><canvas width="780" height="1040"></canvas><footer></footer>';
+ let can=el.children[1],v=view25={can,c:can.getContext('2d'),el,last:performance.now(),pointers:new Map(),ai:0,keys:0};
+ const xy=e=>{let r=can.getBoundingClientRect();return [(e.clientX-r.left)*390/r.width,(e.clientY-r.top)*520/r.height]};
+ const keys=(id,k)=>{if(k)v.pointers.set(id,k);else v.pointers.delete(id);v.keys=[...v.pointers.values()].reduce((a,b)=>a|b,0);if(arc.actor===seat())input15(v.keys,0)};
+ const launch=()=>{if(v.start!=null){input15(v.keys,.2+Math.min(.8,(performance.now()-v.start)/900));v.start=null}};
+ can.onpointerdown=e=>{
+   if(arc.actor!==seat()||arc.done||arc.moving||arc.wait>0)return;
+   can.setPointerCapture(e.pointerId);
+   let a=xy(e);
+   if(mode==='pinball'){
+     if(!arc.ball){v.start=performance.now();v.plunger=e.pointerId}
+     else keys(e.pointerId,a[0]<195?1:2)
+   }else if(e.isPrimary)v.down=v.aim=a
+ };
+ can.onpointermove=e=>{if(v.down&&e.isPrimary)v.aim=xy(e)};
+ can.onpointerup=e=>{
+   if(mode==='pinball'){keys(e.pointerId,0);if(v.plunger===e.pointerId)launch()}
+   else if(v.down&&e.isPrimary){
+     v.aim=xy(e);
+     if(mode==='beerpong')input15(...target29(v,performance.now()));
+     else if(v.down[1]-v.aim[1]>18)input15(...slideAim29(v));
+     v.down=v.aim=null
+   }
+ };
+ can.onpointercancel=e=>{v.down=v.aim=v.start=null;if(mode==='pinball')keys(e.pointerId,0)};
+ if(mode==='pinball'){
+   const key=e=>{
+     if(e.target.matches('input,select,textarea,button:focus-visible')||arc.done||arc.actor!==seat())return;
+     let k=['ArrowLeft','KeyZ'].includes(e.code)?1:['ArrowRight','Slash'].includes(e.code)?2:0;
+     if(!k&&e.code!=='Space')return;e.preventDefault();if(e.repeat)return;
+     if(k)keys(e.code,e.type==='keydown'?k:0);
+     else if(e.type==='keyup')launch();else if(!arc.ball)v.start=performance.now()
+   };
+   const blur=()=>{v.pointers.clear();v.start=null;keys('reset',0)};
+   for(let n of ['keydown','keyup'])window.addEventListener(n,key);window.addEventListener('blur',blur);
+   v.free=()=>{for(let n of ['keydown','keyup'])window.removeEventListener(n,key);window.removeEventListener('blur',blur)}
+ }
+ function loop(t){
+   if(view25!==v||!can.isConnected||!arc||arc.done)return;
+   let s=arc,dt=limit25((t-v.last)/1000,0,.1);v.last=t;
+   if(!seat()){
+     v.acc=(v.acc||0)+dt;
+     while(v.acc>=1/240&&!s.done){step29(s,1/240);v.acc-=1/240}
+     if(!online15()&&s.actor===1&&!s.moving&&s.wait<=0&&!s.done&&(v.ai+=dt)>1.12){
+       v.ai=0;
+       let error=[1,.61,.31][['easy','mid','pro'].indexOf(level)],rand=()=>Math.random()*2-1;
+       if(mode==='beerpong'){
+         let list=cups29.filter((a,i)=>s.cups[0]>>i&1),[x,y]=list[Math.floor(Math.random()*list.length)];
+         act29(s,1,x+rand()*38*error,y+rand()*31*error)
+       }else{
+         let a=s.discs.filter(p=>!p.w).sort((a,b)=>a.y-b.y)[0];
+         act29(s,1,a?.x??195+rand()*75,rand()*42*error,a?498:479+rand()*55*error)
+       }
+     }
+     const active=s.moving||s.ball||s.wait>0||s.keys||s.fx>0;
+     if(online15()&&!congested24()&&(t-(v.sent||0)>(active?30:650)||v.recent&&!active)||s.done&&!v.ended){v.sent=t;v.ended=s.done;syncArc()}v.recent=!!active
+   }
+   if(seat()&&v.received){
+     let age=limit25((t-v.received)/1000,0,.045),predict=b=>({...b,x:b.x+b.u*age,y:b.y+b.v*age});
+     if(s.ball)s={...s,ball:predict(s.ball)};
+     else if(s.shot)s={...s,shot:{...s.shot,t:s.shot.t+age}};
+     else if(s.moving&&s.discs)s={...s,discs:s.discs.map(predict)}
+   }
+   draw29(v,s);if(!s.done)frame25=requestAnimationFrame(loop)
+ }
+ frame25=requestAnimationFrame(loop)
+}
+function draw29(v,s){
+ let c=v.c,me=seat(),mine=s.actor===me,solo=!online15(),foe=solo?'Bekah':'Opponent',t=performance.now(),gold='#ffda79',ice='#74faff',red='#ff4769',navy='#081226',white='#f8fcff';
+ c.setTransform(2,0,0,2,0,0);
+ const rect=(x,y,w,h,f,r=0)=>{c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()};
+ const line=(x,y,a,b,f,w=2)=>{c.strokeStyle=f;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.stroke()};
+ const dot=(x,y,r,f,h=r)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,r,h,0,0,7);c.fill()};
+ const label=(x,y,msg,n,col=white)=>{c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.font='bold '+n+'px system-ui';c.fillText(msg,x,y)};
+ const grad=(x,y,a,b,...cols)=>{let g=c.createLinearGradient(x,y,a,b);cols.forEach((k,i)=>g.addColorStop(i/(cols.length-1),k));return g};
+ const ball=(x,y,r,f)=>{let g=c.createRadialGradient(x-r*.34,y-r*.43,0,x,y,r);g.addColorStop(0,white);g.addColorStop(.6,f);g.addColorStop(.85,'#445269');g.addColorStop(1,white);dot(x,y,r,g)};
+ const head=v.el.firstChild,foot=v.el.lastChild;
+ let title='You   '+s.score[me]+'    •    '+foe+'   '+s.score[1-me],tip='';
+ rect(0,0,390,520,grad(0,0,390,520,'#0a152c','#232348','#071222'));
+ if(mode==='pinball'){
+   if(solo){
+     if(v.best==null){v.best=0;try{v.best=+localStorage.orbit29||0}catch{}}
+     if(s.score[0]>v.best){v.best=s.score[0];try{localStorage.orbit29=v.best}catch{}}
+     title='Score   '+s.score[0]+'     •     Best   '+v.best
+   }
+   for(let i=0;i<220;i++)dot((i*73.3)%390,(i*i*3.7)%520,i%3*.43+.2,i%6?'#b9dfff88':white);
+   dot(165,282,55,grad(132,245,195,322,'#fea77b','#af447a','#322552'));
+   c.save();c.translate(165,282);c.rotate(-.31);c.beginPath();c.ellipse(0,0,92,13,0,0,Math.PI);c.strokeStyle='#ffd79e';c.lineWidth=5;c.stroke();c.restore();
+   label(171,62,'O R B I T   2 9',21,gold);label(170,84,'LIGHT ALL FIVE   +1500',10,ice);
+   for(let i=0;i<3;i++)dot(137+i*35,363,7,i<3-Math.floor(s.turn/(solo?1:2))?gold:'#343554');
+   for(let [x,y,a,b] of walls29){line(x,y,a,b,'#07132a',11);line(x,y,a,b,'#225482',7);line(x,y,a,b,ice,2)}
+   for(let d of [1,-1]){
+     let x=d===1?64:282;
+     for(let j=0;j<3;j++)line(x+d*j*5,369+j*8,x+d*(j*5+8),373+j*8,red,4)
+   }
+   bump29.forEach(([x,y,r],i)=>{
+     let f=s.flash===i&&s.fx>0?white:s.lit>>i&1?gold:i%2?ice:red;
+     c.shadowBlur=19;c.shadowColor=f;dot(x,y,r,f);c.shadowBlur=0;dot(x,y,r-3,navy);dot(x,y,r-6,grad(x,y-r,x,y+r,f,navy));
+     label(x,y,'✦',r,white)
+   });
+   for(let j=0;j<2;j++){
+     let [x,y,a,b]=flipper29(s,j);line(x,y,a,b,red,17);line(x,y-2,a,b-2,'#ffcaab',10);dot(x,y,5,navy)
+   }
+   for(let i=0;i<5;i++)dot(114+28*i,329,4,(s.lit>>i&1)?gold:'#292440');
+   let charge=v.start==null?0:limit25((t-v.start)/720,0,1);
+   rect(352,457+22*charge,14,38,gold,5);
+   let b=s.ball||{x:359,y:448+22*charge};
+   ball(b.x,b.y,8,'#aabed6');
+   if(!s.ball||s.flash===5&&s.fx)label(174,395,s.ball?'JACKPOT':mine?'HOLD & RELEASE':foe.toUpperCase(),13,gold);
+   label(92,495,'◀  LEFT',13,ice);label(256,495,'RIGHT  ▶',13,ice);
+   tip=mine?s.ball?'Tap either side or use ← and →':'Hold anywhere or Space to launch':'Opponent is playing'
+ }else if(mode==='beerpong'){
+   c.beginPath();c.moveTo(55,25);c.lineTo(335,25);c.lineTo(430,520);c.lineTo(-40,520);c.closePath();c.fillStyle=grad(0,30,0,520,'#103546','#217469','#103546');c.fill();
+   for(let d of [-1,1])line(195+d*136,30,195+d*230,520,ice,4);
+   line(22,264,368,264,'#e3fff89c',3);dot(195,264,51,'#ffffff1c',35);label(195,264,'FLASHBACK',13,'#c1fff5');
+   function cup(x,y,r,blue){
+     dot(x+6,y+20,r+2,'#001a2599',r*.68);
+     rect(x-r+4,y,r*2-8,26,blue?'#184ba0':'#9d1234',9);
+     dot(x,y+12,r-2,blue?'#287bee':'#f92c48',r*.65);
+     dot(x,y,r,white,r*.69);dot(x,y,r-3,blue?'#0b3172':'#82132c',r*.69-3);dot(x,y+4,r-7,'#db8b2a',r*.43);
+     dot(x-4,y+1,r*.34,'#ffde9488',2)
+   }
+   for(let i=0;i<6;i++){let [x,y]=cups29[i];if(s.cups[1-me]>>i&1)cup(x,y,26,false)}
+   for(let i=5;i>=0;i--){let [x,y]=cups29[i];if(s.cups[me]>>i&1)cup(195+(x-195)*1.35,547-y*1.26,34,true)}
+   if(s.shot){
+     let a=s.shot,u=Math.min(1,a.t/.85),x=mine?a.x:195+(a.x-195)*1.35,y=mine?a.y:547-a.y*1.26;
+     let h=(mine?505:30)*(1-u)+y*u;
+     dot(195+(x-195)*u,h,10,'#0005',4);ball(195+(x-195)*u,h-540*u*(1-u),mine?14-6*u:8+6*u,white)
+   }else if(v.aim&&mine){
+     let [x,y]=target29(v,t);dot(x,y,12,'#fff6');dot(x,y,3,white);
+     for(let d of [-1,1]){line(x+7*d,y,x+18*d,y,gold);line(x,y+7*d,x,y+18*d,gold)}
+   }else if(mine)ball(195,499,14,white);
+   if(s.fx>0){rect(116,241,158,44,navy,14);label(195,264,s.hit?'SINK!':'MISS',21,gold)}
+   tip=s.wait>0?'Next throw in a moment':mine?'Aim just below a cup · Release to toss':foe+' to throw'
+ }else{
+   rect(64,0,262,520,grad(64,0,326,0,'#a66233','#432011','#180e0b','#532918','#ad6b35'),12);rect(74,0,242,520,'#0c1422');
+   rect(90,10,210,490,grad(90,0,300,0,'#ce843b','#ffe1a3','#e6a85d'),2);
+   for(let j=0;j<15;j++){rect(90+j*14,10,1,490,'#6c33193a');for(let i=0;i<15;i++)rect(90+j*14+i*.84,10+(i*31+j*81)%360,.6,130,'#8e542622')}
+   for(let y of [90,147,284])line(90,y,300,y,'#76372c',2);
+   for(let [y,n] of [[50,3],[118,2],[208,1]])label(195,y,n,31,'#773515b0');
+   label(195,301,'F O U L   L I N E',10,'#6f431d');
+   label(195,365,'FLASHBACK',16,'#6b411c66');
+   function puck(x,y,w){
+     let col=w===me?'#166be9':'#d32245';dot(x+2,y+4,17,'#27170c66');dot(x,y+2,16,'#303444');dot(x,y,16,grad(x-15,y,x+15,y,'#687283',white,'#747882',white));dot(x,y,13,col);dot(x,y,9,'#0002');dot(x-3,y-6,6,'#fff7',2)
+   }
+   for(let a of s.discs)puck(a.x,a.y,a.w);
+   if(!s.moving&&mine&&s.wait<=0&&!s.done){
+     let x=195;
+     if(v.down){let [a,u,z]=slideAim29(v);x=limit25(a,107,283);let d=Math.hypot(z,u)/554;
+       for(let j=1;j<=16;j++)dot(x+limit25(u,-120,120)*d*j/16,462-z*d*j/16,2.5,navy);
+       label(195,397,Math.round(z/530*100)+'%',15,navy)}
+     puck(x,462,me)
+   }
+   for(let i=0;i<4;i++){dot(41,184+i*48,10,i<4-Math.floor((s.turn+(s.starter===me?1:0))/2)?'#267bfa':'#374058');dot(349,184+i*48,10,i<4-Math.floor((s.turn+(s.starter!==me?1:0))/2)?red:'#374058')}
+   if(s.wait>0){rect(90,225,210,48,navy);label(195,249,(mine?'You':foe)+'  +'+s.earned,19,gold)}
+   tip='Round '+s.round+' · '+(mine?'Drag up to set power':foe+' to slide')
+ }
+ if(head.textContent!==title)head.textContent=title;if(foot.textContent!==tip)foot.textContent=tip
+}
+
 const rules25={
+ pinball:"Orbit 29 · Hold anywhere or Space, then release to launch. Tap the left or right side or use arrow keys for flippers. Light all five stars for a 1,500 point jackpot. Three balls each. Beat your best solo or alternate turns online.",
+ beerpong:"Six cups each. Aim below a red cup and time your release as the sight moves. Each player throws once per turn. Clear all six first to win.",
+ shuffleboard:"Drag upward from the bottom to set direction and power. Release to slide. Four pucks each. Knock opponents off or slide past them. Only pucks beyond the closest opposing puck score. Fully cross each line for 1, 2 or 3. A puck hanging over the far edge scores 4. First to 15 wins.",
  bowling:"Ten frames. Drag the ball sideways to line up, then flick toward the pins. The direction and speed of your swipe set the delivery. Curve your swipe for a hook or adjust the hook slider. The dots preview the path. A strike adds your next two rolls, a spare adds one. The tenth frame includes bonus rolls.",
  darts:"301 · Aim by holding and dragging, then release to throw. Time the release to steady your sight. The narrow inner ring triples a number, the outer ring doubles it. Outer bull scores 25, center bull scores 50. Finish on a double or center bull. Going below zero, leaving one, or finishing on a single or triple resets the whole three-dart visit.",
  pingpong:"Move the paddle sideways with the mouse or drag anywhere on the table. Tap to serve. Meet the ball after one bounce to return automatically. Swipe near contact. Up adds topspin and speed, down adds backspin for a softer bounce, and sideways swipes curve the ball. Serve changes every two points, then every point at 10–10. First to 11, win by two."
@@ -9622,6 +9898,7 @@ function pins25(){
  return pins
 }
 function init25(s){
+ if(new29())return init29(s);
  if(mode==='bowling')Object.assign(s,{rack:pins25(),frames:[[[]],[[]]],last:0});
  if(mode==='darts')Object.assign(s,{score:[301,301],start:301,marks:[],visits:[],last:0});
  if(mode==='pingpong')Object.assign(s,{bat:[0,0],target:[0,0],swing:[0,0],push:[0,0],lift:[0,0],rally:0,server:0,wait:0});
@@ -9693,6 +9970,7 @@ function recordDart25(s,x,y){
  }
 }
 function action25(s,w,x,y,z,k){
+ if(new29())return act29(s,w,x,y,z);
  if(!Number.isFinite(x))return;
  if(mode==='pingpong'){
    s.target[w]=limit25(x,-.97,.97);
@@ -9770,6 +10048,7 @@ function stepPing25(s,dt){
  if(Math.abs(b.y)>1.68)point25(s,b.bounces===bounce?b.w:1-b.w)
 }
 function paint25(s,el){
+ if(new29())return paint29(s,el);
  if(!view25){
    el.className='sports25 '+mode;
    el.innerHTML='<header></header><canvas width="900" height="1200"></canvas><footer></footer>';
@@ -10389,8 +10668,8 @@ function paint15(){
  }
  if(s.done&&!gameOver){
  gameOver=true;let r=s.w===-1?'draw':s.w===2||s.w===me?'win':'loss';
- reportJob=setTimeout(()=>{reportResultEl.className='report-result '+r;reportResultEl.textContent=r==='win'?'You win!':r==='draw'?'Draw':mode==='mines'?'Mine hit!':'You lost';
- reportNoteEl.textContent=mode==='pool'?poolLabel20(s,me):gameName+(sports()||game25()||mode==='fruit'?' · '+s.score[me]+' – '+s.score[other]:mode==='lucky'?' · '+types15[grade15(s.h[me])[0]]+' vs '+tip:'');
+ reportJob=setTimeout(()=>{reportResultEl.className='report-result '+r;reportResultEl.textContent=mode==='pinball'&&!online15()?'Final score '+s.score[0]:r==='win'?'You win!':r==='draw'?'Draw':mode==='mines'?'Mine hit!':'You lost';
+ reportNoteEl.textContent=mode==='pinball'&&!online15()?'Orbit 29':mode==='pool'?poolLabel20(s,me):gameName+(sports()||game25()||mode==='fruit'?' · '+s.score[me]+' – '+s.score[other]:mode==='lucky'?' · '+types15[grade15(s.h[me])[0]]+' vs '+tip:'');
  gameReportEl.classList.add('compact-result');gameReportEl.hidden=false;celebration(r)},1400)
  }
 }
