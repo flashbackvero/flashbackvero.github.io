@@ -918,6 +918,85 @@
       #felt #cardActions button{box-shadow:0 2px 0 #302414,0 4px 9px #12090477}
       @container (max-height:540px){#felt .seatLabel,#feltStatus{padding:2px 9px}#feltTitleWrap{padding:3px 10px}#felt .feltLayout{height:98cqh;--cw:min(12.2cqh,15cqw)}body[data-mode="21"] #felt .feltLayout{--cw:min(17cqh,19cqw)}}
       @container (max-width:480px){#feltTitleWrap{padding:4px 9px}body[data-mode="21"] #shoe{right:6%}#felt .seatLabel{font-size:10px}}
+      #gameMode{grid-template-columns:repeat(3,minmax(0,1fr))}
+      #gameMode button{flex-direction:column;padding:6px 1px;gap:4px;font-size:clamp(10px,1vw,12px);text-align:center}
+      #gameMode svg{width:19px;height:19px}
+      body.table-game #felt,body:not(.table-game) #moreGames,body:is([data-mode=mahjong],[data-mode=dice]) .difficulty :is(.eyebrow,.segmented){display:none!important}
+      #moreGames{position:absolute;inset:0;margin:auto;width:min(100%,130vh);z-index:4;container-type:size;color:#fff6df;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;isolation:isolate}
+      #moreGames button{touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+      #moreGames button:disabled{cursor:default;opacity:1}
+      .gameTag,.gameAction,.howPlay{background:linear-gradient(#183d32,#0a201b);color:#fff1d1;border:1px solid #d5af6b;border-radius:24px;padding:9px 16px;font:600 clamp(12px,1.85cqh,17px) Arial;box-shadow:0 3px 7px #13070070;text-align:center}
+      .gameTag{max-width:78%;padding:7px 14px}
+      .gameAction{border-radius:10px;color:#382308;background:linear-gradient(#ffe4a3,#ecbb66);min-width:68px;min-height:40px}
+      #moreGames .gameAction:disabled{color:#ddd;background:#30332e}
+      .howPlay{position:absolute;top:3%;right:3%;width:35px;height:35px;padding:0;font:bold 20px Georgia}
+      .miniActions{display:flex;gap:10px;justify-content:center}
+      .miniActions:empty{display:none}
+      #tableHelp{width:min(400px,92vw);background:#14382e;color:#fff9e3;border:1px solid #fbc778;border-radius:20px;padding:26px;font:16px/1.55 Arial}
+      #tableHelp::backdrop{background:#03120ec9}
+      #tableHelp h2{font:bold 26px Georgia;color:#ffdb90;margin:0}
+      .pipFace{position:relative;display:block;width:100%;height:100%}
+      .pipFace i{position:absolute;translate:-50% -50%;background:radial-gradient(at 60% 78%,#505455,#111616 62%,#000);box-shadow:0 1px #fffd;border-radius:50%;width:19%;aspect-ratio:1}
+      .bone{display:flex;width:100%;aspect-ratio:2;background:linear-gradient(145deg,#fffef9,#f6efd8 62%,#ded2b8);border-radius:8% / 15%;position:relative;box-shadow:inset 0 0 0 1px #8d806655,0 2px #baaa8e,0 4px #8b7859,1px 6px 5px #13070088}
+      .bone:before,.bone:after{content:"";position:absolute;inset:9% 49.3%;background:#655b49}
+      .bone:after{inset:auto;width:7%;aspect-ratio:1;left:46.5%;top:43%;border-radius:50%;background:radial-gradient(at 32% 25%,#ffefae,#be8d3f 55%,#3b2205);box-shadow:0 1px 2px #27160299}
+      .bone .pipFace{width:50%}
+      .rival{display:flex;justify-content:center;height:min(9cqh,14cqw);gap:min(.8cqw,8px);width:85%;align-items:center}
+      .rival i,.rival>div{flex:0 1 min(4cqh,7cqw);aspect-ratio:1/2}
+      .rival i{border-radius:15% / 8%;background:linear-gradient(135deg,#36554b,#112e2a);box-shadow:inset 0 0 0 2px #dbc283,inset 0 0 0 4px #22433c,0 3px #604d2c,1px 6px 5px #0007}
+      .rival>div .bone,.handBone .bone{width:200%;transform:rotate(90deg);transform-origin:25% 50%;flex:none}
+      .chainSpace{width:100%;height:37cqh;display:grid;place-items:center}
+      .chain{position:relative}
+      .laid{position:absolute;translate:-50% -50%}
+      .emptyLine{padding:22px;border:1px dashed #ffe9a9b8;color:#fff8e5;border-radius:13px;background:#28190977;font:italic 17px Georgia}
+      .handRack{display:flex;flex-wrap:wrap;justify-content:center;gap:min(1.1cqw,10px);max-width:min(94cqw,110cqh);border-radius:14px;padding:10px 12px 14px;background:linear-gradient(#20140ef2,#59331e);box-shadow:0 4px #321d10,inset 0 2px #b68452,0 8px 10px #160a0688}
+      .handBone{display:block;width:min(calc(78cqw / var(--slots)),6cqh);aspect-ratio:1/2;background:none;padding:0;border:0;transition:translate .18s}
+      .handBone:disabled{filter:brightness(.74)}
+      .handBone:enabled:hover,.handBone.chosen{translate:0 -10%;filter:drop-shadow(0 0 5px #ffd755)}
+      .mahView{width:100%;height:min(78cqw,65cqh);display:flex;align-items:center;justify-content:center;overflow:auto;overscroll-behavior:contain}
+      .turtle{position:relative;flex:none;aspect-ratio:1.31;width:min(96cqw,81cqh)}
+      .mahView.zoomed{align-items:flex-start;justify-content:flex-start}
+      .zoomed .turtle{width:max(730px,127cqw);margin:14px}
+      .mahTile{position:absolute;padding:0;background:linear-gradient(135deg,#fffef4,#f6efd8 70%,#e3d5b9);box-shadow:inset 0 0 0 .7px #bdae8b,1px 2px #c5ad80,1.5px 4px #146351,2px 5px #06392e,3px 6px 5px #1a0d0977;border:none;border-radius:11%;width:6.38%;height:10.88%;line-height:0}
+      .mahTile svg{width:100%;height:100%;pointer-events:none}
+      .mahTile:disabled{filter:brightness(.88)}
+      .mahTile:enabled:hover{background:#ffe7ad}
+      .mahTile.chosen,.mahTile.marked{background:#ffe598;outline:2px solid #ffb52a;outline-offset:-2px;translate:0 -6%;filter:drop-shadow(0 0 4px #ffbb32)}
+      .mahTile.marked{background:#92f3d0;outline-color:#07b798}
+      .craps{--die:min(17cqw,12cqh);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;width:min(88cqw,91cqh);height:min(65cqh,102cqw);background:radial-gradient(ellipse at 48% 39%,#238261,#095139 62%,#073b2f);border-radius:14% / 16%;border:5px solid #372217;box-shadow:inset 0 0 16px #001b13,0 0 0 2px #d1a364,0 6px #321d0d,0 10px 14px #1d100788}
+      .craps:before{content:"";position:absolute;inset:4%;border-radius:11% / 14%;border:1px solid #ffe1a590;pointer-events:none}
+      .pointRow{display:flex;border:1px solid #ffebb2a8;width:77%;border-radius:5px}
+      .pointRow b{flex:1;text-align:center;padding:1.3cqh 0;font:bold min(4.7cqw,3cqh) Georgia}
+      .pointRow b+b{border-left:1px solid #ffebb2a8}
+      .pointRow .point{color:#10271c;background:#ffda87}
+      .passTitle{font:bold min(5cqw,3cqh) Georgia;letter-spacing:.22em;color:#ffe3a6}
+      .rollArea{display:flex;gap:calc(var(--die)*.83);padding:calc(var(--die)*.33) 0;perspective:950px}
+      .dieBox,.toss,.die3{width:var(--die);height:var(--die);position:relative;transform-style:preserve-3d}
+      .dieBox:before{content:"";position:absolute;inset:12% -12% -21% 6%;background:#001008a3;filter:blur(6px);border-radius:24%}
+      .die3>div{position:absolute;inset:0;backface-visibility:hidden;border-radius:10%;background:linear-gradient(145deg,#ff574a,#c10b1a 60%,#8c0413);box-shadow:inset 0 0 0 1px #ffb49788,inset 1px 2px 3px #ffe4d377}
+      .die3 i{background:radial-gradient(at 60% 70%,white,#fff2cf 66%,#c6b7a5);box-shadow:inset 1px 1px 2px #541315aa,0 1px 2px #580315}
+      .rolling .toss{animation:diceThrow 1s both}
+      .rolling .dieBox+div .toss{animation-delay:.03s;animation-direction:normal;--drift:32%}
+      @keyframes diceThrow{0%{transform:translate3d(var(--drift,-32%),60%,0) rotateX(-540deg) rotateY(-390deg)}35%{transform:translate3d(0,-38%,75px) rotateX(-270deg) rotateY(-200deg)}61%{transform:translate3d(0,4%,0) rotateX(-100deg) rotateY(-80deg)}76%{transform:translate3d(0,-12%,22px) rotateX(-42deg) rotateY(-35deg)}89%{transform:translate3d(0,0,0) rotateX(-10deg)}96%{transform:translate3d(0,-3%,4px) rotateX(3deg)}100%{transform:none}}
+      .rollTotal{min-height:1.3em;font:bold min(6cqw,4cqh) Georgia}
+      .passRule{font:600 min(4.3cqw,2.6cqh) Arial;color:#fff0c2}
+      .laid.newBone{animation:tileIn .22s ease-out}@keyframes tileIn{from{opacity:.35;scale:1.13;transform:translateY(-20%)}to{opacity:1;scale:1;transform:none}}
+      @container(max-height:490px){.gameTag{padding:4px 10px}.gameAction{min-height:32px;padding:5px 10px}.chainSpace{height:30cqh}.craps{height:58cqh}.mahView{height:58cqh}}
+      .handBone{position:relative;display:block;flex:none}
+      .handBone .bone{position:absolute;left:0;top:0}
+      .handBone:enabled{box-shadow:0 0 0 1.5px #ffdc86;border-radius:14% / 7%}
+      .handBone:disabled{filter:brightness(.81)}
+      .mahTile{box-shadow:inset 0 0 0 .75px #a8936e,1px 2px #c5ad80,1.5px 4px #146351,2px 5px #06392e,3px 6px 6px #1a0d09aa}
+      .mahTile[data-raised]{box-shadow:inset 0 0 0 .75px #a8936e,1px 2px #c5ad80,1.5px 4px #146351,2px 5px #06392e,3px 5px 7px 2px #130d06bb}
+      .die3>div{border-radius:7%}
+      .die3:before,.die3:after{content:"";position:absolute;inset:1%;background:#980819;transform:translateZ(calc(var(--die)*.48))}
+      .die3:after{transform:translateZ(calc(var(--die)*-.48))}
+      .craps:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.13;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='156' height='156'%3E%3Cfilter id='f'%3E%3CfeTurbulence baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23f)' d='M0 0h156v156H0z'/%3E%3C/svg%3E");border-radius:inherit}
+      .mahView.zoomed .mahTile{touch-action:pan-x pan-y}
+      .turtle .mahTile:focus-visible{outline:3px solid #ffab16;outline-offset:-2px}
+      #gameChooser{max-height:94dvh;overflow:auto}
+      @media(max-width:420px){body[data-mode=mahjong] .brand-copy h1{font-size:clamp(10px,3.05vw,13px)}}
+      @container (max-height:420px){.gameTag{font-size:11px}.miniActions{gap:6px}.gameAction{min-height:28px}.craps{--die:10cqh}.mahView{height:53cqh}.turtle{width:min(93cqw,65cqh)}}
     </style>
   </head>
   <body>
@@ -966,6 +1045,7 @@
         <section class="board-stage" id="boardStage" aria-label="3D chess board">
           <div id="sceneMount" data-testid="chess-scene"></div>
 
+          <div id="moreGames"></div>
           <div id="felt"><div class="feltLayout">
             <button type="button" id="shoe" data-act="Hit" disabled aria-label="Draw a card"><span class="playing back"></span></button>
             <div id="chips" aria-hidden="true"><i style="--chip:#bb2734"></i><i style="--chip:#173754"></i><i style="--chip:#bb2734"></i></div>
@@ -1027,6 +1107,9 @@
               <button type="button" data-game="mancala"><svg viewBox="0 0 32 32"><rect x="1" y="6" width="30" height="20" rx="6"/><path d="M5 12v8M27 12v8"/><g fill="currentColor" stroke="none"><circle cx="10" cy="12" r="1.8"/><circle cx="16" cy="12" r="1.8"/><circle cx="22" cy="12" r="1.8"/><circle cx="10" cy="20" r="1.8"/><circle cx="16" cy="20" r="1.8"/><circle cx="22" cy="20" r="1.8"/></g></svg>Mancala</button>
               <button type="button" data-game="21"><svg viewBox="0 0 32 32"><rect x="8" y="4" width="17" height="24" rx="3"/><path d="M12 20l4-10 4 10m-6-4h5"/></svg>21</button>
               <button type="button" data-game="poker"><svg viewBox="0 0 32 32"><path d="M16 4Q-6 22 10 23L16 19L22 23Q38 22 16 4ZM16 19V28M11 28H21"/></svg>Poker</button>
+              <button type="button" data-game="dominoes"><svg viewBox="0 0 32 32"><rect x="8" y="2" width="16" height="28" rx="3"/><path d="M8 16H24M13 7h1m4 5h1M12 20h1m3 3h1m3 3h1" stroke-width="2.5"/></svg>Dominoes</button>
+              <button type="button" data-game="mahjong" aria-label="Mahjong Solitaire"><svg viewBox="0 0 32 32"><rect x="5" y="2" width="22" height="28" rx="4"/><path d="M10 10H22V20H10ZM16 6V25"/></svg>Mahjong</button>
+              <button type="button" data-game="dice"><svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="5"/><path stroke-width="3.4" d="M10 10h.1M22 10h.1M16 16h.1M10 22h.1M22 22h.1"/></svg>Shoot Dice</button>
             </div>
             <p class="eyebrow">Match</p>
             <h2 class="match-title">You vs Bekah</h2>
@@ -1087,6 +1170,7 @@
       <button id="cancelRoom">Back</button>
     </dialog>
 
+    <dialog id="tableHelp"><h2>How to play</h2><p id="tableRules"></p><form method="dialog"><button class="gameAction">Got it</button></form></dialog>
     <dialog id="gameChooser"><h2>Choose a game</h2><div id="choiceList"></div><button id="backToResult" type="button">Back</button></dialog>
     <script type="module">
       (async function () {
@@ -5246,20 +5330,24 @@ void main() {
 
         const modeSelect = document.getElementById("gameMode");
         const requestedMode = new URLSearchParams(location.search).get("game");
-        let mode = ["checkers","four","mancala","21","poker"].includes(requestedMode) ? requestedMode : "chess";
+        const tableModes={dominoes:"Dominoes",mahjong:"Mahjong Solitaire",dice:"Shoot Dice"};
+        let extra=false;
+        let mode = [...Object.keys(tableModes),"checkers","four","mancala","21","poker"].includes(requestedMode) ? requestedMode : "chess";
         let cardMode, mancala, four, draughts, variant, gameName;
         let forced = null, quiet = 0, positions = [], winning = [], drop = null;
         const sideName = side => cardMode?(side==="w"?"First":"Second"):mancala ? (side==="w"?"First":"Second") : four ? (side==="w"?"Coral":"Gold") : (side==="w"?"White":"Black");
         const boards=new Map();
         let tableGrain, inputEvents;
         function syncMode(){
-          cardMode=mode==="poker"||mode==="21";
+          extra=Object.hasOwn(tableModes,mode);
+          document.body.classList.toggle("table-game",extra);
+          cardMode=extra||mode==="poker"||mode==="21";
           document.body.classList.toggle("card-mode",cardMode);
-          document.querySelector(".moves-section .eyebrow").textContent=cardMode?"Hand history":"Moves";
-          document.getElementById("dismissResult").textContent=cardMode?"View hand":"View board";
+          document.querySelector(".moves-section .eyebrow").textContent=extra?"Game history":cardMode?"Hand history":"Moves";
+          document.getElementById("dismissResult").textContent=cardMode&&!extra?"View hand":"View board";
           document.querySelector(".match-title").textContent=cardMode&&mode==="21"?"You vs Dealer":"You vs Bekah";
           four=mode==="four"; draughts=mode==="checkers"; mancala=mode==="mancala"; variant=four||draughts||mancala;
-          gameName=cardMode?(mode==="21"?"21":"Poker"):mancala?"Mancala":four?"Four in a Row":draughts?"Checkers":"Chess";
+          gameName=extra?tableModes[mode]:cardMode?(mode==="21"?"21":"Poker"):mancala?"Mancala":four?"Four in a Row":draughts?"Checkers":"Chess";
           document.body.dataset.mode=mode;
           document.title="Knightfall "+gameName+" | Vero Flashback";
           document.querySelector("h1").textContent="Knightfall "+gameName;
@@ -5283,7 +5371,7 @@ void main() {
           else saveGame();
           switchBoard(next);
         };
-        const validGame=next=>["chess","four","checkers","mancala","poker","21"].includes(next);
+        const validGame=next=>[...Object.keys(tableModes),"chess","four","checkers","mancala","poker","21"].includes(next);
         // The host sequences switches so simultaneous requests cannot split the room.
         function changeRoomGame(r,next){
           if(!validGame(next)||next===mode)return;
@@ -5292,15 +5380,16 @@ void main() {
           r.round=round;switchBoard(next);
         }
         function startRematch(r){
-          if(!gameOver||cardMode||!r.live)return;
+          if(!gameOver||(cardMode&&!extra)||!r.live)return;
           if(r.side==="b")return send(r,{kind:"replayRequest"});
           const round=r.round+1;
           if(send(r,{kind:"replay",round})){
-            r.round=round;resetGame();playerLabels();
+            r.round=round;resetGame(true);playerLabels();
             if(!variant)updateStatus("You play White. Make the first move.");
           }
         }
         function switchBoard(next){
+          clearTableJobs();gs=null;gamesEl.replaceChildren();
           byId("gameChooser").close();
           activeGame++;
           shellEl.classList.remove("thinking");
@@ -7166,6 +7255,7 @@ void main() {
           r.closed=true;
           endLink(r);
           if (r.playing) {
+            if(extra&&!gameOver){clearTableJobs();gamesEl.innerHTML='<div class="gameTag">Disconnected · Leave game to play solo</div>';return;}
             byId("shoe").disabled=true;
             if(gameOver){
               reportNoteEl.textContent="Opponent disconnected. Play again starts a solo game.";
@@ -7226,6 +7316,7 @@ void main() {
           nearSideLabel.textContent="You";
           farSideLabel.textContent="Bekah";
           if(pick){
+            if(extra){clearTableJobs();gs=null;gamesEl.replaceChildren();}
             hideGameReport();
             if(cardMode){
               clearTimeout(cardTimer);tableState=null;
@@ -7319,8 +7410,8 @@ void main() {
             if(msg.kind==="switch" && r.side==="b" && msg.round===r.round+1 && validGame(msg.next)){
               r.round=msg.round;switchBoard(msg.next);return;
             }
-            if(msg.kind==="replay" && !cardMode && r.side==="b" && msg.round===r.round+1){
-              r.round=msg.round;resetGame();playerLabels();
+            if(msg.kind==="replay" && (!cardMode||extra) && r.side==="b" && msg.round===r.round+1){
+              r.round=msg.round;resetGame(true);playerLabels();
               if(!variant)updateStatus("You play Black. Waiting for White.");
               return;
             }
@@ -7328,6 +7419,7 @@ void main() {
             if(msg.kind==="replayRequest" && r.side==="w")return startRematch(r);
             if(msg.kind==="requestGame" && r.side==="w")return changeRoomGame(r,msg.next);
             if(msg.kind==="endJump" && !myTurn() && msg.ply===moveLog.length)return endJump(false);
+            if(extra)return tablePacket(r,msg);
             if(cardMode)return handleCardPacket(r,msg);
             if (msg.kind!=="move" || gameOver || myTurn() || msg.ply!==moveLog.length) return;
             const legal=(variant?optionsFor(board,turn,forced):allLegalMoves(board,turn)).find(m=>m.from===msg.from && m.to===msg.to);
@@ -7379,8 +7471,9 @@ void main() {
 
         let activeGame = 0;
         let initiative = .5;
-        function resetGame() {
+        function resetGame(repeat=false) {
           activeGame++;
+          if(extra)return startTableGame(repeat===true);
           if(cardMode){dealCards();return;}
           initiative = Math.random();
           forced=null;quiet=0;positions=[];winning=[];drop=pouring=null;
@@ -8672,6 +8765,329 @@ void main() {
           }
         }
 
+        // Table games use the same room, with the host resolving all moves.
+        const gamesEl=byId("moreGames");
+        let gs=null,chosen=-1,marked=[],zoomTiles=false,rolling=false,botJob,rollJob,reportJob;
+        const randomInt=n=>{
+          const u=new Uint32Array(1),limit=4294967296-4294967296%n;
+          do crypto.getRandomValues(u);while(u[0]>=limit);
+          return u[0]%n;
+        };
+        function shuffleSet(a){
+          for(let i=a.length-1;i>0;i--){const j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]];}
+          return a;
+        }
+        const domSet=Array.from({length:7},(_,a)=>Array.from({length:7-a},(_,k)=>[a,a+k])).flat();
+        const pipSum=hand=>hand.reduce((sum,id)=>sum+domSet[id][0]+domSet[id][1],0);
+        function domMoves(s){
+          const line=s.line,plays=[];
+          for(const id of s.hands[s.actor]){
+            const [a,b]=domSet[id];
+            if(!line.length){if(id===s.first)plays.push([id,1,a,b]);continue;}
+            const l=line[0][0],r=line.at(-1)[1];
+            if(a===l||b===l)plays.push([id,0,a===l?b:a,l]);
+            if(a===r||b===r)plays.push([id,1,r,a===r?b:a]);
+          }
+          return plays;
+        }
+        function dominoStart(){
+          const pool=shuffleSet(domSet.map((_,i)=>i)),hands=[pool.splice(0,7),pool.splice(0,7)];
+          const order=id=>{const [a,b]=domSet[id];return (a===b?200:0)+(a+b)*8+b;};
+          const first=hands.flat().sort((a,b)=>order(b)-order(a))[0];
+          return {hands,pool,line:[],first,actor:hands[0].includes(first)?0:1,passes:0};
+        }
+        function domPlay(s,id,end){
+          const moves=domMoves(s),me=s.actor,h=s.hands[me];
+          if(id===-1&&!moves.length){
+            if(s.pool.length){
+              h.push(s.pool.pop());s.log.push([me,-1]);return true;
+            }
+            s.log.push([me,-2]);s.passes++;
+          }else{
+            const m=moves.find(x=>x[0]===id&&x[1]===end);
+            if(!m)return false;
+            h.splice(h.indexOf(id),1);s.passes=0;
+            s.line[end?"push":"unshift"](m.slice(2));s.lastEnd=end;s.log.push([me,id]);
+          }
+          if(!h.length||s.passes===2){
+            s.done=true;const [a,b]=s.hands.map(pipSum);
+            s.winner=!h.length?me:a===b?-1:a<b?0:1;
+            s.points=Math.abs(a-b);
+          }
+          s.actor=1-me;return true;
+        }
+        // Coordinates in half-tile units include the side wings and the raised cap.
+        const turtle=[];
+        [12,8,10,12,12,10,8,12].forEach((len,r)=>{
+          for(let i=0;i<len;i++)turtle.push([2*i+12-len,2*r,0]);
+        });
+        turtle.push([-2,7,0],[24,7,0],[26,7,0]);
+        for(let z=1;z<4;z++)for(let y=z;y<8-z;y++)for(let x=2+z;x<10-z;x++)turtle.push([2*x,2*y,z]);
+        turtle.push([11,7,4]);
+        const locks=turtle.map(([x,y,z])=>{
+          const over=[],left=[],right=[];
+          turtle.forEach(([a,b,c],j)=>{
+            if(Math.abs(b-y)>=2)return;
+            if(c>z&&Math.abs(a-x)<2)over.push(j);
+            if(c===z&&a===x-2)left.push(j);
+            if(c===z&&a===x+2)right.push(j);
+          });
+          return [over,left,right];
+        });
+        function freeStone(arr,i){
+          if(arr[i]<0)return false;
+          const [over,l,r]=locks[i],live=j=>arr[j]>=0;
+          return !over.some(live)&&(!l.some(live)||!r.some(live));
+        }
+        const mahKey=n=>n<34?n:n<38?34:35;
+        function availablePairs(arr){
+          const pairs=[],seen=new Map();
+          for(let i=0;i<arr.length;i++)if(freeStone(arr,i)){
+            const k=mahKey(arr[i]),same=seen.get(k)||[];
+            for(const j of same)pairs.push([j,i]);
+            same.push(i);seen.set(k,same);
+          }
+          return pairs;
+        }
+        function mahStart(){
+          const pairs=[];
+          for(let i=0;i<34;i++)pairs.push([i,i],[i,i]);
+          for(const n of [34,38]){const a=shuffleSet([n,n+1,n+2,n+3]);pairs.push(a.slice(0,2),a.slice(2));}
+          shuffleSet(pairs);
+          // Assign matching faces along a legal removal path, so every deal is solvable.
+          const tiles=Array(144).fill(0),solution=[];
+          for(let k=0;k<72;k++){
+            const free=tiles.map((_,i)=>i).filter(i=>freeStone(tiles,i));
+            const weight=i=>{
+              const [,y,z]=turtle[i];
+              return tiles.reduce((n,v,j)=>n+(v>=0&&turtle[j][1]===y&&turtle[j][2]===z?1:0),0)+z*3+Math.random()*2;
+            };
+            const ranked=free.map(i=>[i,weight(i)]).sort((a,b)=>b[1]-a[1]);
+            if(ranked.length<2)throw Error("Incomplete Turtle");
+            const i=ranked[0][0],j=ranked[1][0];
+            solution.push([i,j]);tiles[i]=tiles[j]=-1;
+          }
+          solution.forEach(([i,j],k)=>{[tiles[i],tiles[j]]=pairs[k];});
+          return {tiles,solution,removed:[]};
+        }
+        function mahPlay(s,i,j){
+          if(i===-1&&s.removed.length){
+            const [a,b,x,y]=s.removed.pop();s.tiles[a]=x;s.tiles[b]=y;return true;
+          }
+          if(!Number.isInteger(i)||!Number.isInteger(j)||i<0||j<0||i>=144||j>=144||i===j||!freeStone(s.tiles,i)||!freeStone(s.tiles,j)||mahKey(s.tiles[i])!==mahKey(s.tiles[j]))return false;
+          s.removed.push([i,j,s.tiles[i],s.tiles[j]]);
+          s.tiles[i]=s.tiles[j]=-1;
+          if(s.removed.length===72){s.done=true;s.winner=2;}
+          return true;
+        }
+        function dicePlay(s,a,b){
+          const total=a+b;
+          s.log.push([a,b]);s.dice=[a,b];
+          if(!s.point){
+            if(total===7||total===11)s.winner=2;
+            else if([2,3,12].includes(total))s.winner=3;
+            else s.point=total;
+          }else if(total===s.point)s.winner=2;
+          else if(total===7)s.winner=3;
+          if(s.winner!==undefined){s.done=true;s.bank+=s.winner===2?5:-5;}
+          return true;
+        }
+        function clearTableJobs(){
+          clearTimeout(botJob);clearTimeout(rollJob);clearTimeout(reportJob);
+          rolling=false;chosen=-1;marked=[];zoomTiles=false;
+          byId("tableHelp").close();
+        }
+        function startTableGame(repeat=false){
+          clearTableJobs();hideGameReport();gameOver=false;
+          gamesEl.innerHTML="<div>Setting the table…</div>";
+          if(seat()){gs=null;return;}
+          const old=repeat?gs:null;
+          const fresh=mode==="dominoes"?dominoStart():mode==="mahjong"?mahStart():
+            {point:0,dice:[3,4],bank:old?.bank||100,actor:room?.playing&&old?(old.point&&old.winner===3?1-old.actor:old.actor):0};
+          gs={seq:0,log:[],done:false,...fresh};syncTable();
+        }
+        function tableView(s,me){
+          const {pool,solution,...v}=s;
+          if(solution)v.suggested=solution.find(([i,j])=>freeStone(s.tiles,i)&&freeStone(s.tiles,j))||[];
+          if(pool){
+            v.left=pool.length;
+            v.hands=s.hands.map((h,i)=>i===me||s.done?h:h.map(()=>-1));
+          }
+          return v;
+        }
+        function tableAction(i,j){
+          if(!gs||gs.done||rolling||room?.playing&&!room.live)return;
+          if(seat())send(room,{kind:"tableMove",seq:gs.seq,i,j});
+          else resolveTable(0,i,j);
+        }
+        function resolveTable(who,i,j){
+          if(!gs||gs.done||rolling||mode!=="mahjong"&&gs.actor!==who)return;
+          const valid=mode==="dominoes"?domPlay(gs,i,j):mode==="mahjong"?mahPlay(gs,i,j):i===0&&dicePlay(gs,randomInt(6)+1,randomInt(6)+1);
+          if(valid){gs.seq++;syncTable();}
+        }
+        function tablePacket(r,msg){
+          if(r.side==="w"&&msg.kind==="tableMove"&&msg.seq===gs?.seq)resolveTable(1,msg.i,msg.j);
+          if(r.side==="b"&&msg.kind==="tableState"){
+            const v=msg.state;
+            if(!v||typeof v!=="object"||!Number.isInteger(v.seq)||!Array.isArray(v.log))return;
+            if(!/^[\d,\[\]\-]*$/.test(JSON.stringify([v.hands||[],v.line||[],v.tiles||[],v.dice||[],v.suggested||[],v.log,v.removed||[]])))return;
+            if(![v.left,v.actor,v.bank,v.point,v.first,v.points,v.winner].every(n=>n===undefined||Number.isInteger(n)))return;
+            gs=v;showTable(v);
+          }
+        }
+        function syncTable(){
+          if(room?.playing)send(room,{kind:"tableState",state:tableView(gs,1)});
+          showTable(tableView(gs,0));
+          if(mode==="dominoes"&&!room?.playing&&gs.actor===1&&!gs.done){
+            botJob=setTimeout(()=>{
+              const options=domMoves(gs);
+              if(!options.length)return resolveTable(1,-1);
+              const scored=options.map(m=>{
+                const next=m[1]?m[3]:m[2];
+                const support=gs.hands[1].filter(id=>domSet[id].includes(next)).length;
+                return [m,level==="easy"?Math.random():m[2]+m[3]+Math.random()*2+(level==="pro"?support*3+(m[2]===m[3]?4:0):0)];
+              }).sort((a,b)=>b[1]-a[1]);
+              resolveTable(1,...scored[0][0]);
+            },630);
+          }
+        }
+        const spots=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8],[0,2,3,4,5,6,8],[0,1,2,3,5,6,7,8],[0,1,2,3,4,5,6,7,8]];
+        const inkSet=["#096b5b","#ba2929","#183d7e"];
+        const tileNames=["East","South","West","North","Red dragon","Green dragon","White dragon","Plum","Orchid","Chrysanthemum","Bamboo flower","Spring","Summer","Autumn","Winter"];
+        function tileName(n){return n<27?(1+n%9)+" "+["circles","bamboo","characters"][Math.floor(n/9)]:tileNames[n-27];}
+        function ivoryArt(n){
+          const k=n%9+1;
+          let art="",corner=n<27?k:n<31?"ESWN"[n-27]:n<34?"RGW"[n-31]:(n<38?"F":"S")+(1+(n-34)%4);
+          if(n<18){
+            spots[k].forEach((p,index)=>{
+              const x=12+p%3*15,y=18+Math.floor(p/3)*18,c=inkSet[(k+index)%3];
+              const f=k===1?2.7:k<=5?1.27:1;
+              art+='<g transform="translate('+x+' '+y+') scale('+f+')">'+(n<9?
+                '<circle r="6.3" fill="'+c+'"/><circle r="4.4" fill="none" stroke="#fff6d5" stroke-width=".85"/><circle r="2" fill="#fad88d"/>':
+                '<path stroke="'+c+'" stroke-width="5" stroke-linecap="round" d="M0 -5V5"/><path stroke="#fde4a9" stroke-width="1" d="M-2 -3H2M-2 3H2M-1 -5V5"/>')+'</g>';
+            });
+          }else if(n<27){
+            const numerals=["M16 23H38","M18 17H36M14 29H40","M16 13H38M18 22H36M13 31H41","M14 12H40V31H14ZM22 12Q23 23 16 25M31 12V23H38","M15 12H39M26 12L21 30M16 20H34V30M13 30H41","M24 10L28 15M14 18H40M23 22L16 31M31 22L38 31","M13 20L40 15M25 10V28Q26 33 39 29","M22 13Q22 24 12 31M31 12Q34 24 42 31","M23 9Q25 25 13 32M14 17L34 15L32 28Q32 33 41 29"];
+            art='<g stroke-width="3.3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="#193449" d="'+numerals[k-1]+'"/><path stroke="#b22024" stroke-width="2.5" d="M13 39H41M21 36V42M33 36V42M17 44H37V53H17ZM17 48H37M27 44V61M13 65V56H41V65H37M20 62L34 60L36 63"/></g>';
+          }else if(n<34){
+            const glyphs=["M9 18H45M27 10V62M13 25H41V44H13ZM13 34H41M27 43L8 57M27 43L46 57","M9 18H45M27 10V26M12 59V26H42V60H37M20 30L23 36M34 30L31 36M18 38H36M18 47H36M27 38V57","M9 15H45M12 26H42V56H12ZM22 15V30Q22 40 14 44M32 15V39H40","M22 14V58M10 28H22M10 50L22 44M31 14V53Q31 59 44 54V46M31 33L43 24","M11 24H43V47H11ZM27 12V61","M11 21L18 26M13 14H24Q24 28 8 34M30 13Q34 26 46 33M39 13L33 19M45 21L38 25M11 35H23V43H14L12 50H24L20 60H14M30 35H39V42H44M30 46H42L29 60M30 48L44 60","M10 14H44V58H10ZM15 19H39V53H15Z"];
+            art='<path d="'+glyphs[n-27]+'" fill="none" stroke="'+(n===31?inkSet[1]:n===32?inkSet[0]:inkSet[2])+'" stroke-width="3.6" stroke-linejoin="round"/>';
+          }else{
+            const flower=n<38;
+            art='<path stroke="#186552" stroke-width="3" fill="none" d="M21 61Q32 48 27 33"/><path fill="#257c57" d="M25 53Q7 54 10 40Q24 41 25 53M28 49Q44 47 45 36Q32 37 28 49"/>';
+            if(flower){
+              for(let i=0;i<6;i++)art+='<ellipse cx="27" cy="18" rx="5.4" ry="10" transform="rotate('+i*60+' 27 29)" fill="'+["#c72240","#8149aa","#d57312","#137c70"][n-34]+'"/>';
+              art+='<circle cx="27" cy="29" r="5.5" fill="#ffd375"/>';
+            }else art='<circle cx="27" cy="27" r="15" fill="'+["#538849","#ce4236","#bf6518","#3471a2"][n-38]+'"/><text x="27" y="34" text-anchor="middle" fill="white" font-family="Georgia" font-size="21">'+["Sp","Su","Au","Wi"][n-38]+'</text>';
+          }
+          return '<svg viewBox="0 0 54 72" aria-hidden="true"><text x="2" y="12" font-size="12" font-weight="bold" fill="#263649">'+corner+'</text>'+art+'</svg>';
+        }
+        function pipFace(n){
+          return '<span class="pipFace">'+spots[n].map(p=>'<i style="left:'+(23+p%3*27)+'%;top:'+(23+Math.floor(p/3)*27)+'%"></i>').join("")+'</span>';
+        }
+        function bone(a,b){return '<span class="bone">'+pipFace(a)+pipFace(b)+'</span>';}
+        const control=(id,label,disabled=false)=>'<button class="gameAction" data-do="'+id+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
+        function chain(line,lastEnd){
+          if(!line.length)return '<div class="emptyLine">Place the opening domino</div>';
+          const cols=Math.min(5,line.length),rows=Math.ceil(line.length/6);
+          let html="",w=cols*2.04,h=(rows-1)*3.06+(line.length%6===0?3.04:1);
+          line.forEach(([a,b],i)=>{
+            const row=Math.floor(i/6),col=i%6,rev=row%2,down=col===5;
+            const x=down?(rev?.51:w-.51):1.02+(rev?4-col:col)*2.04,y=.5+row*3.06+(down?1.53:0);
+            html+='<div class="laid'+(i===(lastEnd?line.length-1:0)?" newBone":"")+'" style="left:'+100*x/w+'%;top:'+100*y/h+'%;width:'+200/w+'%;rotate:'+(down?90:rev?180:0)+'deg">'+bone(a,b)+'</div>';
+          });
+          return '<div class="chain" style="aspect-ratio:'+w+'/'+h+';width:min(89cqw,'+36*w/h+'cqh,'+w*5.9+'cqh)">'+html+'</div>';
+        }
+        function domDisplay(s,me){
+          const hand=s.hands[me],rival=s.hands[1-me],mine=me===s.actor&&!s.done;
+          const moves=mine?domMoves(s):[],available=moves.filter(m=>m[0]===chosen);
+          const name=room?.playing?"Opponent":"Bekah";
+          const msg=s.done?"Round over":!mine?name+"’s turn":!moves.length?s.left?"Draw until you can play":"No match · Pass":!s.line.length?"Play "+domSet[s.first].join("–"):available.length?"Choose an open end":"Match "+s.line[0][0]+" or "+s.line.at(-1)[1];
+          let actions="";
+          if(mine&&!moves.length)actions=control("draw",s.left?"Draw":"Pass");
+          if(available.length)actions=control("left","Left · "+s.line[0][0])+control("right","Right · "+s.line.at(-1)[1]);
+          const fan=hand.map(id=>'<button data-bone="'+id+'" class="handBone '+(chosen===id?"chosen":"")+'" aria-label="Domino '+domSet[id].join(' and ')+'" '+(moves.some(m=>m[0]===id)?"":"disabled")+'>'+bone(...domSet[id])+'</button>').join("");
+          return '<div class="gameTag">'+name+' · '+rival.length+' &nbsp; | &nbsp; Boneyard · '+s.left+'</div><div class="rival">'+rival.map(id=>id===-1?'<i></i>':'<div>'+bone(...domSet[id])+'</div>').join("")+'</div><div class="chainSpace">'+chain(s.line,s.lastEnd)+'</div><div role="status" class="gameTag">'+msg+'</div><div class="miniActions">'+actions+'</div><div class="handRack" style="--slots:'+Math.max(7,Math.min(hand.length,11))+'">'+fan+'</div>';
+        }
+        function mahDisplay(s){
+          const pairs=availablePairs(s.tiles);
+          let list="";
+          turtle.forEach(([x,y,z],i)=>{
+            const n=s.tiles[i];if(n===-1)return;
+            const free=freeStone(s.tiles,i);
+            list+='<button data-stone="'+i+'" '+(z?"data-raised":"")+' aria-label="'+tileName(n)+(free?'':' · blocked')+'" class="mahTile '+(chosen===i?'chosen ':marked.includes(i)?'marked ':'')+'" style="left:'+((x+2.2)*3.25-z*.41)+'%;top:'+((y+1.28)*5.5-z*.93)+'%;z-index:'+(z*100+50-y)+'" '+(free?'':'disabled')+'>'+ivoryArt(n)+'</button>';
+          });
+          return '<div class="gameTag">Turtle &nbsp; · &nbsp; '+(144-s.removed.length*2)+' tiles &nbsp; · &nbsp; '+pairs.length+' pairs open</div><div class="mahView '+(zoomTiles?'zoomed':'')+'"><div class="turtle">'+list+'</div></div><div class="gameTag" role="status">'+(s.done?"Board cleared":!pairs.length?"No open matches · Undo a pair":chosen>=0?"Selected · "+tileName(s.tiles[chosen]):"Match two free tiles")+'</div><div class="miniActions">'+control("hint","Hint",!pairs.length)+control("undo","Undo",!s.removed.length||s.done)+control("zoom",zoomTiles?"Fit":"Zoom")+'</div>';
+        }
+        const dieFaces=[1,6,2,5,3,4],rotations=["rotateY(0deg)","rotateY(180deg)","rotateY(90deg)","rotateY(-90deg)","rotateX(90deg)","rotateX(-90deg)"];
+        function cube(n,i){
+          const r=rotations[dieFaces.indexOf(n)].replace(/-?\d+/,v=>String(-Number(v)));
+          return '<div class="dieBox" aria-label="Die '+n+'"><div class="toss"><div class="die3" style="transform:rotateZ('+(i?13:-11)+'deg) rotateX(-57deg) rotateY('+(i?-26:26)+'deg) rotateX(90deg) '+r+'">'+dieFaces.map((v,k)=>'<div style="transform:'+rotations[k]+' translateZ(calc(var(--die) / 2))">'+pipFace(v)+'</div>').join("")+'</div></div></div>';
+        }
+        function diceDisplay(s,me){
+          const total=s.dice[0]+s.dice[1],mine=me===s.actor;
+          const message=rolling?"Rolling…":s.done?s.winner===2?"Pass line wins":s.point?"Seven out":"Craps":s.point?"Roll "+s.point+" before 7":"Come-out roll";
+          return '<div class="gameTag">Play chips · '+(rolling?s.bank-(s.done?(s.winner===2?5:-5):0):s.bank)+' &nbsp; | &nbsp; Bet · 5</div><div class="craps"><div class="pointRow">'+[4,5,6,8,9,10].map(v=>'<b class="'+(s.point===v?'point':'')+'">'+v+'</b>').join("")+'</div><div class="passTitle">PASS LINE</div><div class="rollArea '+(rolling?'rolling':'')+'">'+cube(s.dice[0],0)+cube(s.dice[1],1)+'</div><div class="rollTotal" role="status">'+(!rolling&&s.log.length?s.dice.join(" + ")+" = "+total:"")+'</div><div class="passRule">'+message+'</div></div><div class="miniActions">'+control("roll",mine?"Roll dice":"Opponent shoots",!mine||rolling||s.done)+'</div>';
+        }
+        const helpText={
+          dominoes:"Double-six draw · Each player takes seven dominoes. The highest dealt double opens. If neither hand has a double, the heaviest tile opens. Match either end, drawing until you can play. Pass only when the boneyard is empty and you have no match. Empty your hand to win. If both players pass, fewer pips wins. The score is the difference in remaining pips.",
+          mahjong:"Remove matching pairs of uncovered tiles that have a completely open left or right side. Match identical suits, winds and dragons. Any two flowers (F) or any two seasons (S) also match. Clear all 144 tiles. Undo lets you backtrack if you get stuck. Friends in a room solve one board together.",
+          dice:"Pass Line craps · Each round stakes five play chips. On the first roll, 7 or 11 wins and 2, 3 or 12 loses. Any other total sets the point. Roll that number again before a 7 to win even money. Other rolls keep the point. In a room you share the chips and the shooter changes on a seven-out. An empty stack resets to 100."
+        };
+        function renderTable(s){
+          const me=seat(),dom=mode==="dominoes",mah=mode==="mahjong",old=gamesEl.querySelector(".mahView");
+          const sx=old?.scrollLeft||0,sy=old?.scrollTop||0;
+          gamesEl.innerHTML=(dom?domDisplay(s,me):mah?mahDisplay(s):diceDisplay(s,me))+'<button class="howPlay" aria-label="How to play" data-do="rules">?</button>';
+          if(zoomTiles&&mah){const el=gamesEl.querySelector(".mahView");el.scrollLeft=sx;el.scrollTop=sy;}
+          matchTitle.textContent=dom?(room?.playing?"You vs Player":"You vs Bekah"):mah?(room?.playing?"Co-op Mahjong":"Mahjong Solitaire"):(room?.playing?"Shared Pass Line":"Pass Line Craps");
+          matchSubtitleEl.textContent=dom?"Double-six · Draw":mah?"Turtle · 144 tiles":"Even money · Play chips only";
+          const notes=dom?s.log.map(([p,id])=>(p===me?"You":room?.playing?"Opponent":"Bekah")+" · "+(id===-1?"Draw":id===-2?"Pass":domSet[id].join("–"))):mah?s.removed.map(([, ,x,y])=>tileName(x)+" + "+tileName(y)):s.log.slice(0,rolling?-1:undefined).map(([a,b])=>a+" + "+b+" = "+(a+b));
+          moveListEl.replaceChildren();
+          for(const line of notes.length?notes.slice(-32):["No moves yet."]){const el=document.createElement("div");el.textContent=line;moveListEl.appendChild(el);}
+          moveListEl.scrollTop=moveListEl.scrollHeight;
+        }
+        function showTable(s){
+          clearTimeout(rollJob);chosen=-1;marked=[];gameOver=s.done;
+          if(mode==="dice"&&s.seq){
+            rolling=true;renderTable({...s,point:s.log.length===1?0:s.point});
+            rollJob=setTimeout(()=>{rolling=false;renderTable(s);if(s.done)tableResult(s);},1030);
+          }else{
+            renderTable(s);if(s.done)tableResult(s);
+          }
+        }
+        function tableResult(s){
+          const result=s.winner===-1?"draw":s.winner===2||s.winner===seat()?"win":"loss";
+          reportJob=setTimeout(()=>{
+            reportResultEl.className="report-result "+result;
+            reportResultEl.textContent=result==="draw"?"Draw":result==="win"?(mode==="mahjong"?"Board cleared!":"You win!"):mode==="dice"?"Pass line loses":room?.playing?"Opponent wins":"Bekah wins";
+            reportNoteEl.textContent=mode==="dominoes"?(s.passes===2?"Blocked game":"Domino!")+" · "+s.points+" points":mode==="mahjong"?"72 pairs matched":s.dice.join(" + ")+" · "+(result==="win"?"+5":"−5")+" play chips";
+            gameReportEl.classList.add("compact-result");gameReportEl.hidden=false;celebration(result);reportNewGameBtn.focus();
+          },mode==="dominoes"?1500:850);
+        }
+        gamesEl.onclick=e=>{
+          const btn=e.target.closest("button");if(!btn||btn.disabled)return;
+          const action=btn.dataset.do;
+          if(action==="rules"){byId("tableRules").textContent=helpText[mode];byId("tableHelp").showModal();return;}
+          if(!gs||gs.done||rolling||room?.playing&&!room.live)return;
+          if(action==="roll")return tableAction(0);
+          if(action==="draw"||action==="undo")return tableAction(-1);
+          if(action==="left"||action==="right")return tableAction(chosen,action==="right"?1:0);
+          const v=seat()?gs:tableView(gs,0);
+          if(btn.dataset.bone!==undefined){
+            const id=Number(btn.dataset.bone),m=domMoves(v).filter(m=>m[0]===id);
+            if(m.length===1)return tableAction(id,m[0][1]);
+            chosen=chosen===id?-1:id;
+          }else if(btn.dataset.stone!==undefined){
+            const i=Number(btn.dataset.stone);
+            if(!marked.includes(i))marked=[];
+            if(chosen!==-1&&i!==chosen&&mahKey(v.tiles[i])===mahKey(v.tiles[chosen]))return tableAction(chosen,i);
+            chosen=chosen===i?-1:i;
+          }else if(action==="hint"){
+            chosen=-1;marked=v.suggested.length?v.suggested:availablePairs(v.tiles)[0]||[];
+          }else if(action==="zoom")zoomTiles=!zoomTiles;
+          renderTable(v);
+        };
+
         levelButtons.forEach(function (button) {
           button.addEventListener("click", function () {
             level = button.dataset.level;
@@ -8694,6 +9110,7 @@ void main() {
         function playAgain(){
           if(!gameOver)return;
           if(room?.playing&&!room.live)return leaveRoom();
+          if(extra)return room?.playing?startRematch(room):resetGame(true);
           if(cardMode){felt.querySelector("#cardActions button")?.click();return;}
           if(room?.playing)return startRematch(room);
           resetGame();
