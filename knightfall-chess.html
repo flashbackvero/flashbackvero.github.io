@@ -1041,6 +1041,47 @@
       .shakingDice .gestureTip:after{content:"";position:absolute;inset:0;border-radius:inherit;transform-origin:left;background:linear-gradient(90deg,#79ecd0,#ffe198);transform:scaleX(var(--energy,.05))}
       .shakingDice .miniActions,.shakingDice .howPlay{opacity:.35}
       #moreGames.shakingDice:before{position:absolute;content:"";inset:0;background:#06150e75;pointer-events:none;z-index:-1}
+      body[data-mode="21"] #feltTitleWrap{order:-1;padding:4px 14px;background:#102d26eb;border-radius:18px}
+      body[data-mode="21"] #feltTitle{font-size:clamp(14px,2.6cqh,24px)}
+      body[data-mode="21"] #feltTitleWrap #feltInfo{font-size:clamp(10px,1.45cqh,14px);margin-top:2px}
+      body[data-mode="21"] #felt #shoe{top:49%;right:6%;width:min(14cqw,12cqh,110px)}
+      body[data-mode="21"] #felt #theirCards,body[data-mode="21"] #felt #yourCards{width:80%}
+      body[data-mode="21"] #felt .playing+.playing{margin-left:min(-.1 * var(--cw),calc((75cqw - var(--cw)) / max(1,var(--count) - 1) - var(--cw) - 1.3cqw))}
+      body[data-mode="21"] #cardActions button{min-width:135px}
+      body[data-mode=dice] #moreGames{gap:0;width:100%;justify-content:space-around;padding:3vh 0}
+      body[data-mode=dice] .craps,body[data-mode=dice] .shakingDice .craps{background:none;border:0;box-shadow:none;width:100%;height:76%;border-radius:0;justify-content:space-between;--die:min(17cqw,12cqh)}
+      body[data-mode=dice] .craps:before,body[data-mode=dice] .craps:after{display:none}
+      .craps .pointRow{background:#11291fe8;border:1px solid #ddbc77;width:min(68cqw,360px);border-radius:14px;overflow:hidden;box-shadow:0 3px 6px #0004}
+      .craps .pointRow b{font-size:clamp(13px,2.4cqh,21px);padding:.9cqh 0}
+      .craps .passTitle,.craps .passRule,.craps .rollTotal,.craps .gestureTip{text-shadow:0 1px 3px #1b0d03,0 1px 8px #130900;color:#fff8dc}
+      .craps .passTitle{font-size:clamp(13px,2.1cqh,20px)}
+      .craps .rollArea{flex:1;align-items:center;min-height:0}
+      .craps .rollTotal{font-size:clamp(18px,3.7cqh,32px)}
+      .craps .passRule{font-size:clamp(14px,2.5cqh,22px);background:#102a22e8;border:1px solid #dbbb78;border-radius:22px;padding:6px 18px}
+      .craps .gestureTip{font-weight:600;margin:1.2cqh 0 0;font-size:clamp(12px,1.7cqh,17px)}
+      .shakingDice .craps .gestureTip{color:transparent;text-shadow:none}
+      body[data-mode=dice] .shakingDice .craps .passRule{color:#fff3cb}
+      body[data-mode=dominoes] #moreGames{gap:1.4vh;padding:3vh 0}
+      .domField{display:flex;align-items:center;gap:1.2cqw;width:96%;height:48cqh;min-height:0}
+      .domField .chainSpace{flex:1;min-width:0;width:auto;height:100%;display:block;position:relative}
+      .domField .emptyLine{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:92%;text-align:center;padding:16px}
+      .domField .chain{width:100%;height:100%;--step:min(5.75cqw,3.34cqh)}
+      .domField [data-cols="18"]{--step:min(4.05cqw,4.37cqh)}
+      .domField [data-cols="26"]{--step:min(2.88cqw,5.8cqh)}
+      .domField .laid{width:calc(1.975 * var(--step))}
+      .domField .bone{box-shadow:inset 0 0 0 .7px #76593a99,0 1px #c2aa8d,0 2px #735337,1px 3px 4px #0006}
+      .yard{display:grid;justify-items:center;align-items:center;gap:9px;width:clamp(56px,15cqw,108px);padding:10px 3px;border-radius:12px;background:linear-gradient(135deg,#67452e,#301f13);box-shadow:inset 0 0 0 2px #bc8a52,inset 0 0 8px 3px #21120d,0 4px #311f16,1px 6px 8px #13070077;color:#ffedc8;font:600 clamp(10px,1.45cqh,14px) Arial;border:0}
+      .yard:enabled{outline:2px solid #ffde8c;outline-offset:2px}
+      .yard:enabled:hover{filter:brightness(1.18)}
+      .pile{display:block;position:relative;width:83%;aspect-ratio:1/2;max-height:26cqh;box-shadow:inset 0 0 6px 3px #1d0f08;border-radius:8px}
+      .pile i{position:absolute;left:13%;bottom:calc(4% + var(--i) * 4.5%);background:linear-gradient(160deg,#3d695d,#0e2925);width:74%;aspect-ratio:2;rotate:var(--turn);border-radius:15% / 24%;border:1px solid #fff4d1;box-shadow:0 2px #cfaf83,1px 4px 4px #0e0804}
+      .pile i:after{content:"";position:absolute;inset:14% 9%;border:1px solid #e8c49388;border-radius:inherit}
+      .liftedPiece .yard{width:70px!important}
+      body[data-mode=dominoes] .handRack{max-width:88cqw;flex-wrap:nowrap;overflow:auto;justify-content:safe center;gap:min(1.4cqw,12px)}
+      body[data-mode=dominoes] .handBone{width:min(10cqw,6cqh)}
+      body[data-mode=dominoes] .handRack:has(.handBone:nth-child(9)){justify-content:flex-start}
+      body[data-mode=dominoes] .miniActions{min-height:36px}
+      body[data-mode=dominoes] .gameTag{font-size:clamp(11px,1.7cqh,16px)}
     </style>
   </head>
   <body>
@@ -5526,8 +5567,8 @@ void main() {
           moveLog.push(String(m.from));
           if(!r.again)turn=enemy(turn);
           gameOver=r.done;
-          renderGame(false);
           startPour(before,m.from,mover,r);
+          renderGame(false);
           if(gameOver){
             finishRound(board[6]===board[13]?null:board[6]>board[13]?"w":"b",
               "Final score "+Math.max(board[6],board[13])+" – "+Math.min(board[6],board[13]));
@@ -5539,7 +5580,13 @@ void main() {
           }
           saveGame();
         }
-        let pouring=null,seedMesh;
+        let pouring=null,seedMesh,marbles=[];
+        function initMarbles(counts,saved){
+          let id=0;
+          const ids=Array.isArray(saved)?saved.flat():[];
+          const valid=ids.length===48&&new Set(ids).size===48&&ids.every(v=>Number.isInteger(v)&&v>=0&&v<48)&&saved.length===14&&saved.every((r,i)=>Array.isArray(r)&&r.length===counts[i]);
+          marbles=valid?saved:counts.slice(0,14).map(n=>Array.from({length:n},()=>id++));
+        }
         const pitCenter=i=>i===6?[4.35,0]:i===13?[-4.35,0]:[(i<6?i-2.5:9.5-i)*1.22,i<6?.85:-.85];
         function buildMancala(){
           const well=document.createElement("canvas");well.width=512;well.height=256;
@@ -5614,12 +5661,11 @@ void main() {
         }
         // Give every stone its own slot throughout a sow, capture and sweep.
         function startPour(before,from,side,r){
-          let id=0;
-          const pits=before.slice(0,14).map(n=>Array.from({length:n},()=>id++));
+          const pits=marbles.map(row=>row.slice());
           const phases=[];
           function phase(transfers,interval,duration){
             const paths=pits.flatMap((row,i)=>row.map((key,j)=>({
-              key,from:i,to:i,a:seedPose(i,j,row.length),delay:0
+              key,from:i,to:i,a:seedPose(i,j,key),delay:0
             }))).sort((a,b)=>a.key-b.key);
             const hand=transfers.map(([i])=>pits[i].pop());
             transfers.forEach(([,to],k)=>{
@@ -5628,7 +5674,7 @@ void main() {
               pits[to].push(key);
             });
             pits.forEach((row,i)=>row.forEach((key,j)=>{
-              paths[key].b=seedPose(i,j,row.length);
+              paths[key].b=seedPose(i,j,key);
             }));
             phases.push({paths,duration,length:duration+interval*(hand.length-1)});
             pits.forEach((row,i)=>before[i]=row.length);
@@ -5643,10 +5689,11 @@ void main() {
             if(sweep.length)phase(sweep,18,540);
           }
           for(const btn of hitButtons)btn.disabled=true;
+          marbles=pits;
           pouring={phases,elapsed:0};
           advancePour(0);
         }
-        const flyingSeed=new THREE.Group(),seedTint=new THREE.Color();
+        const flyingSeed=new THREE.Group();
         function advancePour(dt){
           const p=pouring,stage=p.phases[0];
           p.elapsed+=dt;
@@ -5666,12 +5713,12 @@ void main() {
             flyingSeed.quaternion.slerpQuaternions(a.quaternion,b.quaternion,ease);
             flyingSeed.updateMatrix();
             seedMesh.setMatrixAt(key,flyingSeed.matrix);
-            seedMesh.setColorAt(key,seedTint.copy(a.tint).lerp(b.tint,Math.max(0,5*t-4)));
+            seedMesh.setColorAt(key,a.tint);
           }
           seedMesh.instanceMatrix.needsUpdate=seedMesh.instanceColor.needsUpdate=true;
           dirty=true;
         }
-        function seedPose(i,j,count){
+        function seedPose(i,j,id){
           const [x,z]=pitCenter(i),store=i%7===6,pose=new THREE.Group();
           const palette=[0x008f81,0xe28309,0xbf1523,0xf1e2bf,0x084edc,0x7222b9];
           const size=.158;
@@ -5692,16 +5739,17 @@ void main() {
           pose.position.set(x+dx,.043+size+.46*(depth/.54)**3+layer*.319,z+dz);
           pose.rotation.set(.65*Math.sin(i+j),i*.72+j*2.4,.76*Math.cos(j*2+i));
           pose.scale.setScalar(size);pose.updateMatrix();
-          pose.tint=new THREE.Color(palette[(j+i*5)%6]);
+          pose.tint=new THREE.Color(palette[id%6]);
           return pose;
         }
         function showSeeds(b){
+          if(pouring)return;
           let n=0;
           for(let i=0;i<14;i++){
             const count=b[i],store=i%7===6;
             for(let j=0;j<count;j++){
-              const pose=seedPose(i,j,count);
-              seedMesh.setMatrixAt(n,pose.matrix);seedMesh.setColorAt(n++,pose.tint);
+              const id=marbles[i][j],pose=seedPose(i,j,id);
+              seedMesh.setMatrixAt(id,pose.matrix);seedMesh.setColorAt(id,pose.tint);n++;
             }
             const btn=hitButtons[i];btn.dataset.count=count;
             btn.disabled=i%7===6 || !myTurn() || !count || (i<6)!==(turn==="w") || !!pouring;
@@ -7522,6 +7570,7 @@ void main() {
           initiative = Math.random();
           forced=null;quiet=0;positions=[];winning=[];drop=pouring=null;
           board = variant?startVariant():START.split("").map(function (character) { return character === "." ? "" : character; });
+          if(mancala)initMarbles(board);
           selected = null;
           legalTargets = [];
           turn = "w";
@@ -8128,7 +8177,7 @@ void main() {
           if (room?.playing) return false;
           try {
             window.localStorage.setItem(SAVE_KEY, JSON.stringify({
-              forced,quiet,positions,winning,board: board, turn: turn, gameOver: gameOver, level: level,
+              marbles:mancala?marbles:undefined,forced,quiet,positions,winning,board: board, turn: turn, gameOver: gameOver, level: level,
               lastMove: lastMove, whiteCaptures: whiteCaptures, blackCaptures: blackCaptures,
               history: history, initiative: initiative, moveLog: moveLog, playerStats: playerStats, viewSide: viewSide
             }));
@@ -8152,6 +8201,7 @@ void main() {
 
           forced=data.forced??null;quiet=data.quiet||0;positions=data.positions||[];winning=data.winning||[];
           board = data.board;
+          if(mancala)initMarbles(board,data.marbles);
           turn = data.turn === "b" ? "b" : "w";
           gameOver = !!data.gameOver;
           level = (data.level === "mid" || data.level === "pro") ? data.level : "easy";
@@ -8789,11 +8839,12 @@ void main() {
           const actions=felt.querySelector("#cardActions");
           actions.replaceChildren();
           for(const action of s.done?["Next hand"]:s.actor===me?choices(s):[]){
+            if(action==="Hit")continue;
             const b=document.createElement("button");b.type="button";b.dataset.act=action;b.textContent=action;actions.appendChild(b);
           }
           if(!s.done&&s.actor===me){
             const tip=document.createElement("span");tip.className="dragHelp";
-            tip.textContent=poker?"Drag chips to wager"+(choices(s).includes("Fold")?" · Cards to Fold":""):"Drag deck to hand · Card to Stand";
+            tip.textContent=poker?"Drag chips to wager"+(choices(s).includes("Fold")?" · Cards to Fold":""):"Tap or drag the deck to hit";
             byId("feltStatus").append(tip);
           }
           matchSubtitleEl.textContent=poker?"Fixed limit · Play chips only":online?"Two players":"Hit or stand";
@@ -9039,16 +9090,42 @@ void main() {
         }
         function bone(a,b){return '<span class="bone">'+pipFace(a)+pipFace(b)+'</span>';}
         const control=(id,label,disabled=false)=>'<button class="gameAction" data-do="'+id+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
+        // Integer half-tile units. Leave room to set a double across the row
+        // at either bend, so a double never has to become a vertical connector.
+        function layChain(line,limit){
+          const out=[];
+          let x=0,y=0,dir=1;
+          for(let i=0;i<line.length;i++){
+            const [a,b]=line[i],double=a===b;
+            const remaining=dir>0?limit-x:x;
+            if(!double&&remaining<2){
+              const before=line[i-1],after=line[i+1];
+              const above=before[0]===before[1]?1:.5;
+              const below=after&&after[0]===after[1]?1:.5;
+              out.push({x:x-dir*.5,y:y+above+1,angle:90});
+              y+=above+2+below;dir=-dir;
+            }else{
+              const len=double?1:2;
+              out.push({x:x+dir*len/2,y,angle:double?90:dir>0?0:180});
+              x+=dir*len;
+            }
+          }
+          return out;
+        }
         function chain(line,lastEnd){
           if(!line.length)return '<div class="emptyLine">Drop the opening domino here</div>';
-          const cols=Math.min(5,line.length),rows=Math.ceil(line.length/6);
-          let html="",w=cols*2.04,h=(rows-1)*3.06+(line.length%6===0?3.04:1);
-          line.forEach(([a,b],i)=>{
-            const row=Math.floor(i/6),col=i%6,rev=row%2,down=col===5;
-            const x=down?(rev?.51:w-.51):1.02+(rev?4-col:col)*2.04,y=.5+row*3.06+(down?1.53:0);
-            html+='<div class="laid'+(i===(lastEnd?line.length-1:0)?" newBone":"")+'" style="left:'+100*x/w+'%;top:'+100*y/h+'%;width:'+200/w+'%;rotate:'+(down?90:rev?180:0)+'deg">'+bone(a,b)+'</div>';
-          });
-          return '<div class="chain" style="aspect-ratio:'+w+'/'+h+';width:min(89cqw,'+36*w/h+'cqh,'+w*5.9+'cqh)">'+html+'</div>';
+          const ratio=gamesEl.clientWidth/Math.max(1,gamesEl.clientHeight);
+          const cols=ratio>1.84?26:ratio>1.02?18:12;
+          const path=layChain(line,cols);
+          const half=(p,axis)=>axis==="x"?(p.angle===90?.5:1):(p.angle===90?1:.5);
+          const center=axis=>(Math.min(...path.map(p=>p[axis]-half(p,axis)))+Math.max(...path.map(p=>p[axis]+half(p,axis))))/2;
+          const cx=center("x"),cy=center("y");
+          return '<div class="chain" data-cols="'+cols+'">'+path.map(({x,y,angle},i)=>
+            '<div class="laid'+(i===(lastEnd?line.length-1:0)?" newBone":"")+'" style="left:calc(50% + var(--step) * '+(x-cx)+');top:calc(50% + var(--step) * '+(y-cy)+');rotate:'+angle+'deg">'+bone(...line[i])+'</div>').join("")+'</div>';
+        }
+        function boneyard(n,canDraw){
+          const pile=Array.from({length:n},(_,i)=>'<i style="--i:'+i+';--turn:'+((i*13)%19-9)+'deg"></i>').join("");
+          return '<button data-do="draw" class="yard" aria-label="Draw from boneyard, '+n+' remaining" '+(canDraw&&n?'':'disabled')+'><span class="pile">'+pile+'</span><span>'+(n?'Draw':'Empty')+' · '+n+'</span></button>';
         }
         function domDisplay(s,me){
           const hand=s.hands[me],rival=s.hands[1-me],mine=me===s.actor&&!s.done;
@@ -9056,10 +9133,10 @@ void main() {
           const name=room?.playing?"Opponent":"Bekah";
           const msg=s.done?"Round over":!mine?name+"’s turn":!moves.length?s.left?"Draw until you can play":"No match · Pass":!s.line.length?"Play "+domSet[s.first].join("–"):available.length?"Choose an open end":"Match "+s.line[0][0]+" or "+s.line.at(-1)[1];
           let actions="";
-          if(mine&&!moves.length)actions=control("draw",s.left?"Draw":"Pass");
+          if(mine&&!moves.length&&!s.left)actions=control("pass","Pass");
           if(available.length)actions=control("left","Left · "+s.line[0][0])+control("right","Right · "+s.line.at(-1)[1]);
           const fan=hand.map(id=>'<button data-bone="'+id+'" class="handBone '+(chosen===id?"chosen":"")+'" aria-label="Domino '+domSet[id].join(' and ')+'" '+(moves.some(m=>m[0]===id)?"":"disabled")+'>'+bone(...domSet[id])+'</button>').join("");
-          return '<div class="gameTag">'+name+' · '+rival.length+' &nbsp; | &nbsp; Boneyard · '+s.left+'</div><div class="rival">'+rival.map(id=>id===-1?'<i></i>':'<div>'+bone(...domSet[id])+'</div>').join("")+'</div><div class="chainSpace">'+chain(s.line,s.lastEnd)+'</div><div role="status" class="gameTag">'+msg+'</div><div class="miniActions">'+actions+'</div><div class="handRack" style="--slots:'+Math.max(7,Math.min(hand.length,11))+'">'+fan+'</div>';
+          return '<div class="gameTag">'+name+' · '+rival.length+'</div><div class="rival">'+rival.map(id=>id===-1?'<i></i>':'<div>'+bone(...domSet[id])+'</div>').join("")+'</div><div class="domField"><div class="chainSpace">'+chain(s.line,s.lastEnd)+'</div>'+boneyard(s.left,mine&&!moves.length)+'</div><div role="status" class="gameTag">'+msg+'</div><div class="miniActions">'+actions+'</div><div class="handRack" style="--slots:'+Math.max(7,Math.min(hand.length,11))+'">'+fan+'</div>';
         }
         function mahDisplay(s){
           const pairs=availablePairs(s.tiles);
@@ -9082,7 +9159,7 @@ void main() {
           return '<div class="gameTag">Play chips · '+(rolling?s.bank-(s.done?(s.winner===2?5:-5):0):s.bank)+' &nbsp; | &nbsp; Bet · 5</div><div class="craps"><div class="pointRow">'+[4,5,6,8,9,10].map(v=>'<b class="'+(s.point===v?'point':'')+'">'+v+'</b>').join("")+'</div><div class="passTitle">PASS LINE</div><div class="rollArea '+(!mine||s.done||rolling?'locked ':'')+(rolling?'rolling':'')+'">'+cube(s.dice[0],0)+cube(s.dice[1],1)+'</div><div class="rollTotal" role="status">'+(!rolling&&s.log.length?s.dice.join(" + ")+" = "+total:"")+'</div><div class="passRule">'+message+'</div>'+(mine&&!rolling&&!s.done?'<div class="gestureTip">Drag, shake and release the dice</div>':'')+'</div><div class="miniActions">'+control("roll",mine?"Roll dice":"Opponent shoots",!mine||rolling||s.done)+'</div>';
         }
         const helpText={
-          dominoes:"Drag a tile to a highlighted end or tap it to play. Double-six draw · Each player takes seven dominoes. The highest dealt double opens. If neither hand has a double, the heaviest tile opens. Match either end, drawing until you can play. Pass only when the boneyard is empty and you have no match. Empty your hand to win. If both players pass, fewer pips wins. The score is the difference in remaining pips.",
+          dominoes:"Drag a tile to a highlighted end or tap it to play. Tap the side pile or drag from it to your rack to draw. Double-six draw · Each player takes seven dominoes. The highest dealt double opens. If neither hand has a double, the heaviest tile opens. Match either end, drawing until you can play. Pass only when the boneyard is empty and you have no match. Empty your hand to win. If both players pass, fewer pips wins. The score is the difference in remaining pips.",
           mahjong:"Drag one free tile onto its match or tap both. Remove matching pairs of uncovered tiles that have a completely open left or right side. Match identical suits, winds and dragons. Any two flowers (F) or any two seasons (S) also match. Clear all 144 tiles. Undo lets you backtrack if you get stuck. Friends in a room solve one board together.",
           dice:"Drag the dice, shake and release over the table. You can also tap Roll dice. Pass Line craps · Each round stakes five play chips. On the first roll, 7 or 11 wins and 2, 3 or 12 loses. Any other total sets the point. Roll that number again before a 7 to win even money. Other rolls keep the point. In a room you share the chips and the shooter changes on a seven-out. An empty stack resets to 100."
         };
@@ -9125,7 +9202,7 @@ void main() {
           if(action==="rules"){byId("tableRules").textContent=helpText[mode];byId("tableHelp").showModal();return;}
           if(!gs||gs.done||rolling||room?.playing&&!room.live)return;
           if(action==="roll")return tableAction(0);
-          if(action==="draw"||action==="undo")return tableAction(-1);
+          if(action==="draw"||action==="pass"||action==="undo")return tableAction(-1);
           if(action==="left"||action==="right")return tableAction(chosen,action==="right"?1:0);
           const v=seat()?gs:tableView(gs,0);
           if(btn.dataset.bone!==undefined){
@@ -9234,8 +9311,8 @@ void main() {
                 const hop=4*phase*(1-phase)*(u<.55?1:u<.82?.26:.06);
                 const height=(a?o.size*b**4:0)+o.size*hop*(.72+(start?.power||0)*.25);
                 const travel=(a?.x??o.x)-o.x;
-                const x=o.x+travel*b*b+dir*o.size*.19*Math.sin(2*Math.PI*u)*b;
-                const y=o.y+((a?.y??o.y+o.size*.8)-o.y)*b*b-height*.23;
+                const x=o.x+travel*b*b+dir*o.size*.52*Math.sin(2*Math.PI*u)*b;
+                const y=o.y+((a?.y??o.y+o.size*1.48)-o.y)*b*b-height*.23;
                 place(i,x,y,height,1+(a ? .19*b*b : 0));
                 rest(shell,i);body.quaternion.copy(targets[i]);
                 if(u<1){
@@ -9275,7 +9352,14 @@ void main() {
             diceView=null;console.warn("Using CSS dice",error);
           }
         }
-        new ResizeObserver(()=>{if(mode==="dice"&&gs&&!rolling&&!dragPiece)paintDice(gs);}).observe(gamesEl);
+        new ResizeObserver(()=>{
+          if(!gs||rolling||dragPiece)return;
+          if(mode==="dice")paintDice(gs);
+          if(mode==="dominoes"&&gs.line.length){
+            const space=gamesEl.querySelector(".chainSpace");
+            if(space)space.innerHTML=chain(gs.line,-1);
+          }
+        }).observe(gamesEl);
         // One pointer owns a move. No game state changes until a legal release.
         let dragPiece=null,suppressClick=0,scrollFrame=0;
         const hitBox=(el,x,y,pad=0)=>{
@@ -9304,7 +9388,7 @@ void main() {
             }
           }else if(d.kind==="deck"){
             add(byId("yourCards"),fire(byId("shoe")),14);
-            add(getAction("Hit"),fire(byId("shoe")),8);
+
           }else if(d.kind==="cards"){
             const btn=getAction(mode==="poker"?"Fold":"Stand");
             add(btn,fire(btn),4);
@@ -9338,6 +9422,7 @@ void main() {
           const ghost=document.createElement("div");
           ghost.className="liftedPiece";
           let copy=d.src.cloneNode(true),w=rect.width,h=rect.height;
+          if(d.kind==="draw"){copy=document.createElement("span");copy.className="yardBack";w=62;h=31;}
           if(d.kind==="dom"){copy=d.src.firstElementChild.cloneNode(true);w=rect.height;h=rect.width;}
           if(d.kind==="deck"){copy=d.src.firstElementChild.cloneNode(true);w=Math.max(48,w);}
           if(d.kind==="chips"){copy=document.createElement("span");copy.className="looseChip";w=44;h=44;}
@@ -9425,9 +9510,9 @@ void main() {
           let kind,key;
           if(src.matches(".handBone")){kind="dom";key=Number(src.dataset.bone);}
           else if(src.matches(".mahTile")){kind="mah";key=Number(src.dataset.stone);}
-          else if(src.matches("[data-do=draw]")&&gs.left!==0&&(seat()?gs.left:gs.pool.length))kind="draw";
+          else if(src.matches("[data-do=draw]")&&!src.disabled&&gs.left!==0&&(seat()?gs.left:gs.pool.length))kind="draw";
           else if(src.matches(".rollArea")&&gs.actor===seat())kind="dice";
-          else if(src.id==="shoe"&&getAction("Hit"))kind="deck";
+          else if(src.id==="shoe"&&mode==="21"&&!src.disabled)kind="deck";
           else if(src.id==="chips"&&getWager())kind="chips";
           else if(src.matches("#yourCards .playing"))kind="cards";
           if(!kind)return;
