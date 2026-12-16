@@ -1082,7 +1082,38 @@
       body[data-mode=dominoes] .handRack:has(.handBone:nth-child(9)){justify-content:flex-start}
       body[data-mode=dominoes] .miniActions{min-height:36px}
       body[data-mode=dominoes] .gameTag{font-size:clamp(11px,1.7cqh,16px)}
-    </style>
+    #arc{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:1cqh;width:min(96cqw,87cqh);height:97cqh;touch-action:none;user-select:none;container-type:inline-size;color:#fff6db;font:bold clamp(12px,2.4cqh,19px) Georgia}
+#arc header,#arc footer,.legend15{border:1px solid #dab679;border-radius:30px;background:linear-gradient(#18473d,#09201d);padding:1.2cqh 4cqw;box-shadow:0 3px 7px #210e0677;text-align:center}
+#arc button{border:0;font:inherit;color:inherit;padding:0;box-shadow:0 3px 0 #96724c,1px 5px 7px #28140680;border-radius:1.5cqw;background:linear-gradient(135deg,#fffef6,#eed9b6)}
+#arc footer button{font:700 14px Arial;color:#38200d;background:linear-gradient(#ffedb7,#dfaa54);padding:1cqh 4cqw;margin-left:2cqw}
+#arc .back15{background:repeating-linear-gradient(45deg,#f8d49055 0 1px,transparent 1px 6px),repeating-linear-gradient(-45deg,#f8d49055 0 1px,transparent 1px 6px),#164d54;box-shadow:inset 0 0 0 3px ivory,inset 0 0 0 5px #b99457,1px 3px 4px #18090088;border-radius:1.4cqw}
+.row15{display:flex;width:96%;gap:2%;justify-content:center}
+.row15>*{width:18%;aspect-ratio:5/7;position:relative}
+#arc .pic15{font-size:11cqw;transition:.2s;color:#193f62}
+#arc .pic15 small{position:absolute;left:8%;top:1%;font-size:4cqw}
+#arc .raised15{transform:translateY(-3cqh);outline:3px solid #ffcd54}
+#arc .tone1{color:#19745c}#arc .tone2,#arc .tone3,.red15{color:#b42138}#arc .tone4,#arc .tone5{color:#b87a16}
+.fruit15,.mine15{display:grid;width:min(98%,61cqh);grid-template-columns:repeat(4,1fr);gap:1.35cqh}
+.fruit15 button,.mine15 button{aspect-ratio:1;min-width:0}
+#arc .fruit15 button{font-size:min(12cqw,7cqh)}
+#arc .found15{opacity:.55}
+.flip15{animation:flip15 .22s}@keyframes flip15{from{transform:rotateY(90deg)}}
+.mine15{width:min(98%,74cqh);grid-template-columns:repeat(9,1fr);gap:.55cqh;background:#35241e;padding:1.2cqh;border-radius:12px}
+#arc .mine15 button{color:#1e456e;font:bold min(5cqw,4cqh) Arial;border-radius:6px}
+#arc .mine15 .open15{background:#c4c4a8;box-shadow:inset 1px 2px 4px #310c0144}
+#arc .mine15 .n2{color:#15603e}#arc .mine15 :is(.n3,.n4,.n5){color:#a42520}
+#arc.solitaire{width:min(97cqw,103cqh)}
+.sol15{display:grid;width:100%;grid-template-columns:repeat(7,1fr);grid-template-rows:min(19cqw,17cqh) 1fr;gap:1.25cqw;height:74cqh}
+.sol15>div{position:relative;text-align:center;color:#ffedc799;padding-top:1cqh;font-size:4cqw}
+.sol15>div:before{content:'';position:absolute;inset:0;height:min(19cqw,17cqh);border:1px solid #ffffff77;border-radius:6px;background:#18120826}
+.sol15>div:nth-child(3){grid-column:4}
+.sol15 b,.front15{display:block;position:absolute;left:0;width:100%;height:min(19cqw,17cqh);border-radius:6px;font:bold min(4.5cqw,3.55cqh) Arial;text-align:left;padding:2px;cursor:grab}
+.front15{background:linear-gradient(110deg,#fff,#faf1db);color:#162738;box-shadow:0 0 0 1px #624f39,0 2px 4px #291a0a88}
+.front15.red15{color:#bc1d37}.sel15{outline:3px solid gold;filter:brightness(.88)}
+#arc canvas{height:auto;width:min(98%,49cqh);touch-action:none;filter:drop-shadow(1px 6px 5px #210b0580)}
+#arc:is(.hockey,.pool){gap:.5cqh;width:100%;justify-content:center}
+#arc:is(.hockey,.pool) header{font:600 clamp(11px,2cqh,17px) Arial}
+</style>
   </head>
   <body>
     <main class="app-shell" id="gameShell">
@@ -1194,7 +1225,7 @@
               <button type="button" data-game="poker"><svg viewBox="0 0 32 32"><path d="M16 4Q-6 22 10 23L16 19L22 23Q38 22 16 4ZM16 19V28M11 28H21"/></svg>Poker</button>
               <button type="button" data-game="dominoes"><svg viewBox="0 0 32 32"><rect x="8" y="2" width="16" height="28" rx="3"/><path d="M8 16H24M13 7h1m4 5h1M12 20h1m3 3h1m3 3h1" stroke-width="2.5"/></svg>Dominoes</button>
               <button type="button" data-game="mahjong" aria-label="Mahjong Solitaire"><svg viewBox="0 0 32 32"><rect x="5" y="2" width="22" height="28" rx="4"/><path d="M10 10H22V20H10ZM16 6V25"/></svg>Mahjong</button>
-              <button type="button" data-game="dice"><svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="5"/><path stroke-width="3.4" d="M10 10h.1M22 10h.1M16 16h.1M10 22h.1M22 22h.1"/></svg>Shoot Dice</button>
+              <button type="button" data-game="dice"><svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="5"/><path stroke-width="3.4" d="M10 10h.1M22 10h.1M16 16h.1M10 22h.1M22 22h.1"/></svg>Shoot Dice</button><button type="button" data-game="lucky"><svg viewBox="0 0 32 32"><path d="M16 3l4 9 10 1-8 7 2 9-8-5-8 5 2-9-8-7 10-1z"/></svg>Lucky Draw</button><button type="button" data-game="solitaire"><svg viewBox="0 0 32 32"><path d="M9 4h17v24H9zM5 8H2v20h4M17 10l4 6-4 6-4-6z"/></svg>Solitaire</button><button type="button" data-game="fruit"><svg viewBox="0 0 32 32"><path d="M16 10Q1 4 5 20T16 27Q25 32 28 18T16 10Q16 2 24 3Q23 8 16 9"/></svg>Fruit Match</button><button type="button" data-game="hockey"><svg viewBox="0 0 32 32"><path d="M2 11a14 6 0 0 0 28 0a14 6 0 0 0-28 0v10a14 6 0 0 0 28 0V11"/></svg>Air Hockey</button><button type="button" data-game="pool"><svg viewBox="0 0 32 32"><path d="M3 16a13 13 0 1 0 26 0a13 13 0 1 0-26 0M12 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 20a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/></svg>Pool</button><button type="button" data-game="mines"><svg viewBox="0 0 32 32"><path d="M6 29V4l21 6-21 7"/></svg>Minesweeper</button>
             </div>
             <p class="eyebrow">Match</p>
             <h2 class="match-title">You vs Bekah</h2>
@@ -5415,7 +5446,7 @@ void main() {
 
         const modeSelect = document.getElementById("gameMode");
         const requestedMode = new URLSearchParams(location.search).get("game");
-        const tableModes={dominoes:"Dominoes",mahjong:"Mahjong Solitaire",dice:"Shoot Dice"};
+        const arcade={"lucky": "Lucky Draw", "solitaire": "Solitaire", "fruit": "Fruit Match", "hockey": "Air Hockey", "pool": "Pool", "mines": "Minesweeper"};const tableModes={...arcade,dominoes:"Dominoes",mahjong:"Mahjong Solitaire",dice:"Shoot Dice"};
         let extra=false;
         let mode = [...Object.keys(tableModes),"checkers","four","mancala","21","poker"].includes(requestedMode) ? requestedMode : "chess";
         let cardMode, mancala, four, draughts, variant, gameName;
@@ -8994,7 +9025,7 @@ void main() {
           if(s.winner!==undefined){s.done=true;s.bank+=s.winner===2?5:-5;}
           return true;
         }
-        function clearTableJobs(){
+        function clearTableJobs(){ stopArc();
           finishPiece();throwStart=null;cancelAnimationFrame(diceFrame);
           clearTimeout(botJob);clearTimeout(rollJob);clearTimeout(reportJob);
           rolling=false;chosen=-1;marked=[];zoomTiles=false;
@@ -9002,7 +9033,7 @@ void main() {
         }
         function startTableGame(repeat=false){
           clearTableJobs();hideGameReport();gameOver=false;
-          gamesEl.innerHTML="<div>Setting the table…</div>";
+          if(arcade[mode])return openArc();gamesEl.innerHTML="<div>Setting the table…</div>";
           if(seat()){gs=null;return;}
           const old=repeat?gs:null;
           const fresh=mode==="dominoes"?dominoStart():mode==="mahjong"?mahStart():
@@ -9028,7 +9059,7 @@ void main() {
           const valid=mode==="dominoes"?domPlay(gs,i,j):mode==="mahjong"?mahPlay(gs,i,j):i===0&&dicePlay(gs,randomInt(6)+1,randomInt(6)+1);
           if(valid){gs.seq++;syncTable();}
         }
-        function tablePacket(r,msg){
+        function tablePacket(r,msg){if(arcade[mode])return arcPacket(msg);
           if(r.side==="w"&&msg.kind==="tableMove"&&msg.seq===gs?.seq)resolveTable(1,msg.i,msg.j);
           if(r.side==="b"&&msg.kind==="tableState"){
             const v=msg.state;
@@ -9148,7 +9179,328 @@ void main() {
           });
           return '<div class="gameTag">Turtle &nbsp; · &nbsp; '+(144-s.removed.length*2)+' tiles &nbsp; · &nbsp; '+pairs.length+' pairs open</div><div class="mahView '+(zoomTiles?'zoomed':'')+'"><div class="turtle">'+list+'</div></div><div class="gameTag" role="status">'+(s.done?"Board cleared":!pairs.length?"No open matches · Undo a pair":chosen>=0?"Selected · "+tileName(s.tiles[chosen]):"Drag or tap two free tiles")+'</div><div class="miniActions">'+control("hint","Hint",!pairs.length)+control("undo","Undo",!s.removed.length||s.done)+control("zoom",zoomTiles?"Fit":"Zoom")+'</div>';
         }
-        const dieFaces=[1,6,2,5,3,4],rotations=["rotateY(0deg)","rotateY(180deg)","rotateY(90deg)","rotateY(-90deg)","rotateX(90deg)","rotateX(-90deg)"];
+        const arcHelp={
+ lucky:"Pick any cards to replace once. Best group wins, from one pair through two pairs, three, full house, four and five alike. Ties use group rank then kickers. Symbols run from moon to crown.",
+ fruit:"Flip two tiles. A match earns another turn. Collect the most pairs, or solve solo in as few turns as possible.",
+ mines:"Clear every safe space. The first tap clears a safe area. Use Flag or right-click to mark suspected mines. Tap a number with enough adjacent flags to open its other neighbors.",
+ solitaire:"Klondike · Draw one card at a time. Move alternating colors in descending order. Only kings fill empty columns. Build each suit from ace to king above. Tap a card then its destination, or drag. Tap an already selected card to send it up.",
+ hockey:"Drag your blue striker across your half. First to seven wins. Each goal gives the next serve to the other side.",
+ pool:"Straight pool sprint. First to eight balls wins. Drag back from the white ball and release. Longer pulls hit harder. Any ball scores and keeps your turn. A scratch gives the other player cue ball placement. Tap a clear spot to place it."
+};
+let arc,loop15,delay15,undo15=[],pick15,flags15=false,grab15;
+const series=n=>Array.from({length:n},(_,i)=>i), online15=()=>!!room?.playing;
+function stopArc(){cancelAnimationFrame(loop15);clearTimeout(delay15);arc=grab15=pick15=null;undo15=[];flags15=false}
+const sports=()=>mode==='pool'||mode==='hockey';
+function openArc(){
+ gs=null;arc={seq:0,actor:0,score:[0,0],done:false};
+ gamesEl.innerHTML='<section id="arc"></section><button class="howPlay" data-do="rules">?</button>';
+ matchTitle.textContent=gameName;matchSubtitleEl.textContent=online15()?['solitaire','mines'].includes(mode)?'Shared board':'Head to head':'Local play';
+ moveListEl.textContent=arcHelp[mode];updateStatus(gameName);
+ if(seat())return;
+ let s=arc;
+ if(mode==='lucky')s.h=[0,1].map(()=>series(5).map(()=>randomInt(6)));
+ if(mode==='fruit')Object.assign(s,{deck:shuffleSet(series(20).map(i=>i%10)),up:[],won:[]});
+ if(mode==='mines')Object.assign(s,{bomb:[],open:[],marks:[]});
+ if(mode==='solitaire'){
+ let deck=shuffleSet(series(52));s.p=[deck,[],[],[],[],[],...series(7).map(i=>deck.splice(0,i+1))];s.hidden=series(7)
+ }
+ if(sports())initSport(s);
+ syncArc()
+}
+function arcPacket(m){
+ if(!arc)return;
+ if(!seat()&&m.kind==='arcMove'&&m.a?.length>=1&&(sports()||arc.seq===m.rev)&&Array.isArray(m.a)&&m.a.length<=5&&m.a.every(Number.isFinite))act15(1,...m.a);
+ if(seat()&&m.kind==='arcState'&&m.v&&Number.isInteger(m.v.seq)&&/^[a-zA-Z0-9":{},.\[\]+-]+$/.test(JSON.stringify(m.v))){if(mode==='solitaire'&&arc.seq!==m.v.seq)pick15=null;arc=m.v;paint15()}
+}
+function syncArc(){
+ let s=arc;
+ if(online15()){
+ let v={...s};
+ if(!s.done){
+ if(s.h)v.h=[Array(5).fill(-1),s.h[1]];
+ if(s.deck)v.deck=s.deck.map((n,i)=>s.won.includes(i)||s.up.includes(i)?n:-1);
+ if(s.bomb){v.bomb=[];if(s.count)v.count=s.count.map((n,i)=>s.open.includes(i)?n:0)}
+ if(s.p)v.p=s.p.map((col,k)=>col.map((n,i)=>!k||i<s.hidden[k-6]?-1:n))
+ }
+ send(room,{kind:'arcState',v})
+ }
+ paint15()
+}
+function input15(...a){if(!arc||arc.done)return;if(seat())send(room,{kind:'arcMove',a,rev:arc.seq});else act15(0,...a)}
+function end15(w){arc.done=true;arc.w=w}
+const glyphs=['☾','♣','♦','♥','★','♛'],types15=['High card','Pair','Two pairs','Three alike','Full house','Four alike','Five alike'];
+function grade15(h){
+ let g=series(6).map(i=>[h.filter(x=>x===i).length,i]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]);
+ let rank=[11111,2111,221,311,32,41,5].indexOf(+g.map(x=>x[0]).join(''));
+ return [rank,g.reduce((n,x)=>n*7+x[1],rank)]
+}
+function near15(i){return series(81).filter(j=>j!==i&&Math.abs(i%9-j%9)<=1&&Math.abs(Math.floor(i/9)-Math.floor(j/9))<=1)}
+const red15=n=>[1,2].includes(Math.floor(n/13));
+function act15(w,a,b,c,d){
+ let s=arc;if(!s||s.done)return;
+ if(sports())return sportAct(s,w,a,b,c,d);
+ if(![a,b,c].every(n=>n===undefined||Number.isInteger(n)))return;
+ if(mode==='lucky'){
+ if(w!==s.actor||!(a>=0&&a<32))return;
+ function swap(k,m){s.h[k]=s.h[k].map((v,i)=>m>>i&1?randomInt(6):v)}
+ swap(w,a);s.actor++;
+ if(!online15()){let h=s.h[1];swap(1,h.reduce((m,v,i)=>h.indexOf(v)===h.lastIndexOf(v)&&v!==5?m|1<<i:m,0));s.actor++}
+ if(s.actor===2)end15(Math.sign(grade15(s.h[0])[1]-grade15(s.h[1])[1])===0?-1:grade15(s.h[0])[1]>grade15(s.h[1])[1]?0:1)
+ }
+ if(mode==='fruit'){
+ if(w!==s.actor||s.up.length===2||!(a>=0&&a<20)||s.up.includes(a)||s.won.includes(a))return;
+ s.up.push(a);
+ if(s.up.length===2){
+ if(s.deck[a]===s.deck[s.up[0]]){s.score[w]++;s.won.push(...s.up);s.up=[];
+ if(s.won.length===20)end15(s.score[0]===5?-1:s.score[0]>5?0:1)}
+ else delay15=setTimeout(()=>{s.up=[];if(online15())s.actor^=1;s.seq++;syncArc()},950)
+ }
+ }
+ if(mode==='mines'){
+ if(!(a>=0&&a<81))return;
+ if(b){if(s.open.includes(a))return;s.marks=s.marks.includes(a)?s.marks.filter(i=>i!==a):[...s.marks,a]}
+ else{
+ if(s.marks.includes(a))return;
+ if(!s.bomb.length){s.bomb=shuffleSet(series(81).filter(i=>i!==a&&!near15(a).includes(i))).slice(0,10);s.count=series(81).map(i=>near15(i).filter(j=>s.bomb.includes(j)).length)}
+ let q=[a];if(s.open.includes(a)){q=near15(a);if(q.filter(i=>s.marks.includes(i)).length!==s.count[a])return}
+ while(q.length){let i=q.pop();if(s.open.includes(i)||s.marks.includes(i))continue;
+ if(s.bomb.includes(i)){end15(3);break}
+ s.open.push(i);if(!s.count[i])q.push(...near15(i))}
+ if(s.open.length===71)end15(2)
+ }}
+ if(mode==='solitaire'){
+ let p=s.p,prior=JSON.stringify([p,s.hidden]);
+ if(a===-1){if(!undo15.length)return;[s.p,s.hidden]=JSON.parse(undo15.pop())}
+ else{
+ if(a===0){if(p[0].length)p[1].push(p[0].pop());else p[0]=p[1].splice(0).reverse()}
+ else{
+ if(!(a>0&&a<13&&c>=2&&c<13&&a!==c&&b>=(s.hidden[a-6]||0)&&b<p[a].length)||a<6&&b!==p[a].length-1)return;
+ let n=p[a][b],t=p[c].at(-1);
+ if(c<6?(b!==p[a].length-1||Math.floor(n/13)!==c-2||p[c].length!==n%13):t===undefined?n%13!==12:red15(n)===red15(t)||n%13+1!==t%13)return;
+ p[c].push(...p[a].splice(b));if(a>=6&&s.hidden[a-6]&&s.hidden[a-6]===p[a].length)s.hidden[a-6]--;
+ if(p.slice(2,6).every(x=>x.length===13))end15(2)
+ }
+ undo15.push(prior);if(undo15.length>300)undo15.shift()
+ }s.undo=undo15.length
+ }
+ s.seq++;syncArc()
+}
+function paint15(){
+ let el=byId('arc'),s=arc,me=seat(),other=1-me,mine=s.actor===me,tip='',html='',footer='',bind=()=>{};
+ if(!el)return;
+ if(sports())drawSport(s,el);
+ else{
+ if(mode==='lucky'){
+ let mask=pick15||0;
+ function row(k){return '<div class="row15">'+s.h[k].map((v,i)=>k!==me&&!s.done?'<b class="back15"></b>':'<button data-i="'+i+'" '+(k!==me||!mine||s.done?'disabled':'')+' class="pic15 tone'+v+(k===me&&mask>>i&1?' raised15':'')+'"><small>'+glyphs[v]+'</small>'+glyphs[v]+'</button>').join('')+'</div>'}
+ tip=s.done?types15[grade15(s.h[other])[0]]:online15()?'Opponent':'House';
+ html=row(other)+'<div class="legend15">☾　♣　♦　♥　★　♛</div>'+row(me);
+ footer=types15[grade15(s.h[me])[0]]+'<button id="swap15" '+(!mine?'disabled':'')+'>'+(!mine?'Waiting…':mask?'Draw '+series(5).filter(i=>mask>>i&1).length:'Keep all')+'</button>';
+ bind=()=>{el.querySelectorAll('[data-i]').forEach(n=>n.onclick=()=>{pick15=mask^1<<n.dataset.i;paint15()});byId('swap15').onclick=()=>{pick15=0;input15(mask)}}
+ }
+ if(mode==='fruit'){
+ tip=online15()?(mine?'Your turn':'Opponent')+' · '+s.score[me]+' – '+s.score[other]:s.score[0]+' / 10 pairs';
+ html='<div class="fruit15">'+s.deck.map((v,i)=>'<button class="'+(s.won.includes(i)?'found15':s.up.includes(i)?'flip15':'back15')+'">'+(s.won.includes(i)||s.up.includes(i)?Array.from('🍒🍊🍐🍋🍇🍓🍉🥝🍍🍎')[v]:'')+'</button>').join('')+'</div>';
+ footer=Math.floor((s.seq-(s.seq-s.won.length-s.up.length)/3)/2)+' turns';
+ bind=()=>el.querySelectorAll('.fruit15 button').forEach((n,i)=>n.onclick=()=>input15(i))
+ }
+ if(mode==='mines'){
+ tip=(10-s.marks.length)+' mines left · '+s.open.length+' / 71 safe';
+ html='<div class="mine15">'+series(81).map(i=>'<button class="'+(s.open.includes(i)?'open15 n'+s.count[i]:'')+'">'+(s.done&&s.bomb.includes(i)?'💣':s.marks.includes(i)?'🚩':s.open.includes(i)?s.count[i]||'':'')+'</button>').join('')+'</div>';
+ footer='<button id="flag15">'+(flags15?'🚩 Flagging':'Reveal')+' ⇄</button>';
+ bind=()=>{byId('flag15').onclick=()=>{flags15=!flags15;paint15()};el.querySelectorAll('.mine15 button').forEach((n,i)=>{n.onclick=()=>input15(i,+flags15);n.oncontextmenu=e=>{e.preventDefault();input15(i,1)}})}
+ }
+ if(mode==='solitaire'){
+ tip='Klondike · Draw 1';let suits='♠♥♦♣',max=Math.max(11,...s.p.slice(6).map(x=>x.length));
+ html='<div class="sol15">'+s.p.map((pile,k)=>{
+ let cards=pile.map((v,i)=>{
+ if(k<6&&i<pile.length-1)return '';
+ let back=!k||i<s.hidden[k-6],face=back?'':'A23456789TJQK'[v%13].replace('T','10')+suits[Math.floor(v/13)];
+ return '<b data-idx="'+i+'" class="'+(back?'back15':'front15')+(red15(v)?' red15':'')+(pick15?.[0]===k&&pick15[1]<=i?' sel15':'')+'" style="top:'+(k<6?0:i*77/(max-1))+'%">'+(back?'':face)+'</b>'
+ }).join('');
+ return '<div data-col="'+k+'">'+(!pile.length?(!k?'↻':k<2?'':k<6?suits[k-2]:'K'):'')+cards+'</div>'
+ }).join('')+'</div>';
+ footer=s.p[0].length+' in stock <button id="undo15" '+(s.undo?'':'disabled')+'>Undo</button>';
+ bind=()=>{
+ byId('undo15').onclick=()=>{pick15=null;input15(-1)};
+ let start,ghost;
+ el.onpointerdown=e=>{
+ let col=e.target.closest('[data-col]');if(!col||s.done)return;
+ let k=+col.dataset.col,i=+e.target.dataset.idx;
+ if(k&&e.target.closest('.back15'))return;
+ start={k,i,x:e.clientX,y:e.clientY,node:e.target};el.setPointerCapture(e.pointerId)
+ };
+ el.onpointermove=e=>{
+ if(!start||!start.k||!Number.isInteger(start.i)||Math.hypot(start.x-e.clientX,start.y-e.clientY)<6&&!ghost)return;
+ if(!ghost){ghost=start.node.cloneNode(true);ghost.style.cssText='position:fixed;pointer-events:none;z-index:1000;transform:translate(-50%,-60%);width:'+start.node.offsetWidth+'px;height:'+start.node.offsetHeight+'px';el.append(ghost)}
+ ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'
+ };
+ el.onpointercancel=()=>{ghost?.remove();ghost=start=null};
+ el.onpointerup=e=>{
+ if(!start)return;let {k,i}=start,to=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-col]'),drag=!!ghost;el.onpointercancel();
+ if(!to)return;let dest=+to.dataset.col,prev=pick15;pick15=null;
+ if(!k)input15(0);
+ else if(drag)input15(k,i,dest);
+ else if(prev&&prev[0]!==k&&k>=2)input15(...prev,k);
+ else if(Number.isInteger(i)){
+ if(prev&&prev[0]===k&&prev[1]===i)input15(k,i,2+Math.floor(s.p[k][i]/13));
+ else pick15=[k,i]
+ }
+ paint15()
+ }
+ }
+ }
+ el.className=mode;el.innerHTML='<header>'+tip+'</header>'+html+'<footer>'+footer+'</footer>';if(!s.done)bind()
+ }
+ if(s.done&&!gameOver){
+ gameOver=true;let r=s.w===-1?'draw':s.w===2||s.w===me?'win':'loss';
+ reportJob=setTimeout(()=>{reportResultEl.className='report-result '+r;reportResultEl.textContent=r==='win'?'You win!':r==='draw'?'Draw':mode==='mines'?'Mine hit!':'You lost';
+ reportNoteEl.textContent=gameName+(sports()||mode==='fruit'?' · '+s.score[me]+' – '+s.score[other]:mode==='lucky'?' · '+types15[grade15(s.h[me])[0]]+' vs '+tip:'');
+ gameReportEl.classList.add('compact-result');gameReportEl.hidden=false;celebration(r)},1400)
+ }
+}
+const clamp15=(x,a,b)=>Math.max(a,Math.min(b,x)),dist15=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),ball15=(x,y,id)=>({x,y,id,u:0,v:0});
+const holes15=[21,219].flatMap(x=>[22,220,418].map(y=>({x,y})));
+function initSport(s){
+ s.b=[ball15(120,320,0)];s.run=false;s.place=false;s.hit=0;
+ if(mode==='pool'){
+ let ids=shuffleSet(series(15).map(i=>i+1));
+ for(let i=0;i<5;i++)for(let j=0;j<=i;j++)s.b.push(ball15(120+(j-i/2)*15.1,130-13.1*i,ids.pop()))
+ }else{
+ s.b=[ball15(120,220,0),ball15(120,350,1),ball15(120,90,2)];
+ s.targets=[[120,350],[120,90]];s.b[0].v=95;s.b[0].u=36
+ }
+ let last=performance.now(),sent=0,ai=0,acc=0;
+ function tick(t){
+ if(arc!==s||s.done)return;
+ let dt=Math.min(.055,(t-last)/1000);last=t;
+ if(mode==='hockey'||s.run){
+ acc+=dt;while(acc>=1/180&&!s.done&&(s.run||mode==='hockey')){step15(s,1/180);acc-=1/180}
+ if(!s.run&&mode==='pool')acc=0;
+ if(t-sent>40||s.done||!s.run&&mode==='pool'){syncArc();sent=t}else paint15()
+ }else if(!online15()&&s.actor===1&&(ai+=dt)>.85){ai=0;poolBot(s)}
+ loop15=requestAnimationFrame(tick)
+ }
+ loop15=requestAnimationFrame(tick)
+}
+function sportAct(s,w,x,y){
+ if(!Number.isFinite(x)||!Number.isFinite(y))return;
+ if(mode==='hockey'){s.targets[w]=[clamp15(x,36,204),w?clamp15(y,36,204):clamp15(y,236,404)];return}
+ if(s.run||w!==s.actor)return;
+ if(s.place){
+ let p=ball15(x,y,0);
+ if(x<31||x>209||y<31||y>409||s.b.some(b=>dist15(p,b)<15.2))return;
+ s.b.unshift(p);s.place=false
+ }else{
+ let f=Math.hypot(x,y);if(f<4||f>5000)return;
+ let v=Math.min(680,f*5.5)/f;s.b[0].u=x*v;s.b[0].v=y*v;s.run=true;s.hit=0
+ }
+ s.seq++;syncArc()
+}
+function poolBot(s){
+ if(s.place){for(let i=0;i<60&&s.place;i++)sportAct(s,1,40+Math.random()*160,250+Math.random()*140);return}
+ let [q,...balls]=s.b,best=Infinity,aim;
+ function blocked(a,b,skip){
+ let x=b.x-a.x,y=b.y-a.y;
+ return balls.some(p=>{if(p===skip)return false;let u=clamp15(((p.x-a.x)*x+(p.y-a.y)*y)/(x*x+y*y),0,1);return Math.hypot(p.x-a.x-u*x,p.y-a.y-u*y)<15})
+ }
+ for(let b of balls)for(let h of holes15){
+ let d=dist15(b,h),x=(h.x-b.x)/d,y=(h.y-b.y)/d,p={x:b.x-15*x,y:b.y-15*y},l=dist15(p,q),ang=((p.x-q.x)*x+(p.y-q.y)*y)/l;
+ if(ang<.22||blocked(q,p,b)||blocked(b,h,b))continue;
+ let cost=(l+d)/ang;if(cost<best){best=cost;aim=p}
+ }
+ aim=aim||balls[randomInt(balls.length)];let a=Math.atan2(aim.y-q.y,aim.x-q.x)+(Math.random()-.5)*(level==='easy'?.12:level==='pro'?.009:.035);
+ sportAct(s,1,98*Math.cos(a),98*Math.sin(a))
+}
+function step15(s,dt){
+ let hockey=mode==='hockey',r=hockey?10:7.5;
+ if(hockey){
+ let [p,m,b]=s.b;
+ if(!online15()){
+ let attack=p.y<187,dx=p.x-120;
+ s.targets[1]=[clamp15(attack?p.x+dx*.06:120+dx*.52,36,204),attack?clamp15(p.y+12,36,204):58]
+ }
+ for(let i=0;i<2;i++){
+ let a=s.b[i+1],t=s.targets[i],v=Math.min(1/dt,(i&&!online15()?(level==='easy'?145:level==='pro'?360:230):670)/(Math.hypot(t[0]-a.x,t[1]-a.y)||1));
+ a.u=(t[0]-a.x)*v;a.v=(t[1]-a.y)*v;a.x+=a.u*dt;a.y+=a.v*dt
+ }
+ }
+ for(let a of s.b){
+ if(hockey&&a.id)continue;
+ a.x+=a.u*dt;a.y+=a.v*dt;
+ let v=Math.hypot(a.u,a.v),f=hockey?Math.min(.9996,650/(v||1)):Math.max(0,1-(42+.45*v)*dt/(v||1));a.u*=f;a.v*=f;
+ if(!hockey&&holes15.some(p=>dist15(p,a)<12)){a.gone=true;if(a.id)s.hit++;continue}
+ if(a.x<20+r||a.x>220-r){a.x=clamp15(a.x,20+r,220-r);a.u*=-.9}
+ if(hockey&&a.x>85&&a.x<155){
+ if(a.y<15||a.y>425){let w=a.y<15?0:1;if(++s.score[w]===7)end15(w);s.b[0]=ball15(120,220,0);s.b[0].v=w?108:-108;s.b[0].u=Math.random()*90-45;s.seq++}
+ }else if(a.y<20+r||a.y>420-r){a.y=clamp15(a.y,20+r,420-r);a.v*=-.9}
+ }
+ s.b=s.b.filter(a=>!a.gone);
+ for(let i=0;i<(hockey?1:s.b.length);i++)for(let j=i+1;j<s.b.length;j++){
+ let a=s.b[i],b=s.b[j],d=dist15(a,b)||.001,over=(hockey?26:15)-d;if(over<=0)continue;
+ let x=(b.x-a.x)/d,y=(b.y-a.y)/d,z=Math.max(0,(a.u-b.u)*x+(a.v-b.v)*y)*(hockey?1.85:.98);
+ if(!hockey){over/=2;b.x+=over*x;b.y+=over*y;b.u+=z*x;b.v+=z*y}
+ a.x-=over*x;a.y-=over*y;a.u-=z*x;a.v-=z*y;
+ if(hockey){
+ if(a.x<30||a.x>210){a.v=(a.y<220?1:-1)*Math.max(155,Math.abs(a.v));a.u=a.x<30?70:-70}
+ if(a.y<30||a.y>410){a.u=(a.x<120?1:-1)*Math.max(150,Math.abs(a.u));a.v=a.y<30?80:-80}
+ a.x=clamp15(a.x,30,210);a.y=clamp15(a.y,30,410)
+ }
+ }
+ if(!hockey&&!s.b.some(a=>Math.hypot(a.u,a.v)>.1)){
+ s.run=false;s.place=!s.b.some(a=>!a.id);s.score[s.actor]+=s.hit;
+ if(s.score[s.actor]>=8)end15(s.actor);
+ else if(!s.hit||s.place)s.actor^=1;
+ s.seq++
+ }
+}
+function drawSport(s,el){
+ let h=mode==='hockey',me=seat(),can=el.querySelector('canvas');
+ if(!can){
+ el.className=mode;el.innerHTML='<header></header><canvas width="720" height="1320"></canvas>';can=el.querySelector('canvas');
+ function xy(e){let r=can.getBoundingClientRect(),x=(e.clientX-r.left)*240/r.width,y=(e.clientY-r.top)*440/r.height;return h&&me?[240-x,440-y]:[x,y]}
+ can.onpointerdown=e=>{
+ if(arc.done||!h&&(arc.run||arc.actor!==me))return;
+ let [x,y]=xy(e);can.setPointerCapture(e.pointerId);
+ if(h||arc.place)return input15(x,y);
+ let q=arc.b[0];if(Math.hypot(x-q.x,y-q.y)<27)grab15=[x,y];else grab15=[2*q.x-x,2*q.y-y];paint15()
+ };
+ can.onpointermove=e=>{if(!can.hasPointerCapture(e.pointerId))return;if(h)input15(...xy(e));else if(grab15){grab15=xy(e);paint15()}};
+ can.onpointercancel=()=>{grab15=null;paint15()};
+ can.onpointerup=e=>{if(!grab15)return;let q=arc.b[0],[x,y]=grab15;grab15=null;input15(q.x-x,q.y-y);paint15()}
+ }
+ el.firstChild.textContent=s.score[me]+'   ·   '+(h?'First to 7':s.run?'Rolling…':s.actor!==me?'Opponent':s.place?'Tap to place cue ball':'Pull back to shoot · First to 8')+'   ·   '+s.score[1-me];
+ let c=can.getContext('2d');c.setTransform(3,0,0,3,0,0);
+ function rect(x,y,w,l,r,f){c.beginPath();c.roundRect(x,y,w,l,r);c.fillStyle=f;c.fill()}
+ function circle(x,y,r,f,line){c.beginPath();c.arc(x,y,r,0,7);if(line){c.lineWidth=line;c.strokeStyle=f;c.stroke()}else{c.fillStyle=f;c.fill()}}
+ function sphere(x,y,r,col){let g=c.createRadialGradient(x-r*.36,y-r*.44,.1,x,y,r);g.addColorStop(0,'white');g.addColorStop(.23,col);g.addColorStop(.65,col);g.addColorStop(1,'#171016');return g}
+ if(h&&me){c.translate(240,440);c.rotate(Math.PI)}
+ rect(0,0,240,440,15,h?'#122943':'#381909');rect(3,3,234,434,13,h?'#5684a1':'#996035');rect(5,5,230,430,12,h?'#102239':'#542914');rect(13,13,214,414,8,h?'#36dafb':'#094838');
+ let g=c.createRadialGradient(100,170,5,120,220,250);g.addColorStop(0,h?'#fff':'#218b69');g.addColorStop(1,h?'#b3d7f3':'#09503f');rect(20,20,200,400,2,g);
+ if(h){
+ for(let y=24;y<420;y+=8)for(let x=24;x<220;x+=8)rect(x,y,1,1,0,'#49739b55');
+ rect(20,219,200,2,0,'#d66677');circle(120,220,39,'#608fc3',2);circle(120,220,6,'#608fc3');
+ for(let y of [20,420]){rect(76,y-6,88,12,3,'#06162b');circle(120,y,57,'#cc5664',2)}
+ }else{
+ for(let x of [20,213]){for(let y of [31,230]){rect(x,y,7,180,2,'#07332655');rect(x+2,y,1,180,0,'#99e8aa44')}}
+ for(let y of [20,413])rect(32,y,176,7,1,'#07332655');
+ for(let i=1;i<8;i++)for(let x of [8,232])circle(x,20+50*i,1.5,'#ffedb6');
+ for(let p of holes15){circle(p.x,p.y,12,'#b99157');circle(p.x,p.y,10.5,'#0c0909')}
+ if(grab15&&!s.run&&s.b.length){
+ let q=s.b[0],a=Math.atan2(grab15[1]-q.y,grab15[0]-q.x),l=dist15(q,{x:grab15[0],y:grab15[1]});
+ c.save();c.translate(q.x,q.y);c.rotate(a);rect(12+l*.24,-2,185,4,1,'#ffdb93');rect(12+l*.24,-2,4,4,0,'#6598bc');for(let i=11;i<144;i+=6)circle(-i,0,1,'#fff9');c.restore();rect(16,430,Math.min(208,l*1.68),4,2,'#f8cc53')
+ }
+ }
+ for(let {x,y,id} of s.b){
+ let r=h?id?16:10:7.5,col=h?id?(id===me+1?'#1466cd':'#db303f'):'#172132':['#f6c332','#1953ba','#c72830','#773499','#ff7918','#108458','#90213c','#151019'][(id-1)%8]||'#fffced';
+ circle(x+1,y+2,r+.4,'#04080966');circle(x,y,r,sphere(x,y,r,id>8?'#fff':col));
+ if(h&&id)circle(x,y,9,sphere(x,y,9,col));
+ if(!h&&id){if(id>8){c.save();c.beginPath();c.arc(x,y,r-.3,0,7);c.clip();rect(x-r,y-4.5,15,9,0,col);c.restore()}
+ circle(x,y,3.65,'#fffbed');c.fillStyle='black';c.font='bold 5px Arial';c.textAlign='center';c.fillText(id,x,y+1.8)}
+ }
+}
+
+const dieFaces=[1,6,2,5,3,4],rotations=["rotateY(0deg)","rotateY(180deg)","rotateY(90deg)","rotateY(-90deg)","rotateX(90deg)","rotateX(-90deg)"];
         function cube(n,i){
           const r=rotations[dieFaces.indexOf(n)].replace(/-?\d+/,v=>String(-Number(v)));
           return '<div class="dieBox" aria-label="Die '+n+'"><div class="toss"><div class="die3" style="transform:rotateZ('+(i?13:-11)+'deg) rotateX(-57deg) rotateY('+(i?-26:26)+'deg) rotateX(90deg) '+r+'">'+dieFaces.map((v,k)=>'<div style="transform:'+rotations[k]+' translateZ(calc(var(--die) / 2))">'+pipFace(v)+'</div>').join("")+'</div></div></div>';
@@ -9158,7 +9510,7 @@ void main() {
           const message=rolling?"Rolling…":s.done?s.winner===2?"Pass line wins":s.point?"Seven out":"Craps":s.point?"Roll "+s.point+" before 7":"Come-out roll";
           return '<div class="gameTag">Play chips · '+(rolling?s.bank-(s.done?(s.winner===2?5:-5):0):s.bank)+' &nbsp; | &nbsp; Bet · 5</div><div class="craps"><div class="pointRow">'+[4,5,6,8,9,10].map(v=>'<b class="'+(s.point===v?'point':'')+'">'+v+'</b>').join("")+'</div><div class="passTitle">PASS LINE</div><div class="rollArea '+(!mine||s.done||rolling?'locked ':'')+(rolling?'rolling':'')+'">'+cube(s.dice[0],0)+cube(s.dice[1],1)+'</div><div class="rollTotal" role="status">'+(!rolling&&s.log.length?s.dice.join(" + ")+" = "+total:"")+'</div><div class="passRule">'+message+'</div>'+(mine&&!rolling&&!s.done?'<div class="gestureTip">Drag, shake and release the dice</div>':'')+'</div><div class="miniActions">'+control("roll",mine?"Roll dice":"Opponent shoots",!mine||rolling||s.done)+'</div>';
         }
-        const helpText={
+        const helpText={...arcHelp,
           dominoes:"Drag a tile to a highlighted end or tap it to play. Tap the side pile or drag from it to your rack to draw. Double-six draw · Each player takes seven dominoes. The highest dealt double opens. If neither hand has a double, the heaviest tile opens. Match either end, drawing until you can play. Pass only when the boneyard is empty and you have no match. Empty your hand to win. If both players pass, fewer pips wins. The score is the difference in remaining pips.",
           mahjong:"Drag one free tile onto its match or tap both. Remove matching pairs of uncovered tiles that have a completely open left or right side. Match identical suits, winds and dragons. Any two flowers (F) or any two seasons (S) also match. Clear all 144 tiles. Undo lets you backtrack if you get stuck. Friends in a room solve one board together.",
           dice:"Drag the dice, shake and release over the table. You can also tap Roll dice. Pass Line craps · Each round stakes five play chips. On the first roll, 7 or 11 wins and 2, 3 or 12 loses. Any other total sets the point. Roll that number again before a 7 to win even money. Other rolls keep the point. In a room you share the chips and the shooter changes on a seven-out. An empty stack resets to 100."
