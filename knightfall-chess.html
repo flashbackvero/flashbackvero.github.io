@@ -1216,6 +1216,13 @@ body[data-mode=hockey] #moreGames{background:radial-gradient(ellipse at 50% 0,#5
 #arc.lucky header,#arc.lucky footer,#arc.lucky .middle21{position:relative;z-index:5}
 #arc.lucky .row15:has(button:active){z-index:7}
 #arc.lucky[data-stage=gathering] .row15{z-index:7}
+#arc.pool .shot20 button:last-child{touch-action:none;user-select:none;-webkit-touch-callout:none;width:102px;font-size:13px}
+#arc.pool .shot20 button:last-child:active{background:#ffbc52}
+#arc.pool canvas{-webkit-touch-callout:none}
+.shot20 .meter22{display:block;position:relative;width:min(23cqw,175px);height:11px;background:#061410;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px #c6b28570}
+.shot20 .meter22 i{display:block;position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#49e9bc,#ffda65 65%,#ff7641)}
+.shot20 output{font-variant-numeric:tabular-nums}
+@container(max-width:480px){#arc.pool .shot20 button:last-child{width:90px;font-size:12px}#arc.pool .meter22{width:clamp(32px,calc(100cqw - 279px),105px)}}
 </style>
   </head>
   <body>
@@ -9369,11 +9376,11 @@ const arcHelp={
  mines:"Changing difficulty starts a fresh board. Easy has 10 mines, Mid has 24 and Pro has 45. Clear every safe space. The first tap clears a safe area. Use Flag or right-click to mark suspected mines. Tap a number with enough adjacent flags to open its other neighbors.",
  solitaire:"Klondike · Draw one card at a time. Move alternating colors in descending order. Only kings fill empty columns. Build each suit from ace to king above. Tap a card then its destination, or drag. Tap an already selected card to send it up.",
  hockey:"Move your mouse or drag on your half to guide the blue striker. First to seven wins. Each goal gives the next serve to the other side.",
- pool:"Eight-ball · First solid or stripe pocketed sets your group, including on the break. Hit your group first and pocket one to keep shooting. A miss with no rail after contact, wrong first contact or scratch gives ball in hand. Clear your seven before shooting the 8 into any pocket. An early 8 or foul while sinking it loses. Tap or drag toward a target, fine-tune with the arrows, set power and shoot. Alternatively pull back from the cue ball and release."
+ pool:"Eight-ball · First solid or stripe pocketed sets your group, including on the break. Hit your group first and pocket one to keep shooting. A miss with no rail after contact, wrong first contact or scratch gives ball in hand. Clear your seven before shooting the 8 into any pocket. An early 8 or foul while sinking it loses. Click or drag to aim and use the arrows for fine adjustments. Hold still on the table or hold the shoot button to charge. Release to shoot. Escape cancels the shot."
 };
 let arc,loop15,delay15,undo15=[],pick15,flags15=false,grab15;
 const series=n=>Array.from({length:n},(_,i)=>i), online15=()=>!!room?.playing;
-function stopArc(){window.removeEventListener("pointermove",follow20);window.removeEventListener("mouseout",exit20);cancelAnimationFrame(loop15);clearTimeout(delay15);arc=grab15=pick15=null;undo15=[];flags15=false}
+function stopArc(){gamesEl.querySelector("canvas")?.cancel22?.();window.removeEventListener("pointermove",follow20);window.removeEventListener("mouseout",exit20);cancelAnimationFrame(loop15);clearTimeout(delay15);arc=grab15=pick15=null;undo15=[];flags15=false}
 const sports=()=>mode==='pool'||mode==='hockey';
 function openArc(){
  gs=null;arc={seq:0,actor:0,score:[0,0],done:false};
@@ -9984,29 +9991,73 @@ function drawSport(s,el){
    can.onpointerdown=e=>{can.setPointerCapture(e.pointerId);can.track20(e)};
    can.onpointermove=e=>{if(e.pointerType!=='mouse'&&can.hasPointerCapture(e.pointerId))can.track20(e)}
  }else{
-   el.insertAdjacentHTML('beforeend','<div class="shot20"><button aria-label="Aim left">‹</button><button aria-label="Aim right">›</button><input type="range" aria-label="Power" min="5" max="100" value="62"><output>62%</output><button>Shoot</button></div>');
-   const panel=el.lastChild,range=panel.querySelector('input'),buttons=panel.querySelectorAll('button');
-   can.power=77;can.angle=Math.PI/2;
-   const ready=()=>arc&&!arc.done&&!arc.run&&!arc.place&&arc.actor===me;
+   el.insertAdjacentHTML('beforeend','<div class="shot20"><button aria-label="Aim left">‹</button><button aria-label="Aim right">›</button><span class="meter22" aria-hidden="true"><i></i></span><output>0%</output><button aria-label="Hold to charge, release to shoot">Hold to shoot</button></div>');
+   const panel=el.lastChild,bar=panel.querySelector('i'),out=panel.querySelector('output'),buttons=panel.querySelectorAll('button'),shoot=buttons[2];
+   can.power=6;can.angle=Math.PI/2;
+   const ready=()=>can.isConnected&&mode==='pool'&&arc&&!arc.done&&!arc.run&&!arc.place&&arc.actor===me;
    const point=()=>{if(ready()){let q=arc.b[0];grab15=[q.x+Math.cos(can.angle)*can.power,q.y+Math.sin(can.angle)*can.power];paint15()}};
-   const fire=()=>{if(!ready()||!grab15)return;let q=arc.b[0],[x,y]=grab15;grab15=null;input15(q.x-x,q.y-y)};
-   range.oninput=()=>{can.power=+range.value*1.24;panel.querySelector('output').textContent=range.value+'%';point()};
-   buttons[0].onclick=()=>{can.angle-=.0035;point()};buttons[1].onclick=()=>{can.angle+=.0035;point()};buttons[2].onclick=fire;
-   let drag=null;
-   can.onpointerdown=e=>{
-     if(arc.done||arc.run||arc.actor!==me)return;
-     let [x,y]=xy(e);if(arc.place)return input15(x,y);
-     let q=arc.b[0];can.setPointerCapture(e.pointerId);drag={pull:Math.hypot(x-q.x,y-q.y)<13};
-     if(!drag.pull){can.angle=Math.atan2(q.y-y,q.x-x);point()}
-   };
+   let held=null,frame=0;
+   function meter(value){
+     can.power=Math.max(6,value*680/550);
+     out.textContent=value+'%';bar.style.transform='scaleX('+value/100+')';
+     shoot.textContent=value?'Release':'Hold to shoot'
+   }
+   function clear(){
+     cancelAnimationFrame(frame);held=null;meter(0);
+     window.removeEventListener('blur',cancel);window.removeEventListener('keydown',escape)
+   }
+   function cancel(){if(held){clear();point()}}
+   function escape(e){if(e.key==='Escape')cancel()}
+   function power(){let elapsed=performance.now()-held.start;return elapsed<0?0:Math.min(100,6+Math.floor(elapsed/16))}
+   function charge(){
+     if(!held||!ready())return clear();
+     let value=power();
+     if(value!==held.value){held.value=value;meter(value);point()}
+     if(value<100)frame=requestAnimationFrame(charge)
+   }
+   function aim(e){
+     let [x,y]=xy(e),q=arc.b[0];
+     if(Math.hypot(x-q.x,y-q.y)>10){can.angle=Math.atan2(q.y-y,q.x-x);point()}
+   }
+   function begin(e){
+     if(held||!ready()||e.button!==0||!e.isPrimary)return;
+     const table=e.currentTarget===can;
+     if(table)aim(e);
+     e.currentTarget.setPointerCapture(e.pointerId);
+     held={id:e.pointerId,start:performance.now()+(table?200:0),value:0};
+     window.addEventListener('blur',cancel);window.addEventListener('keydown',escape);charge()
+   }
+   function release(){
+     if(!held||!ready())return cancel();
+     const value=power(),angle=can.angle;
+     clear();
+     if(!value)return point();
+     const strength=value*680/550;
+     grab15=null;input15(-Math.cos(angle)*strength,-Math.sin(angle)*strength)
+   }
+   buttons[0].onclick=()=>{if(!held){can.angle-=.0035;point()}};
+   buttons[1].onclick=()=>{if(!held){can.angle+=.0035;point()}};
+   for(const control of [can,shoot]){
+     control.onpointerdown=e=>{
+       if(control===can&&arc?.place&&!arc.done&&arc.actor===me&&e.isPrimary&&e.button===0)return input15(...xy(e));
+       begin(e)
+     };
+     control.onpointerup=e=>{if(held?.id===e.pointerId)release()};
+     control.onpointercancel=control.onlostpointercapture=e=>{if(held?.id===e.pointerId)cancel()};
+     control.oncontextmenu=e=>{e.preventDefault();cancel()}
+   }
    can.onpointermove=e=>{
-     if(!drag||!ready()||!can.hasPointerCapture(e.pointerId))return;
-     let [x,y]=xy(e),q=arc.b[0],l=Math.hypot(x-q.x,y-q.y);
-     if(drag.pull){drag.length=l;can.angle=Math.atan2(y-q.y,x-q.x);range.value=Math.round(l/1.24);range.oninput()}
-     else{can.angle=Math.atan2(q.y-y,q.x-x);point()}
+     if(held?.id!==e.pointerId||!ready()||power())return;
+     aim(e);held.start=performance.now()+200
    };
-   can.onpointercancel=()=>{drag=null};
-   can.onpointerup=()=>{if(drag?.pull&&drag.length>13)fire();drag=null}
+   shoot.onkeydown=e=>{
+     if(![' ','Enter'].includes(e.key))return;
+     e.preventDefault();if(!e.repeat&&!held&&ready()){held={id:-1,start:performance.now(),value:0};window.addEventListener('blur',cancel);window.addEventListener('keydown',escape);charge()}
+   };
+   shoot.onkeyup=e=>{if(held?.id===-1&&[' ','Enter'].includes(e.key))release()};
+   shoot.onblur=()=>{if(held?.id===-1)cancel()};
+   can.cancel22=clear;
+
  }
  }
  if(!h){
