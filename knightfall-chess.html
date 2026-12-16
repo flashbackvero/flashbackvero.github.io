@@ -997,6 +997,50 @@
       #gameChooser{max-height:94dvh;overflow:auto}
       @media(max-width:420px){body[data-mode=mahjong] .brand-copy h1{font-size:clamp(10px,3.05vw,13px)}}
       @container (max-height:420px){.gameTag{font-size:11px}.miniActions{gap:6px}.gameAction{min-height:28px}.craps{--die:10cqh}.mahView{height:53cqh}.turtle{width:min(93cqw,65cqh)}}
+      #moreGames .handBone:enabled,#moreGames .mahTile:enabled,#moreGames [data-do=draw],#moreGames .rollArea,#felt #shoe:enabled,#felt #yourCards .playing,#felt #chips{
+        touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+      #moreGames .rollArea.locked{cursor:default}
+      #felt #chips{padding:9px;margin:-9px;z-index:2}
+      #felt #chips i{width:clamp(23px,5.5cqw,48px)}
+      .draggingPiece,.draggingPiece *{cursor:grabbing!important;user-select:none!important}
+      .liftedPiece{pointer-events:none;position:fixed;z-index:1500;top:0;left:0;filter:drop-shadow(4px 11px 7px #11080080)}
+      .liftedPiece>*{position:static!important;display:block;width:100%!important;height:100%!important;transform:none!important;rotate:none!important}
+      .liftedPiece .bone{display:flex}
+      .liftedPiece .back{display:grid;--cw:65px}
+      .liftedPiece .playing{background-color:ivory}
+      .looseChip{border-radius:50%;display:block;background:repeating-conic-gradient(#fff3cd 0 13deg,#b51629 13deg 45deg);box-shadow:0 3px #750415,0 5px #290708}
+      .looseChip:after{content:"♠";position:absolute;inset:13%;background:#b81a24;color:#ffefcd;border:2px solid #ffe5ba;display:grid;place-items:center;border-radius:50%;font:20px Georgia}
+      .pickedUp:not(.rollArea):not(#shoe){opacity:.42!important}
+      .dropOption{outline:2px dashed #ffe39c!important;outline-offset:3px;border-radius:9px}
+      .dropReady{outline:3px solid #77ffd1!important;box-shadow:0 0 14px #50ffc6!important;background-color:#88fcdc50!important}
+      .laid .dropOption{border-radius:18%;outline-offset:-2px;background:#ffe07488}
+      .mahTile.dropOption{outline-offset:-2px;background:#ffe8a6}
+      .mahTile.dropReady{background:#7bffd5}
+      #felt .cardsRow.dropOption{width:89%;background:#fff3c91a}
+      #felt .playing.dropOption{outline-offset:-2px}
+      #felt #cardActions .dropOption{outline-offset:1px}
+      #diceLayer,.dieShade{position:absolute;pointer-events:none}
+      #diceLayer{inset:0;width:100%;height:100%;z-index:8}
+      .dieShade{z-index:7;translate:-50% -50%;border-radius:45%;background:#06110b}
+      .meshDice .dieBox{visibility:hidden}
+      .meshDice .rollArea{position:relative;z-index:3}
+      .shakingDice .craps{box-shadow:inset 0 0 30px #071c18,0 0 0 3px #f7d58c,0 6px #321d0d,0 12px 40px #110806aa}
+      .shakingDice .passRule{color:#fff2bc}
+      .gestureTip{font:500 clamp(10px,1.65cqh,14px) Arial;color:#f8e7bd}
+      body[data-mode=dice] #moreGames{gap:min(12px,1.4vh)}
+      #felt #chips{pointer-events:auto}
+      .mahView.zoomed .mahTile:disabled{touch-action:pan-x pan-y}
+      #moreGames .mahView.zoomed .mahTile:enabled{touch-action:none}
+      .dragHelp{display:block;font:500 clamp(10px,1.55cqh,14px) Arial;letter-spacing:.02em;margin-top:3px;color:#e6dfc7}
+      #yourCards{touch-action:none;user-select:none;-webkit-user-select:none}
+      #yourCards svg.playing{pointer-events:bounding-box}
+      #yourCards svg.playing *{pointer-events:none}
+      .shakingDice .craps:before{inset:0;background:radial-gradient(ellipse at 50% 35%,#0b3c2e77,#021b15d9);border:none;z-index:2;border-radius:inherit;box-shadow:inset 0 0 40px #041511}
+      .shakingDice .passRule{z-index:4;font-size:clamp(14px,2.3cqh,22px);text-shadow:0 1px 3px #000}
+      .shakingDice .gestureTip{position:relative;color:transparent;z-index:4;width:48%;height:6px;background:#071c18;box-shadow:0 0 0 1px #ffe8b65c;border-radius:6px}
+      .shakingDice .gestureTip:after{content:"";position:absolute;inset:0;border-radius:inherit;transform-origin:left;background:linear-gradient(90deg,#79ecd0,#ffe198);transform:scaleX(var(--energy,.05))}
+      .shakingDice .miniActions,.shakingDice .howPlay{opacity:.35}
+      #moreGames.shakingDice:before{position:absolute;content:"";inset:0;background:#06150e75;pointer-events:none;z-index:-1}
     </style>
   </head>
   <body>
@@ -8554,6 +8598,7 @@ void main() {
         const category=n=>Math.floor(n/759375);
         const street=s=>["Pre-flop","","","Flop","Turn","River"][s.community.length];
         function dealCards(next=false){
+          finishPiece();
           clearTimeout(cardTimer);hideGameReport();gameOver=false;byId("shoe").disabled=true;
           if(room?.playing&&seat()===1){
             tableState=null;document.getElementById("feltStatus").textContent="Waiting for the deal…";
@@ -8708,6 +8753,7 @@ void main() {
           return '<svg class="playing" viewBox="0 0 100 140" role="img" aria-label="'+label+' '+suit+'" fill="'+ink+'" text-anchor="middle"><rect x="1" y="1" width="98" height="138" fill="none" stroke="#b5a990" opacity=".4" rx="6"/>'+corner+'<g transform="rotate(180 50 70)">'+corner+'</g>'+body+'</svg>';
         }
         function drawCards(s){
+          finishPiece();
           const me=seat(),opp=1-me,poker=mode==="poker",online=room?.playing;
           gameOver=s.done;
           const rival=online?"Opponent":poker?"Bekah":"Dealer";
@@ -8729,7 +8775,7 @@ void main() {
               if(previous[i]===String(cards[i]))return;
               const reveal=previous[i]==="-1",rect=node.getBoundingClientRect(),origin=shoe.getBoundingClientRect();
               const dx=origin.left+origin.width/2-rect.left-rect.width/2,dy=origin.top+origin.height/2-rect.top-rect.height/2;
-              const start=reveal?"rotateY(88deg)":"translate("+dx+"px,"+dy+"px) rotate(10deg) scale("+shoe.offsetWidth/node.offsetWidth+")";
+              const start=reveal?"rotateY(88deg)":"translate("+dx+"px,"+dy+"px) rotate(10deg) scale("+shoe.offsetWidth/Math.max(1,rect.width)+")";
               node.animate([{transform:start,opacity:.65},{transform:"none",opacity:1}],{duration:395,delay:reveal?i*85:newDeal?i*115+(id==="yourCards"?60:0):0,fill:"backwards",easing:"cubic-bezier(.18,.66,.28,1)"});
 
             });
@@ -8744,6 +8790,11 @@ void main() {
           actions.replaceChildren();
           for(const action of s.done?["Next hand"]:s.actor===me?choices(s):[]){
             const b=document.createElement("button");b.type="button";b.dataset.act=action;b.textContent=action;actions.appendChild(b);
+          }
+          if(!s.done&&s.actor===me){
+            const tip=document.createElement("span");tip.className="dragHelp";
+            tip.textContent=poker?"Drag chips to wager"+(choices(s).includes("Fold")?" · Cards to Fold":""):"Drag deck to hand · Card to Stand";
+            byId("feltStatus").append(tip);
           }
           matchSubtitleEl.textContent=poker?"Fixed limit · Play chips only":online?"Two players":"Hit or stand";
           matchTitle.textContent="You vs "+rival;
@@ -8893,6 +8944,7 @@ void main() {
           return true;
         }
         function clearTableJobs(){
+          finishPiece();throwStart=null;cancelAnimationFrame(diceFrame);
           clearTimeout(botJob);clearTimeout(rollJob);clearTimeout(reportJob);
           rolling=false;chosen=-1;marked=[];zoomTiles=false;
           byId("tableHelp").close();
@@ -8988,7 +9040,7 @@ void main() {
         function bone(a,b){return '<span class="bone">'+pipFace(a)+pipFace(b)+'</span>';}
         const control=(id,label,disabled=false)=>'<button class="gameAction" data-do="'+id+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
         function chain(line,lastEnd){
-          if(!line.length)return '<div class="emptyLine">Place the opening domino</div>';
+          if(!line.length)return '<div class="emptyLine">Drop the opening domino here</div>';
           const cols=Math.min(5,line.length),rows=Math.ceil(line.length/6);
           let html="",w=cols*2.04,h=(rows-1)*3.06+(line.length%6===0?3.04:1);
           line.forEach(([a,b],i)=>{
@@ -9017,7 +9069,7 @@ void main() {
             const free=freeStone(s.tiles,i);
             list+='<button data-stone="'+i+'" '+(z?"data-raised":"")+' aria-label="'+tileName(n)+(free?'':' · blocked')+'" class="mahTile '+(chosen===i?'chosen ':marked.includes(i)?'marked ':'')+'" style="left:'+((x+2.2)*3.25-z*.41)+'%;top:'+((y+1.28)*5.5-z*.93)+'%;z-index:'+(z*100+50-y)+'" '+(free?'':'disabled')+'>'+ivoryArt(n)+'</button>';
           });
-          return '<div class="gameTag">Turtle &nbsp; · &nbsp; '+(144-s.removed.length*2)+' tiles &nbsp; · &nbsp; '+pairs.length+' pairs open</div><div class="mahView '+(zoomTiles?'zoomed':'')+'"><div class="turtle">'+list+'</div></div><div class="gameTag" role="status">'+(s.done?"Board cleared":!pairs.length?"No open matches · Undo a pair":chosen>=0?"Selected · "+tileName(s.tiles[chosen]):"Match two free tiles")+'</div><div class="miniActions">'+control("hint","Hint",!pairs.length)+control("undo","Undo",!s.removed.length||s.done)+control("zoom",zoomTiles?"Fit":"Zoom")+'</div>';
+          return '<div class="gameTag">Turtle &nbsp; · &nbsp; '+(144-s.removed.length*2)+' tiles &nbsp; · &nbsp; '+pairs.length+' pairs open</div><div class="mahView '+(zoomTiles?'zoomed':'')+'"><div class="turtle">'+list+'</div></div><div class="gameTag" role="status">'+(s.done?"Board cleared":!pairs.length?"No open matches · Undo a pair":chosen>=0?"Selected · "+tileName(s.tiles[chosen]):"Drag or tap two free tiles")+'</div><div class="miniActions">'+control("hint","Hint",!pairs.length)+control("undo","Undo",!s.removed.length||s.done)+control("zoom",zoomTiles?"Fit":"Zoom")+'</div>';
         }
         const dieFaces=[1,6,2,5,3,4],rotations=["rotateY(0deg)","rotateY(180deg)","rotateY(90deg)","rotateY(-90deg)","rotateX(90deg)","rotateX(-90deg)"];
         function cube(n,i){
@@ -9027,17 +9079,18 @@ void main() {
         function diceDisplay(s,me){
           const total=s.dice[0]+s.dice[1],mine=me===s.actor;
           const message=rolling?"Rolling…":s.done?s.winner===2?"Pass line wins":s.point?"Seven out":"Craps":s.point?"Roll "+s.point+" before 7":"Come-out roll";
-          return '<div class="gameTag">Play chips · '+(rolling?s.bank-(s.done?(s.winner===2?5:-5):0):s.bank)+' &nbsp; | &nbsp; Bet · 5</div><div class="craps"><div class="pointRow">'+[4,5,6,8,9,10].map(v=>'<b class="'+(s.point===v?'point':'')+'">'+v+'</b>').join("")+'</div><div class="passTitle">PASS LINE</div><div class="rollArea '+(rolling?'rolling':'')+'">'+cube(s.dice[0],0)+cube(s.dice[1],1)+'</div><div class="rollTotal" role="status">'+(!rolling&&s.log.length?s.dice.join(" + ")+" = "+total:"")+'</div><div class="passRule">'+message+'</div></div><div class="miniActions">'+control("roll",mine?"Roll dice":"Opponent shoots",!mine||rolling||s.done)+'</div>';
+          return '<div class="gameTag">Play chips · '+(rolling?s.bank-(s.done?(s.winner===2?5:-5):0):s.bank)+' &nbsp; | &nbsp; Bet · 5</div><div class="craps"><div class="pointRow">'+[4,5,6,8,9,10].map(v=>'<b class="'+(s.point===v?'point':'')+'">'+v+'</b>').join("")+'</div><div class="passTitle">PASS LINE</div><div class="rollArea '+(!mine||s.done||rolling?'locked ':'')+(rolling?'rolling':'')+'">'+cube(s.dice[0],0)+cube(s.dice[1],1)+'</div><div class="rollTotal" role="status">'+(!rolling&&s.log.length?s.dice.join(" + ")+" = "+total:"")+'</div><div class="passRule">'+message+'</div>'+(mine&&!rolling&&!s.done?'<div class="gestureTip">Drag, shake and release the dice</div>':'')+'</div><div class="miniActions">'+control("roll",mine?"Roll dice":"Opponent shoots",!mine||rolling||s.done)+'</div>';
         }
         const helpText={
-          dominoes:"Double-six draw · Each player takes seven dominoes. The highest dealt double opens. If neither hand has a double, the heaviest tile opens. Match either end, drawing until you can play. Pass only when the boneyard is empty and you have no match. Empty your hand to win. If both players pass, fewer pips wins. The score is the difference in remaining pips.",
-          mahjong:"Remove matching pairs of uncovered tiles that have a completely open left or right side. Match identical suits, winds and dragons. Any two flowers (F) or any two seasons (S) also match. Clear all 144 tiles. Undo lets you backtrack if you get stuck. Friends in a room solve one board together.",
-          dice:"Pass Line craps · Each round stakes five play chips. On the first roll, 7 or 11 wins and 2, 3 or 12 loses. Any other total sets the point. Roll that number again before a 7 to win even money. Other rolls keep the point. In a room you share the chips and the shooter changes on a seven-out. An empty stack resets to 100."
+          dominoes:"Drag a tile to a highlighted end or tap it to play. Double-six draw · Each player takes seven dominoes. The highest dealt double opens. If neither hand has a double, the heaviest tile opens. Match either end, drawing until you can play. Pass only when the boneyard is empty and you have no match. Empty your hand to win. If both players pass, fewer pips wins. The score is the difference in remaining pips.",
+          mahjong:"Drag one free tile onto its match or tap both. Remove matching pairs of uncovered tiles that have a completely open left or right side. Match identical suits, winds and dragons. Any two flowers (F) or any two seasons (S) also match. Clear all 144 tiles. Undo lets you backtrack if you get stuck. Friends in a room solve one board together.",
+          dice:"Drag the dice, shake and release over the table. You can also tap Roll dice. Pass Line craps · Each round stakes five play chips. On the first roll, 7 or 11 wins and 2, 3 or 12 loses. Any other total sets the point. Roll that number again before a 7 to win even money. Other rolls keep the point. In a room you share the chips and the shooter changes on a seven-out. An empty stack resets to 100."
         };
         function renderTable(s){
           const me=seat(),dom=mode==="dominoes",mah=mode==="mahjong",old=gamesEl.querySelector(".mahView");
           const sx=old?.scrollLeft||0,sy=old?.scrollTop||0;
           gamesEl.innerHTML=(dom?domDisplay(s,me):mah?mahDisplay(s):diceDisplay(s,me))+'<button class="howPlay" aria-label="How to play" data-do="rules">?</button>';
+          if(mode==="dice")paintDice(s);
           if(zoomTiles&&mah){const el=gamesEl.querySelector(".mahView");el.scrollLeft=sx;el.scrollTop=sy;}
           matchTitle.textContent=dom?(room?.playing?"You vs Player":"You vs Bekah"):mah?(room?.playing?"Co-op Mahjong":"Mahjong Solitaire"):(room?.playing?"Shared Pass Line":"Pass Line Craps");
           matchSubtitleEl.textContent=dom?"Double-six · Draw":mah?"Turtle · 144 tiles":"Even money · Play chips only";
@@ -9047,6 +9100,7 @@ void main() {
           moveListEl.scrollTop=moveListEl.scrollHeight;
         }
         function showTable(s){
+          finishPiece();
           clearTimeout(rollJob);chosen=-1;marked=[];gameOver=s.done;
           if(mode==="dice"&&s.seq){
             rolling=true;renderTable({...s,point:s.log.length===1?0:s.point});
@@ -9065,6 +9119,7 @@ void main() {
           },mode==="dominoes"?1500:850);
         }
         gamesEl.onclick=e=>{
+          if(e.target.closest(".rollArea")&&gs&&!gs.done&&!rolling&&gs.actor===seat())return tableAction(0);
           const btn=e.target.closest("button");if(!btn||btn.disabled)return;
           const action=btn.dataset.do;
           if(action==="rules"){byId("tableRules").textContent=helpText[mode];byId("tableHelp").showModal();return;}
@@ -9087,6 +9142,308 @@ void main() {
           }else if(action==="zoom")zoomTiles=!zoomTiles;
           renderTable(v);
         };
+
+        // Dice are rendered in a transparent layer so they can lift above the felt.
+        let diceView=null,diceFrame=0,throwStart=null;
+        function makeDiceView(){
+          const screen=new THREE.WebGLRenderer({alpha:true,antialias:true});
+          screen.setPixelRatio(Math.min(2,devicePixelRatio||1));
+          const canvas=screen.domElement;
+          canvas.id="diceLayer";canvas.setAttribute("aria-hidden","true");
+          const world=new THREE.Scene(),lens=new THREE.PerspectiveCamera(28,1,.1,10000);
+          world.add(new THREE.HemisphereLight(0xfff9ed,0xacb6cc,1.6));
+          for(const [x,y,z,power] of [[-4,6,5,2.8],[4,-3,2,1.05],[3,4,-3,2]]){
+            const lamp=new THREE.DirectionalLight(0xffffff,power);lamp.position.set(x,y,z);world.add(lamp);
+          }
+          const geom=new THREE.BoxGeometry(1,1,1,32,32,32);
+          const {position,normal,uv}=geom.attributes;
+          const numbers=[3,4,2,5,1,6];
+          // Round every edge, then cut shallow bowls at the centers of the pip inlays.
+          for(let i=0;i<position.count;i++){
+            const v=new THREE.Vector3().fromBufferAttribute(position,i);
+            const base=v.clone().clampScalar(-.417,.417);
+            const norm=v.sub(base).normalize();
+            const u=uv.getX(i),t=uv.getY(i),face=numbers[Math.floor(i/(33*33))];
+            let depth=0;
+            for(const p of spots[face]){
+              const x=u-.23-(p%3)*.27,y=t-.23-Math.floor(p/3)*.27;
+              depth+=.019*Math.max(0,1-(x*x+y*y)/.0085);
+            }
+            base.addScaledVector(norm,.083-depth);
+            position.setXYZ(i,base.x,base.y,base.z);normal.setXYZ(i,norm.x,norm.y,norm.z);
+          }
+          const mats=numbers.map(value=>{
+            const c=document.createElement("canvas");c.width=c.height=384;
+            const ctx=c.getContext("2d"),g=ctx.createRadialGradient(170,150,20,195,188,260);
+            g.addColorStop(0,"#ee2535");g.addColorStop(.75,"#c6081a");g.addColorStop(1,"#900915");
+            ctx.fillStyle=g;ctx.fillRect(0,0,384,384);
+            for(const p of spots[value]){
+              const x=(.23+p%3*.27)*384,y=(.23+Math.floor(p/3)*.27)*384;
+              const pip=ctx.createRadialGradient(x+4,y+7,8,x,y,36);
+              pip.addColorStop(0,"#ffffff");pip.addColorStop(.79,"#fff8de");pip.addColorStop(.94,"#d9c6ae");pip.addColorStop(1,"#821729");
+              ctx.beginPath();ctx.arc(x,y,36,0,Math.PI*2);ctx.fillStyle=pip;ctx.fill();
+            }
+            return polished({map:textureFrom(c),roughness:.235});
+          });
+          const pieces=[0,1].map(i=>{
+            const shell=new THREE.Group(),body=new THREE.Mesh(geom,mats);
+            shell.add(body);world.add(shell);
+            const shade=document.createElement("div");shade.className="dieShade";
+            return {shell,body,shade};
+          });
+          function goal(mesh,value){
+            const q=[[0,0],[90,0],[0,-90],[0,90],[-90,0],[0,180]][value-1];
+            mesh.rotation.set(q[0]*Math.PI/180,q[1]*Math.PI/180,0);
+            mesh.rotateOnWorldAxis(new THREE.Vector3(1,0,0),-Math.PI/2);
+            return mesh.quaternion.clone();
+          }
+          let area,origins,dist;
+          function measure(){
+            area=gamesEl.getBoundingClientRect();const w=area.width,h=area.height;
+            if(!w||!h)return;
+            dist=h/(2*Math.tan(14*Math.PI/180));lens.position.z=dist;
+            lens.aspect=w/h;lens.updateProjectionMatrix();
+            screen.setSize(w,h,false);
+            origins=[...gamesEl.querySelectorAll(".dieBox")].map(el=>{
+              const r=el.getBoundingClientRect();
+              return {x:r.left+r.width/2-area.left,y:r.top+r.height/2-area.top,size:r.width*.98};
+            });
+          }
+          function place(i,x,y,lift,scale){
+            const {shell,shade}=pieces[i],size=origins[i].size;
+            shell.position.set((x-area.width/2)*(1-lift/dist),(area.height/2-y)*(1-lift/dist),lift);
+            shell.scale.setScalar(size*scale);
+            shade.style.cssText='left:'+x+'px;top:'+(y+size*.26+lift*.25)+'px;width:'+size*1.3+'px;height:'+size*.92+'px;opacity:'+(.65/(1+lift*.022))+';filter:blur('+(size*.07+lift*.08)+'px)';
+          }
+          function paint(){screen.render(world,lens);}
+          const rest=(o,i)=>o.rotation.set(1.05,i?-.37:.37,i?.13:-.13,"ZXY");
+          function mount(s,animate){
+            cancelAnimationFrame(diceFrame);gamesEl.append(canvas);
+            for(const p of pieces)gamesEl.append(p.shade);
+            measure();
+            const start=throwStart;throwStart=null;
+            const targets=pieces.map(({body},i)=>goal(body,s.dice[i]));
+            const begin=performance.now();
+            function tick(now){
+              if(mode!=="dice"||!canvas.isConnected)return;
+              const u=animate?Math.min(1,(now-begin)/990):1;
+              pieces.forEach(({shell,body},i)=>{
+                const o=origins[i],dir=i?1:-1;
+                const a=start?.poses[i],b=1-u;
+                const phase=u<.55?u/.55:u<.82?(u-.55)/.27:(u-.82)/.18;
+                const hop=4*phase*(1-phase)*(u<.55?1:u<.82?.26:.06);
+                const height=(a?o.size*b**4:0)+o.size*hop*(.72+(start?.power||0)*.25);
+                const travel=(a?.x??o.x)-o.x;
+                const x=o.x+travel*b*b+dir*o.size*.19*Math.sin(2*Math.PI*u)*b;
+                const y=o.y+((a?.y??o.y+o.size*.8)-o.y)*b*b-height*.23;
+                place(i,x,y,height,1+(a ? .19*b*b : 0));
+                rest(shell,i);body.quaternion.copy(targets[i]);
+                if(u<1){
+                  if(a){shell.quaternion.slerp(a.outer,b*b);body.quaternion.slerp(a.inner,b*b);}
+                  const spin=Math.PI*2*(1+Math.floor((start?.power||0)*2))*b*b;
+                  shell.rotateX(spin);shell.rotateY(dir*spin);
+                }
+              });
+              paint();if(u<1)diceFrame=requestAnimationFrame(tick);
+            }
+            tick(begin);
+          }
+          function hold(d){
+            const poses=[];
+            pieces.forEach(({shell,body},i)=>{
+              const o=origins[i],dir=i?1:-1,span=o.size;
+              const left=span*.9-origins[0].x,right=area.width-span*.9-origins[1].x;
+              const x=o.x+Math.min(right,Math.max(left,d.x-d.x0));
+              const y=Math.min(area.height-span,Math.max(span,o.y+d.y-d.y0-span*.32));
+              place(i,x,y,span,1.19);
+              shell.rotation.set(1.05+(d.y-d.y0)*.025+d.path*.013,(d.x-d.x0)*.023+dir*d.path*.012,dir*.24+Math.sin(d.path*.021)*.28);
+              poses.push({x,y,outer:shell.quaternion.clone(),inner:body.quaternion.clone()});
+            });
+            paint();return {poses,power:Math.min(1,d.path/520)};
+          }
+          return {mount,hold};
+        }
+        function paintDice(s){
+          if(mode!=="dice"||!gamesEl.querySelector(".dieBox"))return;
+          try{
+            diceView??=makeDiceView();
+            diceView.mount(s,rolling);
+            gamesEl.classList.add("meshDice");
+          }catch(error){
+            gamesEl.classList.remove("meshDice");
+            gamesEl.querySelectorAll("#diceLayer,.dieShade").forEach(n=>n.remove());
+            diceView=null;console.warn("Using CSS dice",error);
+          }
+        }
+        new ResizeObserver(()=>{if(mode==="dice"&&gs&&!rolling&&!dragPiece)paintDice(gs);}).observe(gamesEl);
+        // One pointer owns a move. No game state changes until a legal release.
+        let dragPiece=null,suppressClick=0,scrollFrame=0;
+        const hitBox=(el,x,y,pad=0)=>{
+          if(!el)return false;
+          const r=el.getBoundingClientRect();
+          return x>=r.left-pad&&x<=r.right+pad&&y>=r.top-pad&&y<=r.bottom+pad;
+        };
+        const getAction=prefix=>Array.from(byId("cardActions").children).find(b=>!b.disabled&&b.dataset.act.startsWith(prefix));
+        const getWager=()=>getAction("Call")||getAction("Bet")||getAction("Raise");
+        function dragTargets(d){
+          const add=(el,run,pad=0)=>{if(el)d.targets.push({el,run,pad});};
+          const fire=btn=>()=>btn.click();
+          if(d.kind==="dom"){
+            const legal=domMoves(gs).filter(m=>m[0]===d.key);
+            if(!gs.line.length&&legal.length)add(gamesEl.querySelector(".chainSpace"),()=>tableAction(d.key,1));
+            else for(const m of legal){
+              const ends=gamesEl.querySelectorAll(".laid .pipFace");
+              add(ends[m[1]?ends.length-1:0],()=>tableAction(d.key,m[1]),29);
+            }
+          }else if(d.kind==="draw"){
+            add(gamesEl.querySelector(".handRack"),()=>tableAction(-1),18);
+          }else if(d.kind==="mah"){
+            for(const b of gamesEl.querySelectorAll(".mahTile:enabled")){
+              const k=Number(b.dataset.stone);
+              if(k!==d.key&&mahKey(gs.tiles[k])===mahKey(gs.tiles[d.key]))add(b,()=>tableAction(d.key,k));
+            }
+          }else if(d.kind==="deck"){
+            add(byId("yourCards"),fire(byId("shoe")),14);
+            add(getAction("Hit"),fire(byId("shoe")),8);
+          }else if(d.kind==="cards"){
+            const btn=getAction(mode==="poker"?"Fold":"Stand");
+            add(btn,fire(btn),4);
+            for(const el of byId("yourCards").children)if(el!==d.src)add(el,()=>{
+              const nodes=Array.from(byId("yourCards").children);
+              const a=nodes.indexOf(el),b=nodes.indexOf(d.src);
+              [nodes[a],nodes[b]]=[nodes[b],nodes[a]];
+              byId("yourCards").replaceChildren(...nodes);
+            });
+          }else if(d.kind==="chips"){
+            const main=getWager();
+            if(main){
+              add(byId("feltTitleWrap"),fire(main),6);
+              add(byId("sharedCards"),fire(main),5);
+              for(const b of byId("cardActions").children)if(/^(Call|Raise|Bet|Check)/.test(b.dataset.act))add(b,fire(b),3);
+              byId("feltInfo").textContent="Drop to "+main.dataset.act.toLowerCase();
+            }
+          }
+          for(const t of d.targets)t.el.classList.add("dropOption");
+        }
+        function liftPiece(d){
+          d.active=true;
+          d.src.classList.add("pickedUp");
+          document.body.classList.add("draggingPiece");
+          if(d.kind==="dice"){
+            gamesEl.classList.add("shakingDice");gamesEl.querySelector(".passRule").textContent="Shake · Release to roll";
+            return;
+          }
+          dragTargets(d);
+          const rect=d.src.getBoundingClientRect();
+          const ghost=document.createElement("div");
+          ghost.className="liftedPiece";
+          let copy=d.src.cloneNode(true),w=rect.width,h=rect.height;
+          if(d.kind==="dom"){copy=d.src.firstElementChild.cloneNode(true);w=rect.height;h=rect.width;}
+          if(d.kind==="deck"){copy=d.src.firstElementChild.cloneNode(true);w=Math.max(48,w);}
+          if(d.kind==="chips"){copy=document.createElement("span");copy.className="looseChip";w=44;h=44;}
+          if(d.kind==="mah"){w=Math.max(45,w);h=w*1.33;}
+          copy.removeAttribute("id");copy.classList.remove("pickedUp","chosen","marked");
+          ghost.append(copy);ghost.setAttribute("aria-hidden","true");
+          ghost.style.width=w+"px";ghost.style.height=h+"px";
+          document.body.append(ghost);d.ghost=ghost;
+          if(d.kind==="mah"&&zoomTiles){
+            const view=d.src.closest(".mahView");
+            function pan(){
+              if(d!==dragPiece)return;
+              const r=view.getBoundingClientRect();
+              const speed=(p,min,max)=>p<min+35?-8:p>max-35?8:0;
+              view.scrollBy(speed(d.x,r.left,r.right),speed(d.y,r.top,r.bottom));
+              highlightTarget(d);scrollFrame=requestAnimationFrame(pan);
+            }
+            scrollFrame=requestAnimationFrame(pan);
+          }
+        }
+        function highlightTarget(d){
+          let best=null,min=Infinity;
+          const under=d.kind==="mah"?document.elementFromPoint(d.x,d.y)?.closest(".mahTile"):null;
+          for(const t of d.targets){
+            if(!hitBox(t.el,d.x,d.y,t.pad)||d.kind==="mah"&&under!==t.el)continue;
+            const r=t.el.getBoundingClientRect();
+            const dist=Math.hypot(d.x-r.left-r.width/2,d.y-r.top-r.height/2);
+            if(dist<min){best=t;min=dist;}
+          }
+          if(d.target!==best){
+            d.target?.el.classList.remove("dropReady");d.target=best;best?.el.classList.add("dropReady");
+          }
+        }
+        function movePiece(e){
+          const d=dragPiece;
+          if(!d||d.pointer!==e.pointerId)return;
+          d.path+=Math.hypot(e.clientX-d.x,e.clientY-d.y);
+          d.x=e.clientX;d.y=e.clientY;
+          if(!d.active&&Math.hypot(d.x-d.x0,d.y-d.y0)<6)return;
+          if(!d.active)liftPiece(d);
+          if(e.cancelable)e.preventDefault();
+          if(d.kind==="dice"){
+            d.src.closest(".craps").style.setProperty("--energy",Math.min(1,d.path/520));
+            if(diceView)throwStart=diceView.hold(d);
+            else d.src.style.transform="translate("+(d.x-d.x0)+"px,"+(d.y-d.y0)+"px) rotate("+d.path*.25+"deg)";
+          }else{
+            d.ghost.style.transform="translate("+d.x+"px,"+d.y+"px) translate(-50%,-78%) rotate(-5deg)";
+            highlightTarget(d);
+          }
+        }
+        function finishPiece(e,commit=false){
+          const d=dragPiece;
+          if(!d||e&&d.pointer!==e.pointerId)return;
+          if(commit&&d.active)movePiece(e);
+          dragPiece=null;cancelAnimationFrame(scrollFrame);
+          if(d.src.hasPointerCapture(d.pointer))d.src.releasePointerCapture(d.pointer);
+          if(!d.active)return;
+          suppressClick=performance.now()+420;
+          d.src.classList.remove("pickedUp");d.ghost?.remove();
+          for(const t of d.targets)t.el.classList.remove("dropOption","dropReady");
+          document.body.classList.remove("draggingPiece");
+          if(d.kind==="chips")byId("feltInfo").textContent=d.info;
+          const valid=commit&&d.src.isConnected&&mode===d.mode&&activeGame===d.game&&(!room?.playing||room.live);
+          if(d.kind==="dice"){
+            gamesEl.classList.remove("shakingDice");d.src.style.transform="";
+            if(valid&&hitBox(gamesEl,d.x,d.y)){
+              tableAction(0);
+            }else{
+              throwStart=null;
+              if(d.src.isConnected&&gs)renderTable(gs);
+            }
+            return;
+          }
+          if(valid&&d.target?.el.isConnected)d.target.run();
+        }
+        function startPiece(e){
+          if(!e.isPrimary||e.button!==0||dragPiece)return;
+          suppressClick=0;
+          if(!cardMode||gameOver||rolling||room?.playing&&!room.live)return;
+          let src=e.target.closest(".handBone:enabled,.mahTile:enabled,[data-do=draw],.rollArea,#shoe:enabled,#yourCards .playing,#chips");
+          if(!src&&e.target.closest("#yourCards")){
+            src=Array.from(byId("yourCards").children).reverse().find(node=>hitBox(node,e.clientX,e.clientY));
+          }
+          if(!src)return;
+          let kind,key;
+          if(src.matches(".handBone")){kind="dom";key=Number(src.dataset.bone);}
+          else if(src.matches(".mahTile")){kind="mah";key=Number(src.dataset.stone);}
+          else if(src.matches("[data-do=draw]")&&gs.left!==0&&(seat()?gs.left:gs.pool.length))kind="draw";
+          else if(src.matches(".rollArea")&&gs.actor===seat())kind="dice";
+          else if(src.id==="shoe"&&getAction("Hit"))kind="deck";
+          else if(src.id==="chips"&&getWager())kind="chips";
+          else if(src.matches("#yourCards .playing"))kind="cards";
+          if(!kind)return;
+          dragPiece={kind,key,mode,src,game:activeGame,pointer:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,path:0,targets:[],info:byId("feltInfo").textContent};
+          src.setPointerCapture(e.pointerId);
+        }
+        document.addEventListener("pointerdown",startPiece,true);
+        document.addEventListener("pointermove",movePiece,{capture:true,passive:false});
+        document.addEventListener("pointerup",e=>finishPiece(e,true),true);
+        for(const name of ["pointercancel","lostpointercapture"])document.addEventListener(name,e=>finishPiece(e),true);
+        window.addEventListener("blur",()=>finishPiece());
+        window.addEventListener("resize",()=>finishPiece());
+        document.addEventListener("keydown",e=>{if(e.key==="Escape")finishPiece();});
+        document.addEventListener("click",e=>{
+          if(e.detail&&performance.now()<suppressClick){e.preventDefault();e.stopImmediatePropagation();}
+        },true);
 
         levelButtons.forEach(function (button) {
           button.addEventListener("click", function () {
