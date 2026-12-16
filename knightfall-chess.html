@@ -7089,6 +7089,8 @@ function celebration(result,host=gameReportEl){
         function renderSceneState(animateMove) {
           if (!sceneReady) return;
           renderer.shadowMap.needsUpdate = true;
+          const existing24=new Map();
+          if(!mancala&&!four)for(const obj of pieceGroup.children)existing24.set(obj.userData.square,obj);
           clearGroup(pieceGroup);
           clearGroup(markerGroup);
           moveAnimation = null;
@@ -7148,7 +7150,9 @@ function celebration(result,host=gameReportEl){
           for (var i = 0; i < 64; i++) {
             var piece = board[i];
             if (!piece) continue;
-            var object = pieceObject(piece);
+            const previous24=existing24.get(i),key24=mode+piece;
+            var object = previous24?.userData.model24===key24?previous24:pieceObject(piece);
+            object.userData.model24=key24;
             var destination = squarePosition(i);
             object.position.set(destination.x, 0.105, destination.z);
             object.userData.square = i;
@@ -7659,14 +7663,14 @@ function celebration(result,host=gameReportEl){
           c.on("error",lost);
           c.on("open",()=>{
             if (room!==r || r.closed) return c.close();
-            if (r.side==="b") send(r,{kind:"join",code:r.code});
+            if (r.side==="b") send(r,{kind:"join",code:r.code,smooth24:true});
           });
           c.on("data",msg=>{
             if (room!==r || r.closed || !msg || typeof msg!=="object") return;
             if (!r.playing) {
               if (r.side==="w" && msg.kind==="join" && msg.code===r.code) {
-                if (send(r,{kind:"ready"})) begin(r);
-              } else if (r.side==="b" && msg.kind==="ready") begin(r);
+                r.smooth24=msg.smooth24===true;if (send(r,{kind:"ready",smooth24:r.smooth24})) begin(r);
+              } else if (r.side==="b" && msg.kind==="ready"){r.smooth24=msg.smooth24===true;begin(r)}
               else lost();
               return;
             }
@@ -9389,7 +9393,7 @@ const arcHelp={
 };
 let arc,loop15,delay15,undo15=[],pick15,flags15=false,grab15;
 const series=n=>Array.from({length:n},(_,i)=>i), online15=()=>!!room?.playing;
-function stopArc(){gamesEl.querySelector("canvas")?.cancel22?.();window.removeEventListener("pointermove",follow20);window.removeEventListener("mouseout",exit20);cancelAnimationFrame(loop15);clearTimeout(delay15);arc=grab15=pick15=null;undo15=[];flags15=false}
+function stopArc(){resetRemote24();gamesEl.querySelector("canvas")?.cancel22?.();window.removeEventListener("pointermove",follow20);window.removeEventListener("mouseout",exit20);cancelAnimationFrame(loop15);clearTimeout(delay15);arc=grab15=pick15=null;undo15=[];flags15=false}
 const sports=()=>mode==='pool'||mode==='hockey';
 function openArc(){
  gs=null;arc={seq:0,actor:0,score:[0,0],done:false};
@@ -9410,10 +9414,79 @@ function openArc(){
  if(sports())initSport(s);
  syncArc()
 }
+// The host decides contacts, turns and scores. Guest motion runs on its own display clock.
+let remote24=null;
+function resetRemote24(){
+ if(remote24)cancelAnimationFrame(remote24.frame);
+ remote24=null
+}
+function congested24(){
+ const link=room?.link;
+ return (link?.dataChannel?.bufferedAmount||0)>8192 || (link?.bufferSize||0)>2
+}
+function guest24(v,stamp){
+ if(!Array.isArray(v.b)||!v.b.every(p=>p&&[p.x,p.y,p.u,p.v].every(Number.isFinite)))return;
+ if(mode==='hockey'&&v.b.length!==3)return;
+ arc=v;
+ if(v.done||mode==='pool'&&!v.run){
+   resetRemote24();paint15();return
+ }
+ const now=performance.now();
+ if(!remote24)remote24={samples:[],offset:Infinity,last:now,frame:0,acc:0};
+ const r=remote24;
+ if(mode==='hockey'){
+   const time=Number.isFinite(stamp)?stamp:now;
+   if(v.seq!==r.goal){r.samples=[];r.goal=v.seq;r.offset=Infinity}
+   r.offset=Math.min(r.offset+.15,now-time);
+   r.samples.push({time,v});
+   if(r.samples.length>8)r.samples.shift()
+ }else{
+   // Reproduce the shot locally, including rotations, rebounds and pocket drops.
+   if(r.seq!==v.seq||!room.smooth24){
+     r.seq=v.seq;r.pool=structuredClone(v);r.acc=0;r.last=now
+   }
+ }
+ if(!r.frame)r.frame=requestAnimationFrame(t=>remoteFrame24(r,t))
+}
+function remoteFrame24(r,t){
+ if(remote24!==r||!room?.live||!seat()||!sports()||!arc||arc.done)return;
+ const dt=Math.min(.12,Math.max(0,t-r.last));r.last=t;
+ let view;
+ if(mode==='pool'){
+   view=r.pool;r.acc+=dt/1000;
+   while(view.run&&r.acc>=1/180){step15(view,1/180,true);r.acc-=1/180}
+   if(!view.run){r.frame=0;return}
+ }else{
+   if(r.pending&&!congested24()){
+     send(room,{kind:'arcMove',a:r.pending,rev:arc.seq});r.pending=null
+   }
+   const list=r.samples,when=performance.now()-r.offset-32;
+   while(list.length>2&&list[1].time<=when)list.shift();
+   const a=list[0],b=list[1]||a;
+   const mix=clamp15((when-a.time)/Math.max(1,b.time-a.time),0,1);
+   const lead=clamp15(when-b.time,0,38)/1000;
+   view={...arc,b:b.v.b.map((p,i)=>{
+     if(i===2&&r.local)return {...p,...r.local};
+     const prev=a.v.b[i],x=prev.x+(p.x-prev.x)*mix,y=prev.y+(p.y-prev.y)*mix;
+     if(i)return {...p,x,y};
+     return {...p,x:clamp15(x+p.u*lead,30,210),y:clamp15(y+p.v*lead,15,425)}
+   })}
+ }
+ const el=byId('arc');if(el)drawSport(view,el);
+ r.frame=requestAnimationFrame(t=>remoteFrame24(r,t))
+}
+function guestPaddle24(a){
+ const r=remote24;
+ if(!r||!room?.live||!a.every(Number.isFinite))return;
+ const x=clamp15(a[0],36,204),y=clamp15(a[1],36,204);
+ if(r.local?.x===x&&r.local?.y===y)return;
+ r.local={x,y};r.pending=[x,y,a[2]||110]
+}
+
 function arcPacket(m){
  if(!arc)return;
  if(!seat()&&m.kind==='arcMove'&&m.a?.length>=1&&(sports()||arc.seq===m.rev)&&Array.isArray(m.a)&&m.a.length<=5&&m.a.every(Number.isFinite))act15(1,...m.a);
- if(seat()&&m.kind==='arcState'&&m.v&&Number.isInteger(m.v.seq)&&/^[a-zA-Z0-9":{},.\[\]+-]+$/.test(JSON.stringify(m.v))){if(mode==='solitaire'&&arc.seq!==m.v.seq)pick15=null;arc=m.v;paint15()}
+ if(seat()&&m.kind==='arcState'&&m.v&&Number.isInteger(m.v.seq)&&/^[a-zA-Z0-9":{},.\[\]+-]+$/.test(JSON.stringify(m.v))){if(mode==='solitaire'&&arc.seq!==m.v.seq)pick15=null;if(sports())return guest24(m.v,m.time);arc=m.v;paint15()}
 }
 function syncArc(){
  let s=arc;
@@ -9425,11 +9498,11 @@ function syncArc(){
  if(s.bomb){v.bomb=[];if(s.count)v.count=s.count.map((n,i)=>s.open.includes(i)?n:0)}
  if(s.p)v.p=s.p.map((col,k)=>col.map((n,i)=>!k||i<s.hidden[k-6]?-1:n))
  }
- send(room,{kind:'arcState',v})
+ send(room,{kind:'arcState',v,time:sports()?performance.now():undefined})
  }
  paint15()
 }
-function input15(...a){if(!arc||arc.done)return;if(seat())send(room,{kind:'arcMove',a,rev:arc.seq});else act15(0,...a)}
+function input15(...a){if(!arc||arc.done)return;if(seat()&&mode==='hockey'&&remote24)return guestPaddle24(a);if(seat())send(room,{kind:'arcMove',a,rev:arc.seq});else act15(0,...a)}
 function end15(w){arc.done=true;arc.w=w}
 const glyphs=['☾','♣','♦','♥','★','♛'],types15=['High Card','One Pair','Two Pair','Three of a Kind','Full House','Four of a Kind','Five of a Kind'];
 function grade15(h){
@@ -9736,7 +9809,9 @@ function initSport(s){
  if(mode==='hockey'||s.run){
  acc+=dt;while(acc>=1/180&&!s.done&&(s.run||mode==='hockey')){step15(s,1/180);acc-=1/180}
  if(!s.run&&mode==='pool')acc=0;
- if(t-sent>40||s.done||!s.run&&mode==='pool'){syncArc();sent=t}else paint15()
+ const lastPacket=s.done||mode==='pool'&&!s.run;
+ const broadcast=online15()&&(!room.smooth24||mode==='hockey')&&t-sent>=29&&!congested24();
+ if(lastPacket||broadcast){syncArc();sent=t}else paint15()
  }else if(!online15()&&s.actor===1&&(ai+=dt)>.85){ai=0;poolBot(s)}
  loop15=requestAnimationFrame(tick)
  }
@@ -9868,7 +9943,7 @@ function corner17(s,dt){
  }
 }
 
-function step15(s,dt){
+function step15(s,dt,preview=false){
  let hockey=mode==='hockey',r=hockey?10:7.5;
  if(hockey){
  s.flashes=s.flashes.filter(f=>(f.life-=dt)>0);
@@ -9923,7 +9998,7 @@ function step15(s,dt){
    s.drops=s.drops.filter(a=>a.time<.37)
  }
  if(!hockey&&!s.drops.length&&!s.b.some(a=>Math.hypot(a.u,a.v)>.1)){
- resolve20(s)
+ if(preview)s.run=false;else resolve20(s)
  }
 }
 // Rotate the ball's local axes about the rolling axis, distance / radius radians.
@@ -9990,6 +10065,10 @@ function drawSport(s,el){
  let h=mode==='hockey',me=seat(),can=el.querySelector('canvas');
  if(!can){
  el.className=mode;el.innerHTML='<header></header><canvas width="720" height="1320"></canvas>';can=el.querySelector('canvas');
+ if(online15()){
+   const box=can.getBoundingClientRect(),scale=clamp15(Math.ceil(Math.min(box.width,box.height)*Math.min(devicePixelRatio,2)/240),1.5,3);
+   can.width=240*scale;can.height=440*scale
+ }
  function xy(e){let r=can.getBoundingClientRect(),x=(e.clientX-r.left)*240/r.width,y=(e.clientY-r.top)*440/r.height;return !h&&r.width>r.height?[y*240/440,440-x*440/240]:h&&me?[240-x,440-y]:[x,y]}
  can.track20=e=>{
    let [x,y]=xy(e),[u,v,t]=can.last16||[x,y,e.timeStamp],dt=Math.max(5,e.timeStamp-t),vx=(x-u)*1000/dt,vy=(y-v)*1000/dt;
@@ -10083,7 +10162,7 @@ function drawSport(s,el){
    }
  }
  const scoreText=h?s.score[me]+'   ·   First to 7   ·   '+s.score[1-me]:poolLabel20(s,me);
- if(el.firstChild.textContent!==scoreText)el.firstChild.textContent=scoreText;let c=can.getContext('2d');c.setTransform(3,0,0,3,0,0);
+ if(el.firstChild.textContent!==scoreText)el.firstChild.textContent=scoreText;let c=can.getContext('2d');const px=can.width/240;c.setTransform(px,0,0,px,0,0);
  function rect(x,y,w,l,r,f){c.beginPath();c.roundRect(x,y,w,l,r);c.fillStyle=f;c.fill()}
  function circle(x,y,r,f,line){c.beginPath();c.arc(x,y,r,0,7);if(line){c.lineWidth=line;c.strokeStyle=f;c.stroke()}else{c.fillStyle=f;c.fill()}}
  function sphere(x,y,r,col){let g=c.createRadialGradient(x-r*.36,y-r*.44,.1,x,y,r);g.addColorStop(0,'white');g.addColorStop(.23,col);g.addColorStop(.65,col);g.addColorStop(1,'#171016');return g}
