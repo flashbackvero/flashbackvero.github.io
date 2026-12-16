@@ -1198,6 +1198,24 @@ body[data-mode=hockey] #moreGames{background:radial-gradient(ellipse at 50% 0,#5
  #arc.pool .shot20 button{width:32px}
  #arc.pool .shot20 button:last-child{width:58px}
 }
+#arc.lucky{display:grid;grid-template-columns:100%;grid-template-rows:9% 26% 23% 26% 10%;align-content:space-evenly;justify-items:center;gap:0;max-width:89cqh}
+#arc.lucky .row15{position:relative;align-items:center;align-self:center}
+#arc.lucky .row15 button{touch-action:none;transition:transform .18s}
+#arc.lucky .row15 .departing21{position:absolute;pointer-events:none;z-index:3}
+#arc.lucky .row15 .cover21{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+#arc.lucky header,#arc.lucky footer{font-size:min(4.3cqw,2.9cqh);white-space:nowrap}
+#arc.lucky footer span{display:inline-block}
+#arc.lucky .middle21{display:flex;align-items:center;gap:5cqw;width:87%;justify-content:center}
+#arc.lucky #deck21{display:block;width:min(15cqw,12cqh);flex:none;aspect-ratio:5/7;border-radius:9%;border:2px solid ivory;background:linear-gradient(135deg,#0e5861,#081f34);box-shadow:0 2px #987451,0 3px ivory,0 4px #856949,0 5px ivory,0 6px #715135,0 7px ivory,1px 10px 7px #201004b0;transform:rotate(-6deg)}
+#deck21.ready21,#arc.lucky[data-stage=finished] #deck21:hover{outline:3px solid #ffe073;outline-offset:3px}
+#arc.lucky .prompt21{background:#082c29ed;border:1px solid #d6b676;text-align:center;border-radius:13px;padding:1.4cqh 3cqw;font-size:min(4.4cqw,2.9cqh);color:#ffe3a3;box-shadow:0 3px 7px #27140688}
+.prompt21 span{display:block;margin-top:.6cqh;font:600 min(3.45cqw,2.1cqh) Arial;color:#fff8db}
+#arc.lucky[data-stage=finished] .row15 button{cursor:grab}
+#arc.lucky[data-stage=finished] .row15 button:active{cursor:grabbing}
+#arc.lucky #confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#arc.lucky header,#arc.lucky footer,#arc.lucky .middle21{position:relative;z-index:5}
+#arc.lucky .row15:has(button:active){z-index:7}
+#arc.lucky[data-stage=gathering] .row15{z-index:7}
 </style>
   </head>
   <body>
@@ -6762,9 +6780,9 @@ void main() {
  }
  el.animate([{translate:'0'},{translate:'-5px 3px'},{translate:'4px -4px'},{translate:'0'}],{duration:130,iterations:3});setTimeout(()=>blast.remove(),1100)
 }
-function ashes20(){
+function ashes20(host=gameReportEl){
  const layer=document.createElement('div');layer.id='confetti';layer.setAttribute('aria-hidden','true');layer.style.overflow='hidden';
- gameReportEl.append(layer);
+ host.append(layer);
  for(let i=0;i<94;i++){
    const p=document.createElement('i'),w=4+Math.random()*11;
    p.style.cssText='position:absolute;top:-3%;left:'+Math.random()*100+'%;width:'+w+'px;height:'+w*1.6+'px;background:'+['#272631','#756e76','#ab3d34','#48414b'][i%4]+';clip-path:polygon(30% 0,100% 36%,8% 100%,0 51%)';
@@ -6773,13 +6791,13 @@ function ashes20(){
  setTimeout(()=>layer.remove(),5100)
 }
 
-function celebration(result){
+function celebration(result,host=gameReportEl){
           gameReportEl.dataset.outcome=result;
           document.getElementById("confetti")?.remove();
-          if(result==="loss")return ashes20();if(result!=="win")return;
+          if(result==="loss")return ashes20(host);if(result!=="win")return;
           const field=document.createElement("canvas");
           field.id="confetti";field.setAttribute("aria-hidden","true");
-          gameReportEl.appendChild(field);
+          host.appendChild(field);
           const ctx=field.getContext("2d"),colors=["#ff284a","#ff8c00","#ffea00","#21fa65","#08eaff","#368aff","#a866ff","#ff49cd"];
           const flakes=Array.from({length:190},(_,i)=>({
             x:Math.random(),y:Math.random()*1.15-.15,speed:.21+Math.random()*.23,
@@ -6787,7 +6805,7 @@ function celebration(result){
           }));
           let last=performance.now(),elapsed=0;
           function rain(now){
-            if(!field.isConnected || gameReportEl.hidden){field.remove();return;}
+            if(!field.isConnected || host.hidden){field.remove();return;}
             const dt=Math.min(.06,Math.max(0,now-last)/1000);
             last=now;elapsed+=dt;
             const w=field.clientWidth,h=field.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
@@ -9346,7 +9364,7 @@ function fruitBoard17(el,s,me){
 }
 
 const arcHelp={
- lucky:"Pick any cards to replace once. Best group wins, from one pair through two pairs, three, full house, four and five alike. Ties use group rank then kickers. Symbols run from moon to crown.",
+ lucky:"Pick any cards to replace once. After the reveal, drag any card to the deck or tap the deck to deal again. Best group wins, from one pair through two pairs, three, full house, four and five alike. Ties use group rank then kickers. Symbols run from moon to crown.",
  fruit:"Select Easy (4×4), Mid (6×6) or Pro (10×10) before playing. Changing difficulty starts a fresh board. Flip two tiles. A match earns another turn. Collect the most pairs, or solve solo in as few turns as possible.",
  mines:"Changing difficulty starts a fresh board. Easy has 10 mines, Mid has 24 and Pro has 45. Clear every safe space. The first tap clears a safe area. Use Flag or right-click to mark suspected mines. Tap a number with enough adjacent flags to open its other neighbors.",
  solitaire:"Klondike · Draw one card at a time. Move alternating colors in descending order. Only kings fill empty columns. Build each suit from ace to king above. Tap a card then its destination, or drag. Tap an already selected card to send it up.",
@@ -9397,11 +9415,11 @@ function syncArc(){
 }
 function input15(...a){if(!arc||arc.done)return;if(seat())send(room,{kind:'arcMove',a,rev:arc.seq});else act15(0,...a)}
 function end15(w){arc.done=true;arc.w=w}
-const glyphs=['☾','♣','♦','♥','★','♛'],types15=['High card','Pair','Two pairs','Three alike','Full house','Four alike','Five alike'];
+const glyphs=['☾','♣','♦','♥','★','♛'],types15=['High Card','One Pair','Two Pair','Three of a Kind','Full House','Four of a Kind','Five of a Kind'];
 function grade15(h){
  let g=series(6).map(i=>[h.filter(x=>x===i).length,i]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]);
  let rank=[11111,2111,221,311,32,41,5].indexOf(+g.map(x=>x[0]).join(''));
- return [rank,g.reduce((n,x)=>n*7+x[1],rank)]
+ return [rank,rank*7**5+g.reduce((n,x)=>n*7+x[1],0)]
 }
 const mineLevels18={easy:{n:8,mines:10},mid:{n:12,mines:24},pro:{n:16,mines:45}};
 function near15(i,n=arc.n){
@@ -9417,7 +9435,7 @@ function act15(w,a,b,c,d){
  if(![a,b,c].every(n=>n===undefined||Number.isInteger(n)))return;
  if(mode==='lucky'){
  if(w!==s.actor||!(a>=0&&a<32))return;
- function swap(k,m){s.h[k]=s.h[k].map((v,i)=>m>>i&1?randomInt(6):v)}
+ function swap(k,m){s.draws??=[0,0];s.draws[k]=m;s.h[k]=s.h[k].map((v,i)=>m>>i&1?randomInt(6):v)}
  swap(w,a);s.actor++;
  if(!online15()){let h=s.h[1];swap(1,h.reduce((m,v,i)=>h.indexOf(v)===h.lastIndexOf(v)&&v!==5?m|1<<i:m,0));s.actor++}
  if(s.actor===2)end15(Math.sign(grade15(s.h[0])[1]-grade15(s.h[1])[1])===0?-1:grade15(s.h[0])[1]>grade15(s.h[1])[1]?0:1)
@@ -9475,23 +9493,113 @@ function lucky19(v,key){
  return '<svg viewBox="0 0 100 140" aria-hidden="true"><defs><linearGradient id="'+id+'" x2=".4" y2="1"><stop stop-color="#fff8c7"/><stop offset=".32" stop-color="'+colors[0]+'"/><stop offset=".6" stop-color="'+colors[1]+'"/><stop offset="1" stop-color="'+colors[0]+'"/></linearGradient></defs><g fill="none" stroke="#bc8a40"><rect x="5" y="5" width="90" height="130" rx="6" stroke-width="1.4"/><path d="M11 41V29Q31 29 31 11H89V99M89 99V111Q69 111 69 129H11V41"/><circle cx="50" cy="70" r="36" fill="'+(back?'#102333':'#fffdf2')+'"/><circle cx="50" cy="70" r="33.5" stroke-width=".65"/></g>'+gems+'<g transform="translate(19 39) scale(.62)">'+mark+'</g>'+(back?'<path fill="#e9c987" d="M50 12l5 7-5 7-5-7ZM50 114l5 7-5 7-5-7Z"/>':'<g transform="translate(7 7) scale(.2)">'+mark+'</g><g transform="translate(93 133) rotate(180) scale(.2)">'+mark+'</g>')+'</svg>'
 }
 
+function luckyTable21(el,s,me){
+ const rival=1-me,who=online15()?'Opponent':'House',mine=me===s.actor;
+ const fresh=el.dataset.seq===undefined,prev=fresh?-1:Number(el.dataset.seq);
+ if(prev===s.seq)return;
+ const before=Array.from(el.querySelectorAll('.row15 button')).map(n=>n.innerHTML);
+ const moves=k=>fresh?31:prev>=k+1?0:s.draws?.[k]||0;
+ const result=s.w===-1?'draw':s.w===me?'win':'loss';
+ function row(k){
+   return '<div class="row15" data-seat="'+k+'">'+s.h[k].map((v,i)=>{
+     const face=k===me||s.done,uid=k+'x'+i;
+     return '<button type="button" data-i="'+i+'" class="pic15'+(face?'':' secret19')+'" aria-label="'+(face?['Moon','Club','Diamond','Heart','Star','Crown'][v]:'Face down')+'" '+(!face||!s.done&&!mine?'disabled':'')+'>'+lucky19(face?v:-1,uid)+'</button>'
+   }).join('')+'</div>'
+ }
+ const outcome=s.w===-1?'Tie game':s.w===me?'You win!':who+' wins';
+ const title=k=>(k===me?'You':who)+(s.done||k===me?' · '+types15[grade15(s.h[k])[0]]:'');
+ el.dataset.seq=s.seq;el.className='lucky';el.dataset.stage='dealing';
+ el.innerHTML='<header>'+title(rival)+'</header>'+row(rival)+
+ '<div class="middle21"><button id="deck21" aria-label="Return cards and deal again" disabled>'+lucky19(-1,'deck')+'</button><div class="prompt21" aria-live="polite"><strong>'+(s.done?outcome:mine?'Pick cards to replace':'Waiting for '+who.toLowerCase())+'</strong><span>'+(s.done?'Drag cards to the deck to play again':'☾　♣　♦　♥　★　♛')+'</span></div></div>'+
+ row(me)+'<footer><span>'+title(me)+'</span>'+(s.done?'':'<button id="swap15" disabled>'+(mine?'Keep all':'Waiting…')+'</button>')+'</footer>';
+ const deck=el.querySelector('#deck21'),cards=Array.from(el.querySelectorAll('.row15 button')),swap=el.querySelector('#swap15');
+ const current=()=>el.isConnected&&+el.dataset.seq===s.seq&&el.querySelector('#deck21')===deck;
+ const center=n=>{let r=n.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
+ const delta=n=>{let [x,y]=center(n),[u,v]=center(deck);return 'translate('+(u-x)+'px,'+(v-y)+'px) rotate(-12deg) scale(.72)'};
+ let mask=0,busy=false,drag=null;
+ function dealAgain(){
+   if(busy||!current()||!gameOver||!s.done)return;
+   busy=true;deck.disabled=true;el.dataset.stage='gathering';
+   cards.forEach((n,j)=>n.animate([{transform:getComputedStyle(n).transform},{transform:delta(n),opacity:0}],{duration:370,delay:j*36,fill:'forwards',easing:'ease-in'}));
+   setTimeout(()=>{if(current())playAgain()},730)
+ }
+ deck.onclick=dealAgain;
+ function resetDrag(){
+   if(!drag)return;
+   drag.n.style.cssText='';drag=null;deck.classList.remove('ready21')
+ }
+ function draggable(n){
+   n.onpointerdown=e=>{
+     if(busy||drag||!e.isPrimary||e.button!==0)return;
+     drag={n,x:e.clientX,y:e.clientY,id:e.pointerId};n.setPointerCapture(e.pointerId);n.style.zIndex=10;n.style.transition='none';
+   };
+   const over=e=>{let r=deck.getBoundingClientRect();return e.clientX>=r.left-18&&e.clientX<=r.right+18&&e.clientY>=r.top-18&&e.clientY<=r.bottom+18};
+   n.onpointermove=e=>{
+     if(drag?.n!==n||drag.id!==e.pointerId)return;
+     n.style.transform='translate('+(e.clientX-drag.x)+'px,'+(e.clientY-drag.y)+'px) rotate(-6deg) scale(1.04)';
+     deck.classList.toggle('ready21',over(e))
+   };
+   n.onpointerup=e=>{
+     if(drag?.n!==n||drag.id!==e.pointerId)return;
+     if(!over(e))return resetDrag();
+     deck.classList.remove('ready21');n.style.opacity=0;drag=null;dealAgain()
+   };
+   n.onpointercancel=n.onlostpointercapture=()=>{if(drag?.n===n)resetDrag()};
+   n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();dealAgain()}}
+ }
+ let end=0,order=0;
+ cards.forEach((n,j)=>{
+   const k=j<5?rival:me,i=j%5,change=moves(k)>>i&1,flip=s.done&&k===rival;
+   if(!change&&!flip)return;
+   const wait=fresh?(i*2+(j<5?0:1))*66:order++*74;
+   if(change&&!fresh&&before[j]){
+     const old=document.createElement('b');old.className='pic15 departing21'+(k===rival?' secret19':'');old.innerHTML=before[j];old.setAttribute('aria-hidden','true');
+     const r=n.getBoundingClientRect(),p=n.parentNode.getBoundingClientRect();
+     old.style.cssText='left:'+(r.left-p.left)+'px;top:0;width:'+r.width+'px;height:'+r.height+'px';
+     n.parentNode.append(old);
+     old.animate([{transform:'translateY(0)'},{transform:'translateY('+(k===me?48:-48)+'px) rotate(15deg) scale(.72)',opacity:0}],{duration:310,delay:wait,fill:'both',easing:'ease-in'}).onfinish=()=>old.remove()
+   }
+   const delay=wait+(fresh?0:change?335:410),duration=change?515:420;
+   if(flip||change&&k===me){
+     const face=n.querySelector('svg');
+     face.animate([{opacity:0},{opacity:1}],{duration:1,delay:delay+duration*.52,fill:'backwards'});
+     const cover=document.createElement('span');cover.className='secret19 cover21';cover.innerHTML=lucky19(-1,'flip'+j);n.append(cover);
+     cover.animate([{opacity:1},{opacity:0}],{duration:1,delay:delay+duration*.52,fill:'both'}).onfinish=()=>cover.remove()
+   }
+   const turn=flip||change&&k===me;
+   n.animate([{transform:change?delta(n):'none',opacity:change?0:1},{offset:.22,opacity:1},{offset:.52,transform:turn?'perspective(550px) rotateY(89deg) translateY(-5px)':'scale(.96)'},{offset:.87,transform:'scale(1.04)'},{transform:'none',opacity:1}],{duration,delay,fill:'backwards'});
+   end=Math.max(end,delay+duration)
+ });
+ const labels=[el.querySelector('header'),el.querySelector('footer span')];
+ if(s.done){
+   gameOver=true;
+   labels.forEach((n,i)=>n.animate([{opacity:0,transform:'translateY(14px) scale(.6)'},{opacity:1,transform:'translateY(-3px) scale(1.14)'},{opacity:1,transform:'none'}],{duration:510,delay:end+i*180,fill:'backwards'}));
+   el.querySelector('.prompt21').animate([{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'none'}],{duration:360,delay:end+380,fill:'backwards'})
+ }
+ const choose=(n,i)=>{
+   mask^=1<<i;n.classList.toggle('raised15',!!(mask>>i&1));n.setAttribute('aria-pressed',String(!!(mask>>i&1)));
+   swap.textContent=mask?'Draw '+series(5).filter(t=>mask>>t&1).length:'Keep all'
+ };
+ if(!s.done&&mine){
+   cards.slice(5).forEach((n,i)=>n.onclick=()=>{if(!busy)choose(n,i)});
+   swap.onclick=()=>{if(busy)return;busy=true;swap.disabled=true;input15(mask)}
+ }
+ setTimeout(()=>{
+   if(!current())return;
+   el.dataset.stage=s.done?'finished':'playing';
+   if(s.done){
+     deck.disabled=false;cards.forEach(draggable);
+     updateStatus(outcome+' · Return cards to deal again');celebration(result,el)
+   }else if(mine)swap.disabled=false
+ },end+(s.done?510:0))
+}
+
 function paint15(){
  let el=byId('arc'),s=arc,me=seat(),other=1-me,mine=s.actor===me,tip='',html='',footer='',bind=()=>{};
  if(!el)return;
  if(sports())drawSport(s,el);
  else{
- if(mode==='lucky'){
- let mask=pick15||0;
- function row(k){return '<div class="row15">'+s.h[k].map((v,i)=>{
- let key=k+'x'+i,selected=k===me&&!s.done&&!!(mask>>i&1);
- if(k!==me&&!s.done)return '<b class="pic15 secret19">'+lucky19(-1,key)+'</b>';
- return '<button data-i="'+i+'" aria-label="'+['Moon','Club','Diamond','Heart','Star','Crown'][v]+'" aria-pressed="'+selected+'" '+(k!==me||!mine||s.done?'disabled':'')+' class="pic15'+(selected?' raised15':'')+'">'+lucky19(v,key)+'</button>'
- }).join('')+'</div>'}
- tip=s.done?types15[grade15(s.h[other])[0]]:online15()?'Opponent':'House';
- html=row(other)+'<div class="legend15">☾　♣　♦　♥　★　♛</div>'+row(me);
- footer=types15[grade15(s.h[me])[0]]+'<button id="swap15" '+(!mine?'disabled':'')+'>'+(!mine?'Waiting…':mask?'Draw '+series(5).filter(i=>mask>>i&1).length:'Keep all')+'</button>';
- bind=()=>{el.querySelectorAll('[data-i]').forEach(n=>n.onclick=()=>{pick15=mask^1<<n.dataset.i;paint15()});byId('swap15').onclick=()=>{pick15=0;input15(mask)}}
- }
+ if(mode==='lucky')return luckyTable21(el,s,me);
  if(mode==='fruit')fruitBoard17(el,s,me);else{
  if(mode==='mines'){
  if(![8,12,16].includes(s.n))return;
