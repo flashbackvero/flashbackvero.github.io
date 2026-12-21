@@ -1250,6 +1250,9 @@ body .bone:after{background:radial-gradient(circle at 31% 25%,white,#fad181 24%,
 body .bone .pipFace i{width:19%;aspect-ratio:1;height:auto;border-radius:50%;background:radial-gradient(circle at 68% 82%,#454544,#121312 47%,#000 76%);box-shadow:inset 1px 1px 1.2px #000,0 1px 1px #fff,0 -1px #9b9687}
 body .rival>i,body .pile i{background:linear-gradient(138deg,#fffdf0,#d6cdb3);border:1px solid #ede8d9;box-shadow:inset 0 0 0 2px #f3eddc,inset 0 0 0 3px #c8bfa6,0 3px #968b72,1px 5px 4px #12060088}
 body .handRack{background:repeating-linear-gradient(4deg,#0001 0 1px,transparent 1px 4px),linear-gradient(#321708,#884520);box-shadow:0 5px #3a190a,inset 0 2px #c98750,0 9px 14px #1a0808aa}
+#arc.pinball.sports25 header{background:#140b05;border:2px solid #52443c;border-radius:5px;color:#ffaa48;text-shadow:0 0 7px #f75a14;letter-spacing:1px;font-family:monospace}
+#arc.pinball.sports25 canvas{width:min(100%,64cqh);border-radius:6px;box-shadow:0 0 0 3px #15181c,0 0 0 5px #596064,0 12px 22px #000a}
+#arc.pinball.sports25 footer{font-size:min(3cqw,1.7cqh)}
 </style>
   </head>
   <body>
@@ -9443,13 +9446,22 @@ function stage26(v){
  const priorFree=v.free;v.free=()=>{priorFree?.();W.traverse(o=>{if(o.isInstancedMesh)o.dispose();o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose()});shade.dispose();R.renderLists.dispose()};
  let update;
  if(new29()){
-   let beer=mode==='beerpong',pin=mode==='pinball',angle=beer?.644:pin?.125:.34,dist=beer?850:1450;
+   let beer=mode==='beerpong',pin=mode==='pinball',angle=beer?.745:pin?.265:.49,dist=beer?850:1450;
    cam.near=200;cam.far=3000;cam.position.set(0,dist*Math.cos(angle),dist*Math.sin(angle));cam.lookAt(0,0,0);
-   cam.fov=360/Math.PI*Math.atan(260/(dist*(beer?1.08:pin?.95:.98)));cam.updateProjectionMatrix();cam.updateMatrixWorld();
+   cam.fov=360/Math.PI*Math.atan(260/(dist*(beer?1.125:pin?.954:1.018)));cam.updateProjectionMatrix();cam.updateMatrixWorld();
    const at=(o,x,y,h)=>{o.position.set(x-195,h,y-260);return o};
    v.project=(x,y,h=0)=>{let a=new T.Vector3(x-195,h,y-260).project(cam);return [195+195*a.x,260-260*a.y]};
    v.inv=(x,y,h=0)=>{let a=new T.Vector3(x/195-1,1-y/260,.5).unproject(cam).sub(cam.position);a.multiplyScalar((h-cam.position.y)/a.y).add(cam.position);return [195+a.x,260+a.z]};
    const disc=(r,h,color,p,y,b=r,shine=32)=>mesh(new T.CylinderGeometry(r,b,h,48),color,0,y,0,p,shine);
+   const follow=(y,zoom)=>{
+     const now=performance.now(),dt=Math.min(.08,(now-(v.zt||now))/1000);v.zt=now;
+     v.zooming=Math.abs(cam.zoom-zoom)>.002;
+     cam.zoom=v.zooming?cam.zoom+(zoom-cam.zoom)*(1-Math.exp(-dt*8)):zoom;
+     const dz=y-260;
+     v.focus=(v.focus||0)+(dz-(v.focus||0))*(1-Math.exp(-dt*8));
+     cam.position.z=dist*Math.sin(angle)+v.focus*(1-1/cam.zoom);
+     cam.updateProjectionMatrix();cam.updateMatrixWorld()
+   };
    const rim=(r,a,color,p,y)=>{let o=mesh(new T.TorusGeometry(r,a,8,56),color,0,y,0,p,65);o.rotation.x=Math.PI/2;return o};
    const top=(map,w,h,y=0)=>{let o=mesh(new T.PlaneGeometry(w,h),map,0,y,0,W,-1);o.rotation.x=-Math.PI/2};
    const wood=tex(1024,1536,(c,w,h)=>{
@@ -9462,8 +9474,16 @@ function stage26(v){
    if(beer){
      box(0,-10,0,345,18,575,0x1a181b);
      const felt=tex(690,1150,(c,w,h)=>{
-       let g=c.createRadialGradient(345,470,30,345,550,670);g.addColorStop(0,'#237e72');g.addColorStop(1,'#0a3342');c.fillStyle=g;c.fillRect(0,0,w,h);
+       let g=c.createRadialGradient(345,470,30,345,550,670);g.addColorStop(0,'#254f73');g.addColorStop(1,'#081a32');c.fillStyle=g;c.fillRect(0,0,w,h);
        for(let i=0;i<60000;i++){c.fillStyle=i%2?'#fff1':'#0001';c.fillRect(Math.random()*w,Math.random()*h,1,2)}
+       c.strokeStyle='#82ccf4';c.lineWidth=3;
+       for(let i of [1,-1]){
+         c.save();c.translate(345,575);c.scale(1,i);
+         for(let x of [-1,1])for(let j=0;j<4;j++){
+           c.beginPath();c.moveTo(x*(29+j*21),-32);c.lineTo(x*(278+j*14),-350);c.lineTo(x*(278+j*14),-540);c.stroke()
+         }
+         c.restore()
+       }
        c.strokeStyle='#eddbaf';c.lineWidth=4;c.strokeRect(12,12,w-24,h-24);
        c.fillStyle='#f7e7bc99';c.fillRect(12,574,w-24,3);c.beginPath();c.arc(345,575,96,0,7);c.fillStyle='#134851';c.fill();c.stroke();
        c.fillStyle='#eedfb9';c.font='italic bold 24px Arial';c.textAlign='center';c.fillText('FLASHBACK',345,583)
@@ -9498,7 +9518,8 @@ function stage26(v){
        let me=seat(),mine=s.actor===me;
        racks.forEach(([o,h],i)=>o.visible=h.visible=!!(s.cups[i<6?1-me:me]&(1<<(i%6))));
        let a=s.shot,x=195,y=507,h=68;
-       const age=a&&a.sink>=0?a.t-a.flight-.032:-1;
+       follow(mine?113:407,a?1+.59*limit25((a.t/a.flight-.34)*1.65,0,1):1);
+       const age=a&&a.sink>=0?a.t-a.hitTime:-1;
        wave.visible=age>=0&&age<.38;
        if(wave.visible){let [cx,cy]=cups29[a.sink];at(wave,cx,mine?cy:520-cy,39);wave.scale.setScalar(6+age*39)}
        drops.forEach((o,i)=>{
@@ -9510,11 +9531,12 @@ function stage26(v){
          }
        });
        if(a){
-         let u=Math.min(1,a.t/a.flight);x=195+(a.x-195)*u;y=507+(a.y-507)*u;h=68-6*u+704*a.flight*a.flight*u*(1-u);
-         let f=Math.max(0,a.t-a.flight);
-         if(a.sink>=0){if(f>0)h=f<.065?62-365*f:43+4*Math.cos(32*f)*Math.exp(-f*4);let q=Math.min(1,12*f);x+=(cups29[a.sink][0]-x)*q;y+=(cups29[a.sink][1]-y)*q}
-         else if(a.rim){x+=a.dx*f*196;y+=a.dy*f*188;h=Math.max(9,62+241*f-920*f*f)}
-         else{y-=f*162;h=f<.1?62-f*530:Math.max(9,9+195*(f-.1)-690*(f-.1)**2)}
+         x=a.px;y=a.py;h=a.h;
+         if(a.sink>=0){
+           let f=a.t-a.hitTime;
+           h=f<.055?55-248*f:43+4*Math.cos(32*f)*Math.exp(-f*4);let q=Math.min(1,10*f);
+           x+=(cups29[a.sink][0]-x)*q;y+=(cups29[a.sink][1]-y)*q
+         }
        }
        if(!mine)y=520-y;
        at(b,x,y,h);at(sh,x,y,.35);sh.material.opacity=1-h/235;
@@ -9530,10 +9552,14 @@ function stage26(v){
      }
      const board=tex(630,1500,(c,w,h)=>{
        for(let i=0;i<15;i++){
-         c.fillStyle='hsl('+(31+Math.random()*6)+' 69% '+(62+Math.random()*12)+'%)';c.fillRect(i*42,0,42,h);
+         c.fillStyle='hsl('+(30+Math.random()*4)+' 60% '+(65+Math.random()*8)+'%)';c.fillRect(i*42,0,42,h);
          for(let k=0;k<1100;k++){c.fillStyle=k%2?'#fff6b921':'#75320816';c.fillRect(i*42+Math.random()*42,Math.random()*h,1,Math.random()*107)}
        }
-       c.fillStyle='#662615';for(let y of [90,147,284])c.fillRect(0,(y-10)*3,w,6);
+       for(let d of [0,1]){
+         c.fillStyle='#61341c';c.fillRect(d?606:18,0,6,h);
+         for(let y=0;y<h;y+=30)c.fillRect(d?585:26,y,y%150?10:20,3)
+       }
+       c.fillStyle='#142c43';for(let y of [90,147,284])c.fillRect(0,(y-10)*3,w,6);
        c.textAlign='center';for(let [n,y] of [[3,55],[2,123],[1,222],['FOUL LINE',306],['FLASHBACK',365]]){
          c.font='bold '+(typeof n==='number'?94:36)+'px Georgia';c.fillText(n,315,(y-10)*3)
        }
@@ -9543,11 +9569,12 @@ function stage26(v){
      top(board,210,500,1);
      let pucks=series(8).map(()=>{
        let o=group();disc(15.5,8,0x9faab6,o,5,15,90);rim(15,1,0xdce2e5,o,8);
-       let cap=disc(14,4,0xffffff,o,11,15,52);rim(10,.43,0xe3e9ee,o,13);box(0,13,7,2,1,5,0xffffff,o);
+       let cap=disc(14,4,0xffffff,o,11,15,52);rim(15.4,.6,0xffffff,o,5);rim(13,.7,0xced5df,o,13);rim(10,.43,0xe3e9ee,o,13);box(0,13,7,2,1,5,0xffffff,o);
        return [o,cap,shadow(48,49,1.2)]
      });
      update=s=>{
-       let items=s.discs.slice();
+       let items=s.discs.slice(),front=items.at(-1);
+       follow(92,s.moving&&front?1+.42*limit25((410-front.y)/300,0,1):1);
        if(!s.moving&&s.actor===seat()&&s.wait<=0&&!s.done)items.push({w:seat(),x:limit25(v.down?.[0]??195,107,283),y:462});
        pucks.forEach(([o,cap,h],i)=>{
          const a=items[i];o.visible=h.visible=!!a;if(!a)return;
@@ -9579,6 +9606,13 @@ function stage26(v){
          c.restore()
        }
        // Cast-metal xenomorphic mask, layered cheek plates and lenses
+       for(let d of [-1,1]){
+         c.save();c.translate(172,0);c.scale(d,1);
+         for(let y=96;y<379;y+=8){stroke([[155,y],[164,y+4]],'#a1c8cb',1.5)}
+         for(let i=0;i<8;i++){let y=182+i*10;stroke([[22,y],[33,y+5],[42,y]],i%2?'#b77428':'#704521',2)}
+         for(let i=0;i<3;i++){let x=63+18*i;oval(x,382-i*17,8,8,'#050708');oval(x,382-i*17,6,6,'#ca7930');oval(x,382-i*17,4,4,'#542f12')}
+         c.restore()
+       }
        c.save();c.translate(171,242);
        for(let side of [-1,1]){
          c.save();c.scale(side,1);
@@ -9596,9 +9630,19 @@ function stage26(v){
        c.textAlign='center';c.fillStyle='#020708';c.fillRect(61,34,220,39);
        c.fillStyle=wash(0,37,0,62,'#fafded','#72b9b1','#f3f6dd');c.font='italic 900 21px Arial';c.fillText('BLACK SIGNAL',171,55);
        c.font='bold 8px monospace';c.fillStyle='#ed973c';c.fillText('X E N O   •   D I V I S I O N    /    0 7',171,67);
-       c.fillStyle='#09161a';c.fillRect(105,318,133,54);c.strokeStyle='#51717a';c.strokeRect(105,318,133,54);
+       c.fillStyle='#020608';c.fillRect(105,318,133,54);c.strokeStyle='#51717a';c.strokeRect(105,318,133,54);
        for(let y=320;y<371;y+=3)stroke([[106,y],[237,y]],'#27505555');
        c.font='bold 10px monospace';c.fillStyle='#aec3c5';
+       for(let d of [-1,1]){
+         c.save();c.translate(176,0);c.scale(d,1);
+         c.beginPath();c.moveTo(164,408);c.lineTo(92,463);c.lineTo(32,480);c.lineTo(32,516);c.lineTo(164,516);c.closePath();
+         c.fillStyle=wash(0,433,0,512,'#121d22','#39454a','#10171d','#070b0e');c.fill();c.strokeStyle='#879b99';c.stroke();
+         for(let i=0;i<7;i++)stroke([[117+i*6,478],[122+i*6,464]],'#d6842e',3);
+         for(let i=0;i<3;i++){oval(129,429+i*13,5,5,'#ad763b');oval(129,429+i*13,3,3,'#333736')}
+         for(let j=0;j<4;j++){stroke([[42,420+j*6],[16,430+j*6]],'#7a9390',2)}
+         c.restore()
+       }
+       c.fillStyle='#fff7dc';
        for(let x of [90,259])c.fillText(x===90?'◀  LEFT':'RIGHT  ▶',x,495)
      });top(sky,390,520);
      function bar(p,[x,y,X,Y],width,h,color,level){
@@ -9651,6 +9695,13 @@ function stage26(v){
        let p=at(group(),x,y,0);disc(6,16,0xc4c8ce,p,8,6,80);rim(5,1,0x1b2532,p,15);box(0,16.1,0,6,1,1,0x151a27,p)
      }
      for(let i=0;i<8;i++)at(box(0,0,0,18,3,2,0xdde2eb),359,490-i*4,9);
+     for(let side of [-1,1]){
+       for(let j=0;j<3;j++){
+         let x=172+side*(63+18*j),y=382-j*17;
+         let socket=at(group(),x,y,0);disc(8,2,0x171e21,socket,1);rim(7,.8,0x98a4af,socket,2);
+         disc(5,1,0xfe9b32,socket,2,5,-1)
+       }
+     }
      const spinner=at(group(),171,295,12);
      box(0,0,0,64,3,14,0xf3b14f,spinner);
      for(let j of [-1,1]){
@@ -9662,10 +9713,22 @@ function stage26(v){
      }
      const lamps=series(3).map(i=>box(109+61*i-195,4,-173,34,4,6,0xffcc65));
      const bonusBall=orb(8.6,0xffcd65,W),bonusShadow=shadow(27,27,.3);
-     const flips=series(2).map(i=>{
-       let o=at(group(),i?259:95,439,0);box(35,7,0,71,13,16,0x0d9678,o);box(35,14,0,71,2,10,0xffedb8,o);
+     for(let d of [-1,1]){
+       for(let i=0;i<3;i++){
+         let z=at(group(),176+d*140,310+i*24,1);
+         disc(6,4,0xa0a6ac,z,2);disc(4,2,0xffcf61,z,5,4,-1)
+       }
+       const metal=at(group(),176+d*80,474,1);box(0,2,0,51,4,11,0x222e38,metal);
+       for(let i=0;i<4;i++)box(i*11-17,4.5,0,7,1,4,0xff5020,metal,-1)
+     }
+     let hole=at(group(),171,113,0);
+     disc(14,2,0x020305,hole,1);rim(15,2,0x99acb3,hole,4);rim(12,1,0xffc340,hole,3);
+     const flips=series(3).map(i=>{
+       let o=at(group(),i===2?312:i?259:95,i===2?183:439,0);if(i===2)o.scale.set(.735,1,.84);for(let [z,r1,r2,col] of [[7,10,6,0xc22f18],[11,8,4.5,0xfff0bf]]){
+         const blade=mesh(new T.CylinderGeometry(r2,r1,71,20),col,35,z,0,o,48);blade.rotation.z=-Math.PI/2;blade.scale.z=.91
+       }
        disc(9,16,0xf2c485,o,8);disc(5,2,0x253945,o,17);
-       let tip=disc(8,14,0x0d9678,o,7);tip.position.x=71;return o
+       let tip=disc(6,14,0xfcdfaa,o,7);tip.position.x=71;return o
      });
      const chrome=tex(256,128,(c,w,h)=>{
        let g=c.createLinearGradient(0,0,0,h);
@@ -9683,10 +9746,10 @@ function stage26(v){
        bonusBall.visible=bonusShadow.visible=!!s.extra;
        if(s.extra){at(bonusBall,s.extra.x,s.extra.y,9+(s.extra.z||0));at(bonusShadow,s.extra.x+3,s.extra.y+3,.3)}
        spinner.rotation.x=s.spin*s.spin*49;
-       lamps.forEach((l,j)=>l.material.emissive.set(s.lanes>>j&1?0x57efff:0x502006));
-       let a=s.ball||{x:359,y:448+18*q};b.rotation.set(-.88+a.y*.0005,a.x*.018,.23);at(b,a.x,a.y,9+(a.z||0));at(sh,a.x+3,a.y+3,.3);
-       flips.forEach((o,i)=>o.rotation.y=(i?Math.PI:0)+(i?1:-1)*(.43-s.flip[i]*1.03));
-       lights.forEach((m,i)=>{let col=s.fx>0&&s.flash===i?0xffffff:s.lit>>i&1?0xffb037:i%2?0x00bbca:0x69c5ab;m.material.color.set(col);m.material.emissive.set(col).multiplyScalar(.68)})
+       lamps.forEach((l,j)=>l.material.emissive.set((!s.ball||s.skill)&&j===(s.mark??1)?0xff9000:s.lanes>>j&1?0x57efff:0x502006));
+       let a=s.ball||{x:359,y:448+18*q};b.visible=sh.visible=!(a.capture>0);if(s.extra?.capture>0)bonusBall.visible=bonusShadow.visible=false;b.rotation.set(-.88+a.y*.0005,a.x*.018,.23);at(b,a.x,a.y,9+(a.z||0));at(sh,a.x+3,a.y+3,.3);
+       flips.forEach((o,i)=>o.rotation.y=i===2?Math.PI+.5-s.flip[1]*1.18:(i?Math.PI:0)+(i?1:-1)*(.43-s.flip[i]*1.03));
+       lights.forEach((m,i)=>{let col=s.fx>0&&s.flash===i?0xffffff:m.stage===0&&!(m.seen>>i&1)?0xf57522:s.lit>>i&1?0xffb037:i%2?0x009ac4:0x18a990;m.material.color.set(col);m.material.emissive.set(col).multiplyScalar(.68)})
      }
    }
  }else
@@ -9899,8 +9962,9 @@ function award34(s,pts,type){
  s.score[s.actor]+=pts;s.pay=pts;s.event34=type;s.clock34=.85
 }
 const bump29=[[108,131,26],[235,126,26],[171,207,29],[64,265,15],[282,265,15]];
-const walls29=[[12,490,12,76],[12,76,47,28],[47,28,294,28],[294,28,343,48],[343,48,375,92],[375,92,375,490],[343,113,343,490],[12,381,95,439],[343,381,259,439],[42,319,55,376],[55,376,106,408],[106,408,42,319],[304,319,291,376],[291,376,240,408],[240,408,304,319],[42,193,66,218],[309,193,284,218]];
+const walls29=[[12,490,12,76],[12,76,47,28],[47,28,294,28],[294,28,343,48],[343,48,375,92],[375,92,375,490],[343,113,343,490],[12,381,95,439],[343,381,259,439],[42,319,55,376],[55,376,106,408],[106,408,42,319],[304,319,291,376],[291,376,240,408],[240,408,304,319],[42,193,66,218],[338,155,312,183],[43,397,43,421],[310,398,310,421]];
 function flipper29(s,i){
+ if(i===2){let a=.5-s.flip[1]*1.18;return [312,183,312-52*Math.cos(a),183+52*Math.sin(a)]}
  const x=i?259:95,a=.43-s.flip[i]*1.03;
  return [x,439,x+(i?-1:1)*71*Math.cos(a),439+71*Math.sin(a)]
 }
@@ -9913,19 +9977,17 @@ function init29(s){
 function act29(s,w,x,y=0,z=0){
  if(w!==s.actor||![x,y,z].every(Number.isFinite))return;
  if(mode==='pinball'){
+   let rise=x&~s.keys;
+   if(rise&&(s.skill||!s.ball))s.mark=((s.mark??1)+(rise===1?2:1))%3;
    s.keys=x&3;
-   if(y&&!s.ball){s.save=3;s.ball={x:359,y:448,u:0,v:-849-limit25(y,0,1)*160}}
+   if(y&&!s.ball){s.skill=3;s.mark??=1;s.save=3;s.ball={x:359,y:448,u:0,v:-849-limit25(y,0,1)*160}}
    return
  }
  if(s.moving||s.wait>0)return;
  if(mode==='beerpong'){
    x=limit25(x,18,372);y=limit25(y,38,250);
-   let shot=s.shot={x,y,t:0,flight:flight31(y),sink:-1},best=34;
-   cups29.forEach(([u,v],i)=>{
-     let d=Math.hypot(x-u,y-v);
-     if(!(s.cups[1-w]>>i&1)||d>=best)return;
-     best=d;shot.sink=d<17?i:-1;shot.rim=d>=17;shot.dx=(x-u)/(d||1);shot.dy=(y-v)/(d||1)
-   })
+   const flight=flight31(y);
+   s.shot={x,y,t:0,px:195,py:507,h:68,u:(x-195)/flight,v:(y-507)/flight,z:704*flight-6/flight,flight,sink:-1,rim:false,bounces:0};
  }
  else s.discs.push({x:limit25(x,107,283),y:462,u:limit25(y,-120,120),v:-limit25(z,90,530),rot:0,spin:limit25(y*.065,-5,5),w});
  s.moving=true;s.seq++;syncArc()
@@ -9934,7 +9996,7 @@ function pin29(s,dt){
  const b=s.ball;
  const vel=s.flip.map((f,i)=>{s.flip[i]=limit25(f+(s.keys&(1<<i)?14:-9)*dt,0,1);return (s.flip[i]-f)/dt});
  if(!b)return;
- s.clock34=Math.max(0,s.clock34-dt);
+ s.skill=Math.max(0,(s.skill||0)-dt);s.clock34=Math.max(0,s.clock34-dt);
  const m=s.ops[s.actor];
  if(m.stage===2&&(m.timer-=dt)<=0){m.stage=1;m.routes=0;m.timer=0}
  if(m.bank===7&&(m.reset-=dt)<=0)m.bank=0;
@@ -9958,6 +10020,16 @@ function pin29(s,dt){
  }
 }
 function pinStep32(s,b,dt,vel){
+ if(b.capture>0){
+   b.capture-=dt;
+   if(b.capture<=0){b.u=225;b.v=392;b.cool=.45}
+   return
+ }
+ b.cool=Math.max(0,(b.cool||0)-dt);
+ if(!b.cool&&!b.track&&Math.hypot(b.x-171,b.y-113)<14){
+   b.x=171;b.y=113;b.u=b.v=0;b.capture=.68;
+   award34(s,s.extra?4000:800*s.mult,7);return
+ }
  const m=s.ops[s.actor];
  if(b.track){
    let path=rails34[b.track-1],p=b.progress=Math.min(path.length-1,b.progress+dt*41),i=Math.min(path.length-2,Math.floor(p));
@@ -9976,6 +10048,7 @@ function pinStep32(s,b,dt,vel){
    for(let i=0;i<2;i++)if(Math.abs(b.x-(i?230:112))<18){b.track=i+1;b.progress=0;b.u=b.v=0;return}
  }
  if((prev-87)*(b.y-87)<=0)for(let j=0;j<3;j++)if(Math.abs(b.x-109-j*61)<18&&!(s.lanes>>j&1)){
+   if(s.skill>0&&j===s.mark){award34(s,2500,6);s.skill=0}
    s.lanes|=1<<j;s.score[s.actor]+=200*s.mult;
    if(s.lanes===7){s.mult=Math.min(5,s.mult+1);s.lanes=0}
  }
@@ -9993,6 +10066,14 @@ function pinStep32(s,b,dt,vel){
  }
  function rail([x,y,X,Y],i){
    let a=X-x,c=Y-y,t=limit25(((b.x-x)*a+(b.y-y)*c)/(a*a+c*c),0,1),bat=i>=walls29.length;
+   if(bat){
+     const speed=vel[i===walls29.length?0:1],facing=b.y<y+c*t;
+     let kick=facing&&speed>0?speed*(.13+.87*t)*62:0;
+     if(collide(x+a*t,y+c*t,17-3*t,kick?.66:speed<0?.19:.43,kick)&&kick){
+       b.u+=(i===walls29.length?1:-1)*(t-.52)*180;
+     }
+     return
+   }
    let sling=i===11||i===14;
    if(collide(x+a*t,y+c*t,bat?16:11,bat?.49:.84,bat&&b.y<y+c*t?Math.max(0,vel[i-walls29.length])*(.18+.82*t)*57:0)&&sling){b.v-=154;s.score[s.actor]+=25}
  }
@@ -10006,7 +10087,7 @@ function pinStep32(s,b,dt,vel){
  walls29.forEach(rail);
  if(b.x<343&&b.y<116)b.gate=1;
  if(b.gate)rail([343,92,343,123],6);
- for(let j=0;j<2;j++)rail(flipper29(s,j),walls29.length+j);
+ for(let j=0;j<3;j++)rail(flipper29(s,j),walls29.length+j);
  bump29.forEach(([x,y,r],i)=>{
    if(collide(x,y,r+8,1.02)){
      let k=limit25(570/(Math.hypot(b.u,b.v)||1),1,5);b.u*=k;b.v*=k;
@@ -10019,12 +10100,15 @@ function pinStep32(s,b,dt,vel){
      if(s.lit===31){s.score[s.actor]+=1500;s.lit=0;s.fx=.55;s.flash=5}
    }
  });
- const speed=Math.hypot(b.u,b.v);if(speed>1040){b.u*=1040/speed;b.v*=1040/speed}
+ const speed=Math.hypot(b.u,b.v);
+ b.still=speed<12&&!s.keys?(b.still||0)+dt:0;
+ if(b.still>.48){b.u=b.x<171?118:-118;b.v=-98;b.still=0}
+ if(speed>1040){b.u*=1040/speed;b.v*=1040/speed}
  if(b.x>343&&b.y>448&&b.v>0){b.y=448;b.v=-910}
  if(b.y>515||b.y<0||b.x<0||b.x>390)b.dead=true
 }
-function zone29(y){return y<25.5?4:y<75?3:y<132?2:y<269?1:0}
-function slide29(s,dt){
+function zone29(y){return y<25.5?4:y<74.5?3:y<131.5?2:y<268.5?1:0}
+function slide29(s,dt,preview=false){
  let p=s.discs;
  for(let a of p){
    a.x+=a.u*dt;a.y+=a.v*dt;a.rot=(a.rot||0)+(a.spin||0)*dt;a.spin=(a.spin||0)*(1-dt*1.6);
@@ -10039,7 +10123,8 @@ function slide29(s,dt){
    a.spin=(a.spin||0)+slip;b.spin=(b.spin||0)-slip;
    a.u-=x*q;a.v-=y*q;b.u+=x*q;b.v+=y*q
  }
- s.discs=p=p.filter(a=>a.x>=90&&a.x<=300&&a.y>=12&&a.y<=497);
+ s.discs=p=p.filter(a=>a.x>=90&&a.x<=300&&a.y>=10&&a.y<=510);
+ if(preview)return;
  if(p.some(a=>a.u||a.v))return;
  s.discs=p=p.filter(a=>zone29(a.y));s.turn++;s.actor=1-s.actor;s.moving=false;s.seq++;
  if(s.turn===8){
@@ -10058,7 +10143,28 @@ function step29(s,dt){
  if(!s.moving)return;
  if(mode==='shuffleboard')return slide29(s,dt);
  const b=s.shot;b.t+=dt;
- if(b.t<b.flight+(b.sink>=0?.49:.47))return;
+ if(b.sink<0){
+   b.px+=b.u*dt;b.py+=b.v*dt;b.h+=b.z*dt-704*dt*dt;b.z-=1408*dt;
+   if(b.h<65&&b.h>25){
+     for(let i=0;i<6;i++){
+       if(!(s.cups[1-s.actor]>>i&1))continue;
+       let [x,y]=cups29[i],dx=b.px-x,dy=b.py-y,d=Math.hypot(dx,dy)||.001;
+       if(b.z<0&&b.h<=55&&d<16.6){b.sink=i;b.hitTime=b.t;break}
+       const r=d-25,dh=b.h-54,l=Math.hypot(r,dh)||.001;
+       if(l>=10||dh< -5)continue;
+       let nx=dx/d*r/l,ny=dy/d*r/l,nz=dh/l;
+       let speed=b.u*nx+b.v*ny+b.z*nz;
+       if(speed>=0)continue;
+       b.rim=true;b.px+=nx*(10-l);b.py+=ny*(10-l);b.h+=nz*(10-l);
+       b.u=(b.u-1.44*speed*nx)*.78;b.v=(b.v-1.44*speed*ny)*.78;b.z=(b.z-1.44*speed*nz)*.82
+     }
+   }
+   if(b.h<8.6&&b.z<0&&b.py>0&&b.py<535&&Math.abs(b.px-195)<172){
+     b.h=8.6;b.z*=-.46;b.v*=.71;b.u*=.71;b.bounces++
+   }
+   if(b.sink<0&&b.t<b.flight+1.18&&b.h> -70&&b.bounces<3)return
+ }
+ if(b.sink>=0&&b.t-b.hitTime<.51)return;
  let w=s.actor,i=b.sink;s.rim=!!b.rim;
  s.hit=i>=0;s.fx=.85;
  if(s.hit){s.score[w]++;s.cups[1-w]&=~(1<<i);if(!s.cups[1-w])end15(w)}
@@ -10068,12 +10174,26 @@ function flight31(y){return .61+(250-y)*.00095}
 function target29(v){
  const dx=v.aim[0]-v.down[0],dy=Math.max(0,v.down[1]-v.aim[1]);
  const speed=limit25(dy/Math.max(90,v.elapsed||0),0,1.6);
- const distance=limit25(86+dy*1.06+speed*20,0,469);
- return [limit25(195+dx*distance/Math.max(100,dy)*.85,18,372),limit25(507-distance,38,250)]
+ const distance=limit25(155+dy*.874+speed*14,0,469);
+ return [limit25(195+dx*1.06,18,372),limit25(507-distance,38,250)]
 }
 function slideAim29(v){
- let [x,y]=v.aim,d=Math.max(90,v.down[1]-y);
- return [v.down[0],(x-v.down[0])/d*234,Math.min(530,Math.max(90,(v.down[1]-y)*1.55))]
+ let [x,y]=v.aim,d=Math.max(0,v.down[1]-y);
+ let speed=d<160?d*2.625:d<347?420+(d-160)*.41:496.67+(d-347)*.84;
+ return [limit25(v.down[0],107,283),limit25((x-v.down[0])*.87,-120,120),limit25(speed,90,530)]
+}
+function guide35(v,s){
+ const [x,u,z]=slideAim29(v),key=[x,u,z,s.seq].join('/');
+ if(v.pathKey===key)return v.path;
+ let p={discs:s.discs.map(o=>({...o}))},a={x,y:462,u,v:-z};
+ p.discs.push(a);let points=[],hit=null;
+ for(let j=0;j<540;j++){
+   slide29(p,1/240,true);
+   if(!hit)hit=p.discs.find(o=>o!==a&&(o.u||o.v));
+   if(j%15===0)points.push([a.x,a.y]);
+   if(!p.discs.includes(a)&&!hit)break
+ }
+ v.pathKey=key;return v.path={points,a,hit,valid:p.discs.includes(a)&&zone29(a.y)}
 }
 function paint29(s,el){
  if(view25){view25.received=performance.now();if(s.done)draw29(view25,s);return}
@@ -10087,9 +10207,10 @@ function paint29(s,el){
  can.onpointerdown=e=>{
    if(arc.actor!==seat()||arc.done||arc.moving||arc.wait>0)return;
    can.setPointerCapture(e.pointerId);
-   let a=point(e);
+   let a=point(e);if(mode!=="pinball")wake34();
    if(mode==='pinball'){
-     wake34();if(!arc.ball){v.start=performance.now();v.plunger=e.pointerId}
+     wake34();if(!arc.ball&&a[1]<125){keys(e.pointerId,a[0]<195?1:2)}
+     else if(!arc.ball){v.start=performance.now();v.plunger=e.pointerId}
      else keys(e.pointerId,a[0]<195?1:2)
    }else if(e.isPrimary){v.down=v.aim=a;v.begin=performance.now();v.elapsed=0}
  };
@@ -10132,7 +10253,7 @@ function paint29(s,el){
          act29(s,1,x+rand()*38*error,y+rand()*31*error)
        }else{
          let a=s.discs.filter(p=>!p.w).sort((a,b)=>a.y-b.y)[0];
-         act29(s,1,a?.x??195+rand()*75,rand()*42*error,a?498:479+rand()*55*error)
+         act29(s,1,a?.x??195+rand()*75,rand()*42*error,a?514:484+rand()*39*error)
        }
      }
      const active=s.moving||s.ball||s.wait>0||s.keys||s.fx>0;
@@ -10140,8 +10261,9 @@ function paint29(s,el){
    }
    if(seat()&&v.received){
      let age=limit25((t-v.received)/1000,0,.045),predict=b=>({...b,x:b.x+b.u*age,y:b.y+b.v*age});
-     if(s.ball)s={...s,ball:predict(s.ball)};
-     else if(s.shot)s={...s,shot:{...s.shot,t:s.shot.t+age}};
+     if(s.ball)s={...s,ball:predict(s.ball),extra:s.extra?predict(s.extra):null};
+     else if(s.shot){let a=s.shot;
+     s={...s,shot:{...a,t:a.t+age,px:a.px+a.u*age,py:a.py+a.v*age,h:a.h+a.z*age-704*age*age}}}
      else if(s.moving&&s.discs)s={...s,discs:s.discs.map(predict)}
    }
    if(mode==='pinball'){
@@ -10154,7 +10276,7 @@ function paint29(s,el){
      }
      v.lastKeys=s.keys;v.hadBall=!!s.ball;v.oldScore=s.score[s.actor];v.player=s.actor
    }
-   if(v.state!==s||v.rev!==s.seq||s.ball||s.moving||v.aim||v.start!=null||s.fx>0||s.wait>0||v.active||s.keys||s.flip?.some(Boolean))draw29(v,s);
+   if(v.zooming||v.state!==s||v.rev!==s.seq||s.ball||s.moving||v.aim||v.start!=null||s.fx>0||s.wait>0||v.active||s.keys||s.flip?.some(Boolean))draw29(v,s);
    v.state=s;v.rev=s.seq;v.active=!!(s.ball||s.moving||v.aim||v.start!=null||s.fx>0||s.wait>0||s.flip?.some(Boolean));if(!s.done)frame25=requestAnimationFrame(loop)
  }
  frame25=requestAnimationFrame(loop)
@@ -10169,6 +10291,17 @@ function draw29(v,s){
  const grad=(x,y,a,b,...cols)=>{let g=c.createLinearGradient(x,y,a,b);cols.forEach((k,i)=>g.addColorStop(i/(cols.length-1),k));return g};
  const ball=(x,y,r,f)=>{let g=c.createRadialGradient(x-r*.34,y-r*.43,0,x,y,r);g.addColorStop(0,white);g.addColorStop(.6,f);g.addColorStop(.85,'#445269');g.addColorStop(1,white);dot(x,y,r,g)};
  const head=v.el.firstChild,foot=v.el.lastChild;
+ if(mode!=='pinball'){
+   if(s.shot?.rim&&!v.rimSound)tone34(930,520,.11);
+   v.rimSound=!!s.shot?.rim;
+   if(s.fx>0&&!v.fxSound)tone34(s.hit?620:163,s.hit?1150:60,.26);
+   v.fxSound=s.fx>0;
+   if(mode==='shuffleboard'){
+     const count=s.discs.filter(a=>a.u||a.v).length;
+     if(count>1&&count>v.countSound)tone34(440,74,.16,.09);
+     v.countSound=count
+   }
+ }
  let title='You   '+s.score[me]+'    •    '+foe+'   '+s.score[1-me],tip='';
  rect(0,0,390,520,grad(0,0,390,520,'#0a152c','#232348','#071222'));
  if(v.gl)v.gl(s);
@@ -10189,16 +10322,23 @@ function draw29(v,s){
    if(solo){
      if(v.best==null){v.best=0;try{v.best=+localStorage.orbit29||0}catch{}}
      if(s.score[0]>v.best){v.best=s.score[0];try{localStorage.orbit29=v.best}catch{}}
-     title='Score   '+s.score[0]+'     •     Best   '+v.best
+     title='Score   '+String(s.score[0]).padStart(7,'0')+'    BEST   '+String(v.best).padStart(7,'0')
    }
    if(v.gl){
      bump29.forEach(([x,y,r],i)=>{
        const [u,w]=v.project(x,y,26);
        label(u,w,String(i+1),r*.54,s.lit>>i&1?gold:white)
      });
-     for(let i=0;i<3;i++)label(...v.project(109+i*61,87,5),'●',15,s.lanes>>i&1?ice:'#69582a');
+     for(let i=0;i<3;i++)label(...v.project(109+i*61,87,5),'●',15,(!s.ball||s.skill)&&i===(s.mark??1)?white:s.lanes>>i&1?ice:'#69582a');
      const m=s.ops[s.actor],x=172;
-     label(x,324,s.clock34>0?['','ORBIT','TARGET','REACTOR','SHIELD','LOCK'][s.event34]+' +'+s.pay:s.bonus>0?(s.notice===2?'MULTIBALL':'BALL SAVED'):s.chain>0&&s.combo>1?s.combo+' HIT COMBO':'MISSION  0'+m.round,11,gold);
+     if(s.ball){
+       const target=m.stage===2?[[171,295]]:m.stage===1?[[112,240],[230,240]].filter((_,i)=>!(m.routes>>i&1)):bump29.filter((_,i)=>!(m.seen>>i&1));
+       for(const [u,w,r] of target){
+         const [px,py]=v.project(u,w,14);c.beginPath();c.arc(px,py,(r||14)+4,0,7);
+         c.strokeStyle='rgba(255,189,74,'+(.49+.3*Math.sin(t/164))+')';c.lineWidth=2;c.stroke()
+       }
+     }
+     label(x,324,s.clock34>0?['','ORBIT','TARGET','REACTOR','SHIELD','LOCK','SKILL','SCOOP'][s.event34]+' +'+s.pay:s.bonus>0?(s.notice===2?'MULTIBALL':'BALL SAVED'):s.chain>0&&s.combo>1?s.combo+' HIT COMBO':'MISSION  0'+m.round,11,gold);
      label(x,340,m.stage===0?'LIGHT '+(3-(m.seen.toString(2).split('1').length-1))+' BUMPERS':m.stage===1?['BOTH RAMPS','RIGHT RAMP','LEFT RAMP'][m.routes]:'SPINNER   '+Math.ceil(m.timer)+'s',11,ice);
      label(x,355,'BALL '+Math.min(3,1+Math.floor(s.turn/(solo?1:2)))+'   '+s.mult+'×  '+(s.save>0?'SAVE '+Math.ceil(s.save):s.extra?'MULTI':' '),10,white);
      if(!s.ball){rect(91,377,164,23,navy,5);label(173,389,mine?v.start!=null?'LAUNCH   '+Math.round(Math.min(100,20+(t-v.start)/9))+'%':'HOLD TO LAUNCH':foe.toUpperCase(),12,gold)}
@@ -10206,7 +10346,7 @@ function draw29(v,s){
    for(let i=0;i<220;i++)dot((i*73.3)%390,(i*i*3.7)%520,i%3*.43+.2,i%6?'#b9dfff88':white);
    dot(165,282,55,grad(132,245,195,322,'#fea77b','#af447a','#322552'));
    c.save();c.translate(165,282);c.rotate(-.31);c.beginPath();c.ellipse(0,0,92,13,0,0,Math.PI);c.strokeStyle='#ffd79e';c.lineWidth=5;c.stroke();c.restore();
-   label(171,62,'BLACK SIGNAL',21,gold);label(170,84,'LIGHT FIVE UFOS   +1500',10,ice);
+   dot(171,113,14,'#07090e');label(171,62,'BLACK SIGNAL',21,gold);label(170,84,'LIGHT FIVE UFOS   +1500',10,ice);
    for(let i=0;i<3;i++)dot(137+i*35,363,7,i<3-Math.floor(s.turn/(solo?1:2))?gold:'#343554');
    for(let [x,y,a,b] of walls29){line(x,y,a,b,'#07132a',11);line(x,y,a,b,'#225482',7);line(x,y,a,b,ice,2)}
    for(let d of [1,-1]){
@@ -10218,7 +10358,7 @@ function draw29(v,s){
      c.shadowBlur=19;c.shadowColor=f;dot(x,y,r,f);c.shadowBlur=0;dot(x,y,r-3,navy);dot(x,y,r-6,grad(x,y-r,x,y+r,f,navy));
      label(x,y,'✦',r,white)
    });
-   for(let j=0;j<2;j++){
+   for(let j=0;j<3;j++){
      let [x,y,a,b]=flipper29(s,j);line(x,y,a,b,red,17);line(x,y-2,a,b-2,'#ffcaab',10);dot(x,y,5,navy)
    }
    for(let i=0;i<5;i++)dot(114+28*i,329,4,(s.lit>>i&1)?gold:'#292440');
@@ -10237,13 +10377,14 @@ function draw29(v,s){
      rect(98,316,150,37,navy,6);label(173,334,m.stage===2?'SPINNER '+Math.ceil(m.timer):m.stage?'SHOOT RAMPS':'LIGHT 3 BUMPERS',12,gold)
    }
    if(!v.gl&&s.extra)ball(s.extra.x,s.extra.y,8,gold);
-   tip=mine?s.ball?'Left / right flippers   ·   ←   →':'Hold & release Space or touch to launch':'Opponent is playing'
+   tip=mine?s.ball?s.skill>0?'SKILL SHOT   •   Change lane with flippers':s.extra?'MULTIBALL   •   Scoop pays 4,000':'Right controls both right flippers':'Hold to launch   •   Arrows switch skill lane':'Opponent is playing'
  }else if(mode==='beerpong'){
    if(v.gl){
      if(v.aim&&mine&&!s.moving&&v.down[1]-v.aim[1]>34){
        let [x,y]=target29(v,t);x=limit25(x,18,372);y=limit25(y,38,250);
        for(let j=1;j<11;j++){let u=j/11;dot(...v.project(195+(x-195)*u,507+(y-507)*u,68-6*u+704*flight31(y)**2*u*(1-u)),2,'#fff9')}
-       let [px,py]=v.project(x,y,54);dot(px,py,12,'#fff4');dot(px,py,3,white);
+       let [px,py]=v.project(x,y,54);dot(px,py,11,'#02142a99');dot(px,py,3,white);
+       rect(124,471,142,17,navy,7);rect(130,477,(250-y)/212*130,5,ice,2);
        for(let d of [-1,1]){line(px+7*d,py,px+18*d,py,gold);line(px,py+7*d,px,py+18*d,gold)}
      }
    }else{
@@ -10260,27 +10401,28 @@ function draw29(v,s){
    for(let i=0;i<6;i++){let [x,y]=cups29[i];if(s.cups[1-me]>>i&1)cup(x,y,26,false)}
    for(let i=5;i>=0;i--){let [x,y]=cups29[i];if(s.cups[me]>>i&1)cup(195+(x-195)*1.35,547-y*1.26,34,true)}
    if(s.shot){
-     let a=s.shot,u=Math.min(1,a.t/a.flight),x=mine?a.x:195+(a.x-195)*1.35,y=mine?a.y:547-a.y*1.26;
-     let h=(mine?505:30)*(1-u)+y*u;
-     dot(195+(x-195)*u,h,10,'#0005',4);ball(195+(x-195)*u,h-540*u*(1-u),mine?14-6*u:8+6*u,white)
+     const a=s.shot,x=mine?a.px:195+(a.px-195)*1.35,y=mine?a.py:547-a.py*1.26;
+     dot(x,y,10,'#0005',4);ball(x,y-(a.h-54)*.5,9,white)
    }else if(v.aim&&mine&&v.down[1]-v.aim[1]>34){
      let [x,y]=target29(v);dot(x,y,12,'#fff6');dot(x,y,3,white);
      for(let d of [-1,1]){line(x+7*d,y,x+18*d,y,gold);line(x,y+7*d,x,y+18*d,gold)}
    }else if(mine)ball(195,499,14,white);
    }if(!v.gl&&s.shot?.sink>=0){
-     const a=s.shot,f=a.t-a.flight;
+     const a=s.shot,f=a.t-a.hitTime;
      if(f>0&&f<.42)for(let i=0;i<12;i++)dot((mine?a.x:195+(a.x-195)*1.35)+Math.sin(i*2.4)*f*90,(mine?a.y:547-a.y*1.26)-f*(.42-f)*(670+i*50),2,ice)
    }
    if(s.fx>0){rect(116,241,158,44,navy,14);label(195,264,s.hit?'SINK!':s.rim?'RIM OUT':'MISS',21,gold)}
-   tip=s.wait>0?'Next throw in a moment':mine?'Swipe up to throw · Angle left or right':foe+' to throw'
+   tip=s.wait>0?'Next throw in a moment':mine?'Swipe up • steer sideways • release':foe+' to throw'
  }else{
    if(v.gl){
      if(v.down&&mine&&!s.moving){
        let [x,u,z]=slideAim29(v);u=limit25(u,-120,120);x=limit25(x,107,283);
-       let f=Math.hypot(z,u)/554;
-       for(let j=1;j<=22;j++){let px=x+u*f*j/22,py=462-z*f*j/22;
-         dot(...v.project(px,py,13),j===22?5:2.3,px<90||px>300||py<12?red:navy)}
-       rect(148,398,94,25,navy,9);label(195,411,Math.round(z/530*100)+'% POWER',12,gold)
+       const {points,a,hit,valid}=guide35(v,s);
+       for(let p of points)dot(...v.project(...p,12),2.2,'#102438c9');
+       let [px,py]=v.project(a.x,a.y,14);
+       dot(px,py,14,valid?'#004b7bbc':'#921330aa');label(px,py,valid||'×',13,white);
+       if(hit)dot(...v.project(hit.x,hit.y,13),11,'#bc251c88');
+       rect(118,394,154,28,navy,8);rect(125,405,82*z/530,6,gold,3);label(239,408,Math.round(z/530*100)+'%',13)
      }
    }else{
    rect(64,0,262,520,grad(64,0,326,0,'#a66233','#432011','#180e0b','#532918','#ad6b35'),12);rect(74,0,242,520,'#0c1422');
@@ -10296,22 +10438,27 @@ function draw29(v,s){
    for(let a of s.discs)puck(a.x,a.y,a.w);
    if(!s.moving&&mine&&s.wait<=0&&!s.done){
      let x=195;
-     if(v.down){let [a,u,z]=slideAim29(v);x=limit25(a,107,283);let d=Math.hypot(z,u)/554;
-       for(let j=1;j<=16;j++)dot(x+limit25(u,-120,120)*d*j/16,462-z*d*j/16,2.5,navy);
-       label(195,397,Math.round(z/530*100)+'%',15,navy)}
+     if(v.down){const p=guide35(v,s);x=slideAim29(v)[0];
+       for(const [px,py] of p.points)dot(px,py,2.5,navy);
+       label(195,397,p.valid||'×',15,navy)}
      puck(x,462,me)
    }
    }for(let i=0;i<4;i++){dot(41,184+i*48,10,i<4-Math.floor((s.turn+(s.starter===me?1:0))/2)?'#267bfa':'#374058');dot(349,184+i*48,10,i<4-Math.floor((s.turn+(s.starter!==me?1:0))/2)?red:'#374058')}
+   if(!s.moving&&s.discs.length&&!v.down){
+     let lead=s.discs.reduce((a,b)=>a.y<b.y?a:b);
+     let line=s.discs.filter(a=>a.w!==lead.w).reduce((y,a)=>Math.min(a.y,y),500);
+     for(let a of s.discs)if(a.y<line){let [x,y]=v.gl?v.project(a.x,a.y,14):[a.x,a.y];label(x,y,zone29(a.y),14)}
+   }
    if(s.wait>0){rect(90,225,210,48,navy);label(195,249,(mine?'You':foe)+'  +'+s.earned,19,gold)}
-   tip='Round '+s.round+' · '+(mine?'Drag up to set power':foe+' to slide')
+   tip='Round '+s.round+' · '+(s.moving?'Sliding…':mine?'Drag up • number shows landing zone':foe+' to slide')
  }
  if(head.textContent!==title)head.textContent=title;if(foot.textContent!==tip)foot.textContent=tip
 }
 
 const rules25={
- pinball:"Black Signal · Light any three numbered bumpers to unlock both orange ramps. Shoot up each ramp, then cross the center spinner within 20 seconds to collect a reactor jackpot worth 5,000 times the mission number. If time expires, reopen the reactor with both ramps. Clear all three orange drop targets for 2,000 and six seconds of ball save. Hold anywhere or Space, then release to launch. Tap the left or right side or use arrow keys for flippers. Light all five bumpers for a 1,500 point jackpot. Cross the three gold lanes to increase the bumper multiplier up to 5×. Hit three different bumpers for multiball once per turn. Chain bumpers for a combo, cross the spinner for 150 points times your multiplier and get one free relaunch if you drain within three seconds. Three balls each. Beat your best solo or alternate turns online.",
+ pinball:"Black Signal · Use the flippers to move the glowing launch lane for a 2,500 point skill shot in the first three seconds. The right button controls both right flippers. Shoot into the center scoop for 800 times your multiplier or 4,000 during multiball. Light any three numbered bumpers to unlock both orange ramps. Shoot up each ramp, then cross the center spinner within 20 seconds to collect a reactor jackpot worth 5,000 times the mission number. If time expires, reopen the reactor with both ramps. Clear all three orange drop targets for 2,000 and six seconds of ball save. Hold anywhere or Space, then release to launch. Tap the left or right side or use arrow keys for flippers. Light all five bumpers for a 1,500 point jackpot. Cross the three gold lanes to increase the bumper multiplier up to 5×. Hit three different bumpers for multiball once per turn. Chain bumpers for a combo, cross the spinner for 150 points times your multiplier and get one free relaunch if you drain within three seconds. Three balls each. Beat your best solo or alternate turns online.",
  beerpong:"Six water cups each. Swipe up anywhere on the table and release to throw. Longer, faster swipes reach the back row. Angle the swipe to steer. The dots show your arc. A tap will not throw. Each player throws once per turn. Clear all six first to win.",
- shuffleboard:"Drag upward from the bottom to set direction and power. Release to slide. Four pucks each. Knock opponents off or slide past them. Only pucks beyond the closest opposing puck score. Fully cross each line for 1, 2 or 3. A puck hanging over the far edge scores 4. First to 15 wins.",
+ shuffleboard:"Start where you want the puck and drag up to set power. Move sideways to steer. The guide predicts collisions and landing zone. A cross means a gutter or foul. White numbers on stopped pucks show the current scoring weights. Release to slide. Four pucks each. Knock opponents off or slide past them. Only pucks beyond the closest opposing puck score. Fully cross each line for 1, 2 or 3. A puck hanging over the far edge scores 4. First to 15 wins.",
  bowling:"Ten frames. Drag the ball sideways to line up, then flick toward the pins. The direction and speed of your swipe set the delivery. Curve your swipe for a hook or adjust the hook slider. The dots preview the path. A strike adds your next two rolls, a spare adds one. The tenth frame includes bonus rolls.",
  darts:"301 · Aim by holding and dragging, then release to throw. Time the release to steady your sight. The narrow inner ring triples a number, the outer ring doubles it. Outer bull scores 25, center bull scores 50. Finish on a double or center bull. Going below zero, leaving one, or finishing on a single or triple resets the whole three-dart visit.",
  pingpong:"Move the paddle anywhere on your half with the mouse or touch. Meet the ball just after its bounce. Start near the back line. Tap to serve. Meet the ball after one bounce to return automatically. Swipe near contact. Up adds topspin and speed, down adds backspin for a softer bounce, and sideways swipes curve the ball. Serve changes every two points, then every point at 10–10. First to 11, win by two."
