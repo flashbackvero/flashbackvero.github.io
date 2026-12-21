@@ -5601,7 +5601,7 @@ void main() {
           document.body.classList.toggle("card-mode",cardMode);
           document.querySelector(".moves-section .eyebrow").textContent=extra?"Game history":cardMode?"Hand history":"Moves";
           document.getElementById("dismissResult").textContent=cardMode&&!extra?"View hand":"View board";
-          document.querySelector(".match-title").textContent=cardMode&&mode==="21"?"You vs Dealer":"You vs Bekah";
+          document.querySelector(".match-title").textContent=cardMode&&mode==="21"?"You vs Dealer":(mode==="chess"?"You vs Bekah":"You vs CPU");
           four=mode==="four"; draughts=mode==="checkers"; mancala=mode==="mancala"; variant=four||draughts||mancala;
           gameName=extra?tableModes[mode]:cardMode?(mode==="21"?"21":"Poker"):mancala?"Mancala":four?"Four in a Row":draughts?"Checkers":"Chess";
           document.body.dataset.mode=mode;
@@ -5659,7 +5659,7 @@ void main() {
           pouring=null;moveAnimation=captureAnimation=drop=pendingAnimation=null;
           selected=forced=null;legalTargets=[];winning=[];positions=[];quiet=0;
           viewSide="white";
-          nearSideLabel.textContent="You";farSideLabel.textContent="Bekah";
+          nearSideLabel.textContent="You";farSideLabel.textContent=(mode==="chess"?"Bekah":"CPU");
           mode=next;syncMode();
           if(room?.playing)viewSide=four||room.side==="w"?"white":"black";
           SAVE_KEY="knightsfall-"+mode+"-save-v1";
@@ -6062,7 +6062,7 @@ void main() {
         }
         function hint(){
           if(gameOver)return;
-          if(!myTurn())return updateStatus(room?.playing?"Waiting for opponent.":"Bekah is thinking.");
+          if(!myTurn())return updateStatus(room?.playing?"Waiting for opponent.":(mode==="chess"?"Bekah is thinking.":"CPU is thinking."));
           if(mancala)return updateStatus("Choose a pit on your side. Land in your store to go again.");
           if(four)return updateStatus("Drop a "+sideName(turn).toLowerCase()+" disc.");
           updateStatus(forced!==null?"Jump again or end your turn.":"Move diagonally or jump an opposing piece.");
@@ -6118,7 +6118,7 @@ void main() {
         function finishRound(winner,reason){
           const result=winner===null?"draw":winner===(room?.playing?room.side:"w")?"win":"loss";
           reportResultEl.className="report-result "+result;
-          reportResultEl.textContent=result==="win"?"You win!":result==="loss"?(room?.playing?"Opponent wins":"Bekah wins"):"Draw";
+          reportResultEl.textContent=result==="win"?"You win!":result==="loss"?(room?.playing?"Opponent wins":(mode==="chess"?"Bekah wins":"CPU wins")):"Draw";
           gameReportEl.classList.add("compact-result");
           reportNoteEl.textContent=reason+" · "+history.length+" moves";
           reportNewGameBtn.textContent="Play Again";
@@ -7418,8 +7418,8 @@ function celebration(result,host=gameReportEl){
 
         function flipView() {
           viewSide = viewSide === "white" ? "black" : "white";
-          nearSideLabel.textContent = viewSide === "white" ? "You" : "Bekah";
-          farSideLabel.textContent = viewSide === "white" ? "Bekah" : "You";
+          nearSideLabel.textContent = viewSide === "white" ? "You" : (mode==="chess"?"Bekah":"CPU");
+          farSideLabel.textContent = viewSide === "white" ? (mode==="chess"?"Bekah":"CPU") : "You";
           playerLabels();
           resizeScene(false);
         }
@@ -7597,7 +7597,7 @@ function celebration(result,host=gameReportEl){
           document.querySelector(".app-shell").classList.toggle("online",online);
           for (const control of [newGameTop,saveGameTop,newGameButton,...levelButtons]) control.disabled=online;
           onlineButton.textContent=online?"Leave game":"Play online";
-          matchTitle.textContent=online?"You vs Player":"You vs Bekah";
+          matchTitle.textContent=online?"You vs Player":(mode==="chess"?"You vs Bekah":"You vs CPU");
           if(mancala){fitBoard();return;}
           const captions=document.querySelectorAll(".capture-row > span");
           captions[0].textContent=online?"White took":"You took";
@@ -7613,7 +7613,7 @@ function celebration(result,host=gameReportEl){
           modeControls(false);
           viewSide="white";
           nearSideLabel.textContent="You";
-          farSideLabel.textContent="Bekah";
+          farSideLabel.textContent=(mode==="chess"?"Bekah":"CPU");
           if(pick){
             if(extra){clearTableJobs();gs=null;gamesEl.replaceChildren();}
             hideGameReport();
@@ -7847,7 +7847,7 @@ function celebration(result,host=gameReportEl){
             }, 220);
             return;
           }
-          updateStatus("Bekah is thinking.");
+          updateStatus((mode==="chess"?"Bekah is thinking.":"CPU is thinking."));
           shellEl.classList.add("thinking");
           scheduleReply(pending);
         }
@@ -8433,8 +8433,8 @@ function celebration(result,host=gameReportEl){
             b.classList.toggle("active", active);
             b.setAttribute("aria-pressed", active ? "true" : "false");
           });
-          nearSideLabel.textContent = viewSide === "white" ? "You" : "Bekah";
-          farSideLabel.textContent = viewSide === "white" ? "Bekah" : "You";
+          nearSideLabel.textContent = viewSide === "white" ? "You" : (mode==="chess"?"Bekah":"CPU");
+          farSideLabel.textContent = viewSide === "white" ? (mode==="chess"?"Bekah":"CPU") : "You";
           hideGameReport();
           shellEl.classList.remove("thinking");
           resizeScene(false);
@@ -8448,7 +8448,7 @@ function celebration(result,host=gameReportEl){
           }
           // If Bekah was on the clock when the game was saved, let her continue.
           if (!gameOver && turn === "b") {
-            updateStatus("Bekah is thinking.");
+            updateStatus((mode==="chess"?"Bekah is thinking.":"CPU is thinking."));
             shellEl.classList.add("thinking");
             scheduleReply(null);
           }
@@ -8580,7 +8580,7 @@ function celebration(result,host=gameReportEl){
         };
         function renderGame(animateMove) {
           document.getElementById("endJump").hidden=!(draughts && forced!==null && myTurn());
-          turnLabelEl.textContent = gameOver ? "Game over" : (turn === "w" ? "Your move" : "Bekah's move");
+          turnLabelEl.textContent = gameOver ? "Game over" : (turn === "w" ? "Your move" : (mode==="chess"?"Bekah's move":"CPU's move"));
           matchSubtitleEl.textContent = levelLabel() + " level"+(four?" · You play Coral":"");
           if (room?.playing) {
             turnLabelEl.textContent=gameOver?"Game over":myTurn()?"Your move":"Opponent’s move";
@@ -8595,7 +8595,7 @@ function celebration(result,host=gameReportEl){
           const captions=document.querySelectorAll(".capture-row > span");
           document.querySelector(".captures .eyebrow").textContent=mancala?"Stores":"Captured";
           captions[0].textContent=mancala?"You":room?.playing?"White took":"You took";
-          captions[1].textContent=mancala?(room?.playing?"Rival":"Bekah"):room?.playing?"Black took":"CPU took";
+          captions[1].textContent=mancala?(room?.playing?"Rival":(mode==="chess"?"Bekah":"CPU")):room?.playing?"Black took":"CPU took";
           if(mancala){
             const guest=room?.side==="b";
             whiteCapturesEl.textContent=board[guest?13:6];
@@ -9017,7 +9017,7 @@ function celebration(result,host=gameReportEl){
           finishPiece();
           const me=seat(),opp=1-me,poker=mode==="poker",online=room?.playing;
           gameOver=s.done;
-          const rival=online?"Opponent":poker?"Bekah":"Dealer";
+          const rival=online?"Opponent":poker?"CPU":"Dealer";
           const result=s.winner===-1?(poker?"Split pot":"Push"):s.winner===me?"You win!":rival+" wins";
           const text=(id,value)=>felt.querySelector("#"+id).textContent=value;
           const status=s.done?result:s.actor===me?"Your turn":rival+"’s turn";
@@ -9336,7 +9336,7 @@ function celebration(result,host=gameReportEl){
         function domDisplay(s,me){
           const hand=s.hands[me],rival=s.hands[1-me],mine=me===s.actor&&!s.done;
           const moves=mine?domMoves(s):[],available=moves.filter(m=>m[0]===chosen);
-          const name=room?.playing?"Opponent":"Bekah";
+          const name=room?.playing?"Opponent":"CPU";
           const msg=s.done?"Round over":!mine?name+"’s turn":!moves.length?s.left?"Draw until you can play":"No match · Pass":!s.line.length?"Play "+domSet[s.first].join("–"):available.length?"Choose an open end":"Match "+s.line[0][0]+" or "+s.line.at(-1)[1];
           let actions="";
           if(mine&&!moves.length&&!s.left)actions=control("pass","Pass");
@@ -9855,7 +9855,7 @@ function stage26(v){
    })}
  }else{
    cam.position.set(0,100*Math.cos(.42),100*Math.sin(.42));cam.near=60;cam.far=140;cam.updateProjectionMatrix();cam.lookAt(0,0,0);
-   cam.projectionMatrix.elements[0]=100/.946;cam.projectionMatrix.elements[5]=100/1.475;
+   cam.projectionMatrix.elements[0]=100/1.065;cam.projectionMatrix.elements[5]=100/1.63;
    cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();cam.updateMatrixWorld();
    W.background=new T.Color(0x05111e);
    v.pick=(x,y)=>{
@@ -9907,11 +9907,11 @@ function stage26(v){
      box(0,-.103,.024,.062,.014,.008,0xffdf96,p);
      return p
    });
-   const ball=orb(.041,0x8cff00,W),sh=shadow(.15,.15,.005);
-   ball.material.emissive.set(0x59ec00);ball.material.specular.set(0xefffad);
+   const ball=orb(.041,0xff7600,W),sh=shadow(.15,.15,.005);
+   ball.material.emissive.set(0xb73800);ball.material.specular.set(0xffedbd);
    const pulse=mesh(new T.RingGeometry(.88,1,48),0xa2ffff,0,.008,0,W,-1);
    pulse.rotation.x=-Math.PI/2;pulse.material.transparent=true;
-   const tail=series(5).map((_,i)=>{let o=orb(.031-i*.004,0x91ff22,W);o.material.transparent=true;o.material.opacity=.38-i*.07;o.material.depthWrite=false;return o});
+   const tail=series(5).map((_,i)=>{let o=orb(.031-i*.004,0xff8b19,W);o.material.transparent=true;o.material.opacity=.38-i*.07;o.material.depthWrite=false;return o});
    update=s=>{
      const me=seat(),dir=me?-1:1,b=s.ball,t=limit25((performance.now()-(v.received||0))/34,0,1),old=v.old?.ball;
      const mix=k=>old&&old.w===b.w?old[k]*(1-t)+b[k]*t:b[k];
@@ -9923,7 +9923,12 @@ function stage26(v){
      bats.forEach((p,i)=>{
        let w=i?1-me:me,d=i?-1:1,x=s.bat[w];
        if(w===me&&v.local!=null)x=v.local;else if(v.old?.bat)x=v.old.bat[w]*(1-t)+x*t;
-       const depth=w===me&&v.depth!=null?v.depth:s.depth[w];
+       let depth=w===me&&v.depth!=null?v.depth:s.depth[w];
+       if(b&&b.w!==w&&(online15()||w===0)){
+         const distance=d*ball.position.z;
+         const aligned=limit25((.38-Math.abs(ball.position.x-dir*x))/.18,0,1);
+         if(distance>depth)depth+=aligned*(distance-depth)*limit25(distance*2,0,1)
+       }
        let f=s.lift[w],reach=b?Math.max(0,1-Math.abs(ball.position.z-d*depth)*4):0;
        let stroke=b&&b.w===w?Math.sin(Math.min(1,s.wait/.19)*Math.PI):0;
        p.position.set(dir*x,.19+reach*(ball.position.y-.19),d*depth);
@@ -10171,29 +10176,20 @@ function step29(s,dt){
  s.turn++;s.actor=1-w;s.shot=null;s.moving=false;s.wait=.88;s.seq++;syncArc()
 }
 function flight31(y){return .61+(250-y)*.00095}
-function target29(v){
- const dx=v.aim[0]-v.down[0],dy=Math.max(0,v.down[1]-v.aim[1]);
- const speed=limit25(dy/Math.max(90,v.elapsed||0),0,1.6);
- const distance=limit25(155+dy*.874+speed*14,0,469);
- return [limit25(195+dx*1.06,18,372),limit25(507-distance,38,250)]
-}
-function slideAim29(v){
- let [x,y]=v.aim,d=Math.max(0,v.down[1]-y);
- let speed=d<160?d*2.625:d<347?420+(d-160)*.41:496.67+(d-347)*.84;
- return [limit25(v.down[0],107,283),limit25((x-v.down[0])*.87,-120,120),limit25(speed,90,530)]
-}
-function guide35(v,s){
- const [x,u,z]=slideAim29(v),key=[x,u,z,s.seq].join('/');
- if(v.pathKey===key)return v.path;
- let p={discs:s.discs.map(o=>({...o}))},a={x,y:462,u,v:-z};
- p.discs.push(a);let points=[],hit=null;
- for(let j=0;j<540;j++){
-   slide29(p,1/240,true);
-   if(!hit)hit=p.discs.find(o=>o!==a&&(o.u||o.v));
-   if(j%15===0)points.push([a.x,a.y]);
-   if(!p.discs.includes(a)&&!hit)break
+function flick36(v,end,t,water){
+ const samples=v.swipe,last=samples.at(-1);
+ if(t-last.t>130&&Math.hypot(end[0]-last.x,end[1]-last.y)<3)return;
+ let a=last;
+ for(let i=samples.length-1;i>=0;i--){
+   let p=samples[i];if(t-p.t>145&&a.y-end[1]>16)break;
+   a=p;if(t-p.t>=106)break
  }
- v.pathKey=key;return v.path={points,a,hit,valid:p.discs.includes(a)&&zone29(a.y)}
+ const dy=a.y-end[1],dt=Math.max(30,t-a.t),speed=dy/dt;
+ if(dy<15||speed<.16||v.down[1]-end[1]<20)return;
+ const slope=limit25((end[0]-a.x)/dy,-1,1);
+ if(water)return [195+135*slope,limit25(243-122*Math.log(1+speed*1.34),38,250)];
+ const launch=speed<.65?210+speed*350:Math.min(530,437.5+53*Math.log(speed/.65));
+ return [limit25(v.down[0],107,283),slope*155,launch]
 }
 function paint29(s,el){
  if(view25){view25.received=performance.now();if(s.done)draw29(view25,s);return}
@@ -10212,15 +10208,14 @@ function paint29(s,el){
      wake34();if(!arc.ball&&a[1]<125){keys(e.pointerId,a[0]<195?1:2)}
      else if(!arc.ball){v.start=performance.now();v.plunger=e.pointerId}
      else keys(e.pointerId,a[0]<195?1:2)
-   }else if(e.isPrimary){v.down=v.aim=a;v.begin=performance.now();v.elapsed=0}
+   }else if(e.isPrimary){v.down=v.aim=a;v.swipe=[{x:a[0],y:a[1],t:e.timeStamp}]}
  };
- can.onpointermove=e=>{if(v.down&&e.isPrimary){v.aim=point(e);v.elapsed=performance.now()-v.begin}};
+ can.onpointermove=e=>{if(v.down&&e.isPrimary){v.aim=point(e);v.swipe.push({x:v.aim[0],y:v.aim[1],t:e.timeStamp});if(v.swipe.length>64)v.swipe.shift()}};
  can.onpointerup=e=>{
    if(mode==='pinball'){keys(e.pointerId,0);if(v.plunger===e.pointerId)launch()}
    else if(v.down&&e.isPrimary){
-     v.aim=point(e);
-     if(mode==='beerpong'){if(v.down[1]-v.aim[1]>=35)input15(...target29(v))}
-     else if(v.down[1]-v.aim[1]>18)input15(...slideAim29(v));
+     const shot=flick36(v,point(e),e.timeStamp,mode==='beerpong');
+     if(shot)input15(...shot);
      v.down=v.aim=null
    }
  };
@@ -10282,7 +10277,7 @@ function paint29(s,el){
  frame25=requestAnimationFrame(loop)
 }
 function draw29(v,s){
- let c=v.c,me=seat(),mine=s.actor===me,solo=!online15(),foe=solo?'Bekah':'Opponent',t=performance.now(),gold='#ffda79',ice='#74faff',red='#ff4769',navy='#081226',white='#f8fcff';
+ let c=v.c,me=seat(),mine=s.actor===me,solo=!online15(),foe=solo?'CPU':'Opponent',t=performance.now(),gold='#ffda79',ice='#74faff',red='#ff4769',navy='#081226',white='#f8fcff';
  c.setTransform(2,0,0,2,0,0);
  const rect=(x,y,w,h,f,r=0)=>{c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()};
  const line=(x,y,a,b,f,w=2)=>{c.strokeStyle=f;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.stroke()};
@@ -10379,15 +10374,7 @@ function draw29(v,s){
    if(!v.gl&&s.extra)ball(s.extra.x,s.extra.y,8,gold);
    tip=mine?s.ball?s.skill>0?'SKILL SHOT   •   Change lane with flippers':s.extra?'MULTIBALL   •   Scoop pays 4,000':'Right controls both right flippers':'Hold to launch   •   Arrows switch skill lane':'Opponent is playing'
  }else if(mode==='beerpong'){
-   if(v.gl){
-     if(v.aim&&mine&&!s.moving&&v.down[1]-v.aim[1]>34){
-       let [x,y]=target29(v,t);x=limit25(x,18,372);y=limit25(y,38,250);
-       for(let j=1;j<11;j++){let u=j/11;dot(...v.project(195+(x-195)*u,507+(y-507)*u,68-6*u+704*flight31(y)**2*u*(1-u)),2,'#fff9')}
-       let [px,py]=v.project(x,y,54);dot(px,py,11,'#02142a99');dot(px,py,3,white);
-       rect(124,471,142,17,navy,7);rect(130,477,(250-y)/212*130,5,ice,2);
-       for(let d of [-1,1]){line(px+7*d,py,px+18*d,py,gold);line(px,py+7*d,px,py+18*d,gold)}
-     }
-   }else{
+   if(!v.gl){
    c.beginPath();c.moveTo(55,25);c.lineTo(335,25);c.lineTo(430,520);c.lineTo(-40,520);c.closePath();c.fillStyle=grad(0,30,0,520,'#103546','#217469','#103546');c.fill();
    for(let d of [-1,1])line(195+d*136,30,195+d*230,520,ice,4);
    line(22,264,368,264,'#e3fff89c',3);dot(195,264,51,'#ffffff1c',35);label(195,264,'FLASHBACK',13,'#c1fff5');
@@ -10403,28 +10390,15 @@ function draw29(v,s){
    if(s.shot){
      const a=s.shot,x=mine?a.px:195+(a.px-195)*1.35,y=mine?a.py:547-a.py*1.26;
      dot(x,y,10,'#0005',4);ball(x,y-(a.h-54)*.5,9,white)
-   }else if(v.aim&&mine&&v.down[1]-v.aim[1]>34){
-     let [x,y]=target29(v);dot(x,y,12,'#fff6');dot(x,y,3,white);
-     for(let d of [-1,1]){line(x+7*d,y,x+18*d,y,gold);line(x,y+7*d,x,y+18*d,gold)}
    }else if(mine)ball(195,499,14,white);
    }if(!v.gl&&s.shot?.sink>=0){
      const a=s.shot,f=a.t-a.hitTime;
      if(f>0&&f<.42)for(let i=0;i<12;i++)dot((mine?a.x:195+(a.x-195)*1.35)+Math.sin(i*2.4)*f*90,(mine?a.y:547-a.y*1.26)-f*(.42-f)*(670+i*50),2,ice)
    }
    if(s.fx>0){rect(116,241,158,44,navy,14);label(195,264,s.hit?'SINK!':s.rim?'RIM OUT':'MISS',21,gold)}
-   tip=s.wait>0?'Next throw in a moment':mine?'Swipe up • steer sideways • release':foe+' to throw'
+   tip=s.wait>0?'Next throw in a moment':mine?'Flick up • faster reaches farther':foe+' to throw'
  }else{
-   if(v.gl){
-     if(v.down&&mine&&!s.moving){
-       let [x,u,z]=slideAim29(v);u=limit25(u,-120,120);x=limit25(x,107,283);
-       const {points,a,hit,valid}=guide35(v,s);
-       for(let p of points)dot(...v.project(...p,12),2.2,'#102438c9');
-       let [px,py]=v.project(a.x,a.y,14);
-       dot(px,py,14,valid?'#004b7bbc':'#921330aa');label(px,py,valid||'×',13,white);
-       if(hit)dot(...v.project(hit.x,hit.y,13),11,'#bc251c88');
-       rect(118,394,154,28,navy,8);rect(125,405,82*z/530,6,gold,3);label(239,408,Math.round(z/530*100)+'%',13)
-     }
-   }else{
+   if(!v.gl){
    rect(64,0,262,520,grad(64,0,326,0,'#a66233','#432011','#180e0b','#532918','#ad6b35'),12);rect(74,0,242,520,'#0c1422');
    rect(90,10,210,490,grad(90,0,300,0,'#ce843b','#ffe1a3','#e6a85d'),2);
    for(let j=0;j<15;j++){rect(90+j*14,10,1,490,'#6c33193a');for(let i=0;i<15;i++)rect(90+j*14+i*.84,10+(i*31+j*81)%360,.6,130,'#8e542622')}
@@ -10438,9 +10412,7 @@ function draw29(v,s){
    for(let a of s.discs)puck(a.x,a.y,a.w);
    if(!s.moving&&mine&&s.wait<=0&&!s.done){
      let x=195;
-     if(v.down){const p=guide35(v,s);x=slideAim29(v)[0];
-       for(const [px,py] of p.points)dot(px,py,2.5,navy);
-       label(195,397,p.valid||'×',15,navy)}
+     if(v.down)x=limit25(v.down[0],107,283);
      puck(x,462,me)
    }
    }for(let i=0;i<4;i++){dot(41,184+i*48,10,i<4-Math.floor((s.turn+(s.starter===me?1:0))/2)?'#267bfa':'#374058');dot(349,184+i*48,10,i<4-Math.floor((s.turn+(s.starter!==me?1:0))/2)?red:'#374058')}
@@ -10450,18 +10422,18 @@ function draw29(v,s){
      for(let a of s.discs)if(a.y<line){let [x,y]=v.gl?v.project(a.x,a.y,14):[a.x,a.y];label(x,y,zone29(a.y),14)}
    }
    if(s.wait>0){rect(90,225,210,48,navy);label(195,249,(mine?'You':foe)+'  +'+s.earned,19,gold)}
-   tip='Round '+s.round+' · '+(s.moving?'Sliding…':mine?'Drag up • number shows landing zone':foe+' to slide')
+   tip='Round '+s.round+' · '+(s.moving?'Sliding…':mine?'Flick up • faster slides farther':foe+' to slide')
  }
  if(head.textContent!==title)head.textContent=title;if(foot.textContent!==tip)foot.textContent=tip
 }
 
 const rules25={
  pinball:"Black Signal · Use the flippers to move the glowing launch lane for a 2,500 point skill shot in the first three seconds. The right button controls both right flippers. Shoot into the center scoop for 800 times your multiplier or 4,000 during multiball. Light any three numbered bumpers to unlock both orange ramps. Shoot up each ramp, then cross the center spinner within 20 seconds to collect a reactor jackpot worth 5,000 times the mission number. If time expires, reopen the reactor with both ramps. Clear all three orange drop targets for 2,000 and six seconds of ball save. Hold anywhere or Space, then release to launch. Tap the left or right side or use arrow keys for flippers. Light all five bumpers for a 1,500 point jackpot. Cross the three gold lanes to increase the bumper multiplier up to 5×. Hit three different bumpers for multiball once per turn. Chain bumpers for a combo, cross the spinner for 150 points times your multiplier and get one free relaunch if you drain within three seconds. Three balls each. Beat your best solo or alternate turns online.",
- beerpong:"Six water cups each. Swipe up anywhere on the table and release to throw. Longer, faster swipes reach the back row. Angle the swipe to steer. The dots show your arc. A tap will not throw. Each player throws once per turn. Clear all six first to win.",
- shuffleboard:"Start where you want the puck and drag up to set power. Move sideways to steer. The guide predicts collisions and landing zone. A cross means a gutter or foul. White numbers on stopped pucks show the current scoring weights. Release to slide. Four pucks each. Knock opponents off or slide past them. Only pucks beyond the closest opposing puck score. Fully cross each line for 1, 2 or 3. A puck hanging over the far edge scores 4. First to 15 wins.",
+ beerpong:"Flick upward and release while moving. Angle the flick to steer. Faster flicks reach the back row. Tapping or holding still cancels. Clear the six water cups first.",
+ shuffleboard:"Start at the horizontal position you want and flick upward. Release while moving. Speed controls distance and the angle steers. Four pucks each. Only pucks beyond the closest opposing puck score. Fully cross each line for 1, 2 or 3. Overhangs count 4. First to 15.",
  bowling:"Ten frames. Drag the ball sideways to line up, then flick toward the pins. The direction and speed of your swipe set the delivery. Curve your swipe for a hook or adjust the hook slider. The dots preview the path. A strike adds your next two rolls, a spare adds one. The tenth frame includes bonus rolls.",
  darts:"301 · Aim by holding and dragging, then release to throw. Time the release to steady your sight. The narrow inner ring triples a number, the outer ring doubles it. Outer bull scores 25, center bull scores 50. Finish on a double or center bull. Going below zero, leaving one, or finishing on a single or triple resets the whole three-dart visit.",
- pingpong:"Move the paddle anywhere on your half with the mouse or touch. Meet the ball just after its bounce. Start near the back line. Tap to serve. Meet the ball after one bounce to return automatically. Swipe near contact. Up adds topspin and speed, down adds backspin for a softer bounce, and sideways swipes curve the ball. Serve changes every two points, then every point at 10–10. First to 11, win by two."
+ pingpong:"Move the paddle anywhere on your half with the mouse or touch. Swipe across the incoming ball. An aligned paddle reaches back for deep bounces. Tap to serve. Meet the ball after one bounce to return automatically. Swipe near contact. Up adds topspin and speed, down adds backspin for a softer bounce, and sideways swipes curve the ball. Serve changes every two points, then every point at 10–10. First to 11, win by two."
 };
 let frame25=0,view25=null;
 const game25=()=>Object.hasOwn(rules25,mode),limit25=(x,l,h)=>Math.max(l,Math.min(h,x)),tau25=Math.PI*2;
@@ -10546,8 +10518,12 @@ function action25(s,w,x,y,z,k){
  if(new29())return act29(s,w,x,y,z);
  if(!Number.isFinite(x))return;
  if(mode==='pingpong'){
-   s.target[w]=limit25(x,-.925,.925);
-   if(Number.isFinite(k))s.depth[w]=limit25(k,.14,1.58);
+   s.target[w]=limit25(x,-1.04,1.04);
+   if(s.ball&&s.ball.w!==w){
+     let b=s.ball;
+     if((b.x-s.bat[w])*(b.x-s.target[w])<=0||Math.abs(b.x-s.target[w])<.13){b.cross=s.wait;b.touch=b.x}
+   }
+   if(Number.isFinite(k))s.depth[w]=limit25(k,.065,1.77);
    s.swing[w]=limit25(s.swing[w]*.62+(s.target[w]-s.bat[w])*24,-5,5);
    s.bat[w]=s.target[w];
    if(Number.isFinite(z))s.push[w]=limit25(z,-1,1);
@@ -10577,7 +10553,7 @@ function bot25(s){
  }
 }
 function launch25(s,w,serve){
- const d=w?-1:1,old=s.ball,px=s.bat[w];
+ const d=w?-1:1,old=s.ball,px=s.contact??s.bat[w];
  let x=serve?limit25(px,-.65,.65):old.x,h=serve?.27:old.h;
  const bot=w&&!online15(),skill=level==='easy'?0:level==='pro'?2:1;
  const spin=serve?0:limit25(s.swing[w]*.26,-1,1);
@@ -10622,8 +10598,15 @@ function stepPing25(s,dt){
    b.bounces++;b.h=.02;b.z*=-.89+.05*b.drive;b.hit=s.wait;b.hx=b.x;b.hy=b.y;b.v*=1+.12*b.drive;b.u+=.095*b.curve
  }
  const receiver=1-b.w,along=b.y*(b.w?-1:1);
- if(along>0&&Math.abs(along-s.depth[receiver])<.115&&b.bounces===bounce&&Math.abs(b.x-s.bat[receiver])<.155&&b.h<.51)return launch25(s,1-b.w,false);
- if(Math.abs(b.y)>1.68)point25(s,b.bounces===bounce?b.w:1-b.w)
+ const human=!bot||receiver===0;
+ const meet=human?Math.max(s.depth[receiver],Math.abs(b.hy||0)+.115):s.depth[receiver];
+ const swept=human&&s.wait-(b.cross??-2)<.095&&Math.abs(b.x-b.touch)<.19;
+ if(along>0&&b.bounces===bounce&&Math.abs(along-meet)<(human?.18:.115)&&
+    (Math.abs(b.x-s.bat[receiver])<(human?.205:.155)||swept)&&b.h<.55){
+   if(swept)s.contact=b.touch;
+   launch25(s,receiver,false);delete s.contact;return
+ }
+ if(Math.abs(b.y)>1.89)point25(s,b.bounces===bounce?b.w:1-b.w)
 }
 function paint25(s,el){
  if(new29())return paint29(s,el);
@@ -10642,7 +10625,7 @@ function paint25(s,el){
      const [x,y]=xy(e);
      if(mode==='pingpong'){
        const me=seat(),[px,pz]=v.pick?v.pick(x,y):[(x-195)/170,(y-220)/108];
-       const p=(me?-1:1)*limit25(px,-.925,.925);v.depth=limit25(pz,.14,1.58);
+       const p=(me?-1:1)*limit25(px,-1.04,1.04);v.depth=limit25(pz,.065,1.77);
        const now=performance.now(),sw=v.prev?limit25((v.prev.y-y)/Math.max(12,now-v.prev.t)*.87,-1,1):0;
        v.prev={t:now,y};v.local=p;
        if(me)v.pending=[p,0,sw,v.depth];else action25(arc,0,p,0,sw,v.depth)
@@ -10731,11 +10714,11 @@ function draw25(v,s){
  const grad=(x,y,u,z,...colors)=>{let g=c.createLinearGradient(x,y,u,z);colors.forEach((f,i)=>g.addColorStop(i/(colors.length-1),f));return g};
  const orb=(x,y,r,f,dark)=>{let g=c.createRadialGradient(x-r*.35,y-r*.48,0,x,y,r);g.addColorStop(0,'#fff');g.addColorStop(.28,f);g.addColorStop(1,dark);circle(x,y,r,g)};
  const say=t=>{if(v.note.textContent!==t)v.note.textContent=t};
- const title='You   '+s.score[me]+'     •     '+(online15()?'Opponent':'Bekah')+'   '+s.score[1-me];
+ const title='You   '+s.score[me]+'     •     '+(online15()?'Opponent':'CPU')+'   '+s.score[1-me];
  if(v.title.textContent!==title)v.title.textContent=title;
  c.fillStyle=grad(0,0,0,520,'#0f1725','#193048','#0b121d');c.fillRect(0,0,390,520);
  if(v.gl===undefined){try{v.gl=stage26(v)}catch(e){console.warn(e);v.gl=null}}
- const foe=online15()?'Opponent':'Bekah';
+ const foe=online15()?'Opponent':'CPU';
  if(mode==='bowling'){
    const sim=v.sim,b=sim?.ball||{x:v.x,z:0},pins=sim?.rack||s.rack;
    const advance=limit25((b.z-580)/1280,0,1),far=101+advance*104;
@@ -10865,7 +10848,7 @@ if(v.gl)v.gl(s);else{
    }else{bx=s.bat[s.server]*dir;by=s.server===me?-1.22:1.22;bh=.31}
    let [xx,yy,sc]=proj(bx,by,bh),shadow=proj(bx,by);
    circle(shadow[0],shadow[1],sc*.033,'#0810206b');
-   const ball=()=>orb(xx,yy,sc*.045,'#adff11','#5cd800');
+   const ball=()=>orb(xx,yy,sc*.045,'#ffac32','#ff6200');
    if(by>0)ball();
    path([proj(-.86,0),proj(.86,0),proj(.86,0,.1525),proj(-.86,0,.1525)],'#10213799');
    for(let x=-.86;x<=.86;x+=.027)path([proj(x,0),proj(x,0,.1525)],'#081120',.7);
@@ -11783,9 +11766,9 @@ const dieFaces=[1,6,2,5,3,4],rotations=["rotateY(0deg)","rotateY(180deg)","rotat
           gamesEl.innerHTML=(dom?domDisplay(s,me):mah?mahDisplay(s):diceDisplay(s,me))+'<button class="howPlay" aria-label="How to play" data-do="rules">?</button>';
           if(mode==="dice")paintDice(s);
           if(zoomTiles&&mah){const el=gamesEl.querySelector(".mahView");el.scrollLeft=sx;el.scrollTop=sy;}
-          matchTitle.textContent=dom?(room?.playing?"You vs Player":"You vs Bekah"):mah?(room?.playing?"Co-op Mahjong":"Mahjong Solitaire"):(room?.playing?"Shared Pass Line":"Pass Line Craps");
+          matchTitle.textContent=dom?(room?.playing?"You vs Player":"You vs CPU"):mah?(room?.playing?"Co-op Mahjong":"Mahjong Solitaire"):(room?.playing?"Shared Pass Line":"Pass Line Craps");
           matchSubtitleEl.textContent=dom?"Double-six · Draw":mah?"Turtle · 144 tiles":"Even money · Play chips only";
-          const notes=dom?s.log.map(([p,id])=>(p===me?"You":room?.playing?"Opponent":"Bekah")+" · "+(id===-1?"Draw":id===-2?"Pass":domSet[id].join("–"))):mah?s.removed.map(([, ,x,y])=>tileName(x)+" + "+tileName(y)):s.log.slice(0,rolling?-1:undefined).map(([a,b])=>a+" + "+b+" = "+(a+b));
+          const notes=dom?s.log.map(([p,id])=>(p===me?"You":room?.playing?"Opponent":"CPU")+" · "+(id===-1?"Draw":id===-2?"Pass":domSet[id].join("–"))):mah?s.removed.map(([, ,x,y])=>tileName(x)+" + "+tileName(y)):s.log.slice(0,rolling?-1:undefined).map(([a,b])=>a+" + "+b+" = "+(a+b));
           moveListEl.replaceChildren();
           for(const line of notes.length?notes.slice(-32):["No moves yet."]){const el=document.createElement("div");el.textContent=line;moveListEl.appendChild(el);}
           moveListEl.scrollTop=moveListEl.scrollHeight;
@@ -11804,7 +11787,7 @@ const dieFaces=[1,6,2,5,3,4],rotations=["rotateY(0deg)","rotateY(180deg)","rotat
           const result=s.winner===-1?"draw":s.winner===2||s.winner===seat()?"win":"loss";
           reportJob=setTimeout(()=>{
             reportResultEl.className="report-result "+result;
-            reportResultEl.textContent=result==="draw"?"Draw":result==="win"?(mode==="mahjong"?"Board cleared!":"You win!"):mode==="dice"?"Pass line loses":room?.playing?"Opponent wins":"Bekah wins";
+            reportResultEl.textContent=result==="draw"?"Draw":result==="win"?(mode==="mahjong"?"Board cleared!":"You win!"):mode==="dice"?"Pass line loses":room?.playing?"Opponent wins":"CPU wins";
             reportNoteEl.textContent=mode==="dominoes"?(s.passes===2?"Blocked game":"Domino!")+" · "+s.points+" points":mode==="mahjong"?"72 pairs matched":s.dice.join(" + ")+" · "+(result==="win"?"+5":"−5")+" play chips";
             gameReportEl.classList.add("compact-result");gameReportEl.hidden=false;celebration(result);reportNewGameBtn.focus();
           },mode==="dominoes"?1500:850);
